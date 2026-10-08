@@ -1,0 +1,10 @@
+<resources>
+    <string name="app_name">Sayaç</string>
+    <string name="reset">Sıfırla</string>
+    <string name="reset_dialog_title">Sayacı Sıfırla</string>
+    <string name="reset_dialog_message">Sayacı sıfırlamak istediğinize emin misiniz? Bu işlem geri alınamaz.</string>
+    <string name="confirm_reset">Evet, Sıfırla</string>
+    <string name="cancel">Vazgeç</string>
+    <string name="tap_to_count">DOKUN</string>
+    <string name="milestone_reached">Tebrikler! 1.000 hedefine ulaşıldı!</string>
+</resources>
