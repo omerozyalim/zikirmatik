@@ -1,0 +1,151 @@
+package com.example.counter.audio
+
+import android.content.Context
+import android.content.Intent
+import android.speech.tts.TextToSpeech
+import android.speech.tts.UtteranceProgressListener
+import android.speech.tts.Voice
+import android.widget.Toast
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
+import com.example.counter.R
+import java.util.Locale
+
+/**
+ * Zikirlerin Arapça metnini telefonun metin okuma (Text-to-Speech) motoruyla sesli okur.
+ * Ses dosyası gerektirmez; cihazda Arapça ses paketi yüklü değilse kullanıcı ayarlara yönlendirilir.
+ */
+class ArabicSpeaker(context: Context) : TextToSpeech.OnInitListener {
+    private val appContext = context.applicationContext
+    private val tts = TextToSpeech(appContext, this)
+
+    private var initialized = false
+    private var arabicAvailable = false
+    private var arabicVoice: Voice? = null
+    private var pending: Pair<String, Locale>? = null
+
+    /** Şu an okuma yapılıyor mu (Dinle / Durdur ikonunu değiştirmek için). */
+    var isSpeaking by mutableStateOf(false)
+        private set
+
+    override fun onInit(status: Int) {
+        initialized = true
+        if (status != TextToSpeech.SUCCESS) return
+
+        val result = tts.setLanguage(ARABIC)
+        arabicAvailable = result != TextToSpeech.LANG_MISSING_DATA &&
+            result != TextToSpeech.LANG_NOT_SUPPORTED
+        arabicVoice = findMaleArabicVoice()
+        tts.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
+            override fun onStart(utteranceId: String?) {
+                isSpeaking = true
+            }
+
+            override fun onDone(utteranceId: String?) {
+                isSpeaking = false
+            }
+
+            @Deprecated("Deprecated in Java")
+            override fun onError(utteranceId: String?) {
+                isSpeaking = false
+            }
+        })
+
+        pending?.let { (text, locale) ->
+            pending = null
+            speakInLocale(text, locale)
+        }
+    }
+
+    /**
+     * Varsayılan Arapça ses kadın sesi; varsa erkek sesi seçilir.
+     * Google TTS'te "ard" ve "are" erkek, "arc" ve "arz" kadın sesidir.
+     * İnternet gerektirmeyen (local) ses tercih edilir.
+     */
+    private fun findMaleArabicVoice(): Voice? {
+        val arabicVoices = try {
+            tts.voices?.filter { it.locale.language == "ar" && !it.features.contains("notInstalled") }
+        } catch (e: Exception) {
+            null
+        } ?: return null
+        return MALE_VOICE_NAMES.firstNotNullOfOrNull { name -> arabicVoices.find { it.name == name } }
+    }
+
+    /** Zikrin Arapça metnini erkek sesle, vakıf kuralına uygun okur. */
+    fun speak(arabicText: String) = speakInLocale(arabicText, ARABIC)
+
+    /**
+     * Metni verilen dilde okur. Arapça için erkek ses ve vakıf kuralı uygulanır;
+     * diğer diller (anlam okunurken) cihazın o dildeki sesiyle okunur.
+     */
+    fun speakInLocale(text: String, locale: Locale) {
+        if (!initialized) {
+            // Motor henüz hazır değil; hazır olunca okunacak
+            pending = text to locale
+            return
+        }
+        val isArabic = locale.language == "ar"
+        if (isArabic) {
+            if (!arabicAvailable) {
+                Toast.makeText(appContext, R.string.tts_unavailable, Toast.LENGTH_LONG).show()
+                try {
+                    appContext.startActivity(
+                        Intent(TextToSpeech.Engine.ACTION_INSTALL_TTS_DATA)
+                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    )
+                } catch (e: Exception) {
+                    e.printStackTrace()
+                }
+                return
+            }
+            val voice = arabicVoice
+            if (voice != null) tts.voice = voice else tts.setLanguage(ARABIC)
+            // Zikirler acele edilmeden, tane tane okunsun
+            tts.setSpeechRate(0.8f)
+        } else {
+            tts.setLanguage(locale)
+            tts.setSpeechRate(0.95f)
+        }
+        tts.speak(if (isArabic) applyWaqf(text) else text, TextToSpeech.QUEUE_FLUSH, null, "dhikr")
+        isSpeaking = true
+    }
+    fun stop() {
+        pending = null
+        tts.stop()
+        isSpeaking = false
+    }
+
+    fun shutdown() {
+        tts.stop()
+        tts.shutdown()
+    }
+}
+
+private val ARABIC = Locale("ar")
+
+private val MALE_VOICE_NAMES = listOf("ar-xa-x-ard-local", "ar-xa-x-are-local", "ar-xa-x-ard-network", "ar-xa-x-are-network")
+
+/** Durak (virgül, nokta) veya metin sonundan hemen önceki hareke ve tenvinler. */
+private val WAQF_REGEX = Regex("[\\u064B-\\u0650]+(?=\\s*(?:[،؛.,]|$))")
+
+/**
+ * Vakıf kuralı: Arapça okunurken durulan yerde kelimenin son harekesi/tenvini okunmaz.
+ * Örn: "مُحَمَّدٍ" metin sonunda "Muhammedin" değil "Muhammed" diye okunmalı.
+ * Ekranda harekeli metin aynen gösterilir; bu dönüşüm sadece sesli okuma içindir.
+ */
+internal fun applyWaqf(arabic: String): String = WAQF_REGEX.replace(arabic.trim(), "")
+
+@Composable
+fun rememberArabicSpeaker(): ArabicSpeaker {
+    val context = LocalContext.current
+    val speaker = remember { ArabicSpeaker(context) }
+    DisposableEffect(speaker) {
+        onDispose { speaker.shutdown() }
+    }
+    return speaker
+}

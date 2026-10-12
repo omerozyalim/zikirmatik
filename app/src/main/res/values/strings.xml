@@ -1,10 +1,112 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Varsayılan dil: İngilizce. Cihaz dili Türkçe / Endonezce / Arapça değilse bu metinler gösterilir. -->
 <resources>
-    <string name="app_name">Sayaç</string>
-    <string name="reset">Sıfırla</string>
-    <string name="reset_dialog_title">Sayacı Sıfırla</string>
-    <string name="reset_dialog_message">Sayacı sıfırlamak istediğinize emin misiniz? Bu işlem geri alınamaz.</string>
-    <string name="confirm_reset">Evet, Sıfırla</string>
-    <string name="cancel">Vazgeç</string>
-    <string name="tap_to_count">DOKUN</string>
-    <string name="milestone_reached">Tebrikler! 1.000 hedefine ulaşıldı!</string>
+    <string name="app_name">Tasbih Counter</string>
+
+    <!-- Main screen -->
+    <string name="title_counter">Counter</string>
+    <string name="goal_label">Goal: %1$s</string>
+    <string name="reset">Reset</string>
+    <string name="reset_dialog_title">Reset Counter</string>
+    <string name="reset_dialog_message">Are you sure you want to reset the counter? This cannot be undone.</string>
+    <string name="confirm_reset">Yes, Reset</string>
+    <string name="cancel">Cancel</string>
+    <string name="recommended_title">Recommended Dhikr</string>
+    <string name="recommended_subtitle">Provision, health, repentance and more…</string>
+    <string name="remaining">%1$s left</string>
+    <string name="completed">Completed! 🎉</string>
+    <string name="dhikr_completed">🎉 %1$s completed!</string>
+    <string name="goal_reached">🎉 Goal of %1$s reached!</string>
+    <string name="label_dhikr_count">Dhikr count</string>
+    <string name="label_tap_to_count">Tap the button to count</string>
+    <string name="label_total">Total taps</string>
+
+    <!-- Goal dialog -->
+    <string name="goal_dialog_title">Set Vibration Goal</string>
+    <string name="goal_dialog_message">Your phone will vibrate gently when the counter reaches this number.</string>
+    <string name="quick_pick">Quick pick:</string>
+    <string name="goal_field_label">Goal</string>
+    <string name="save">Save</string>
+
+    <!-- Dhikr list -->
+    <string name="sheet_subtitle">Choose a dhikr for your intention</string>
+    <string name="category_all">All</string>
+    <string name="count_unit">%1$s times</string>
+
+    <!-- Accessibility / icons -->
+    <string name="tab_transliteration">Reading</string>
+    <string name="tab_arabic">Arabic</string>
+    <string name="tab_meaning">Meaning</string>
+
+    <string name="cd_listen">Listen</string>
+    <string name="cd_stop">Stop</string>
+    <string name="cd_change">Change</string>
+    <string name="cd_close">Close</string>
+    <string name="cd_open_list">Open list</string>
+    <string name="cd_increment">Increment</string>
+    <string name="cd_set_goal">Set goal</string>
+    <string name="cd_selected">Selected</string>
+
+    <string name="tts_unavailable">Arabic voice is not installed on this device. You can download it from the text-to-speech settings.</string>
+
+    <!-- Categories -->
+    <string name="cat_rizik">Provision</string>
+    <string name="cat_saglik">Health</string>
+    <string name="cat_tovbe">Repentance</string>
+    <string name="cat_huzur">Peace</string>
+    <string name="cat_dilek">Wishes</string>
+    <string name="cat_salavat">Salawat</string>
+    <string name="cat_sukur">Gratitude</string>
+    <string name="cat_tevhid">Tawhid</string>
+
+    <!-- Dhikr -->
+    <string name="dhikr_rizik_title">Provision &amp; Abundance</string>
+    <string name="dhikr_rizik_translit">Ya Fattah, Ya Razzaq</string>
+    <string name="dhikr_rizik_meaning">O Opener of all doors of good, O Giver of abundant provision.</string>
+    <string name="dhikr_rizik_desc">For blessing, abundant provision and lawful earnings.</string>
+
+    <string name="dhikr_saglik_title">Healing &amp; Health</string>
+    <string name="dhikr_saglik_translit">Ya Shafi, Jalla Jalaluh</string>
+    <string name="dhikr_saglik_meaning">O Healer of every illness and affliction, exalted is His majesty.</string>
+    <string name="dhikr_saglik_desc">For healing of body and soul, and recovery from illness.</string>
+
+    <string name="dhikr_tovbe_title">Repentance &amp; Forgiveness</string>
+    <string name="dhikr_tovbe_translit">Astaghfirullah al-Azim wa atubu ilayh</string>
+    <string name="dhikr_tovbe_meaning">I seek forgiveness from Allah the Almighty and I repent to Him.</string>
+    <string name="dhikr_tovbe_desc">For forgiveness of sins and purification of the heart.</string>
+
+    <string name="dhikr_huzur_title">Inner Peace</string>
+    <string name="dhikr_huzur_translit">La hawla wa la quwwata illa billahil Aliyyil Azim</string>
+    <string name="dhikr_huzur_meaning">There is no power and no strength except with Allah, the Most High, the Magnificent.</string>
+    <string name="dhikr_huzur_desc">For relief from distress, anxiety and whispers.</string>
+
+    <string name="dhikr_dilek_title">Wishes &amp; Needs</string>
+    <string name="dhikr_dilek_translit">Hasbunallahu wa ni\'mal Wakil</string>
+    <string name="dhikr_dilek_meaning">Allah is sufficient for us, and He is the best Disposer of affairs.</string>
+    <string name="dhikr_dilek_desc">For good wishes to come true and hardships to ease.</string>
+
+    <string name="dhikr_salavat_title">Salawat</string>
+    <string name="dhikr_salavat_translit">Allahumma salli ala Sayyidina Muhammad</string>
+    <string name="dhikr_salavat_meaning">O Allah, send blessings upon our master Muhammad.</string>
+    <string name="dhikr_salavat_desc">A means to the intercession and love of the Prophet ﷺ.</string>
+
+    <string name="dhikr_sukur_title">Praise &amp; Gratitude</string>
+    <string name="dhikr_sukur_translit">Alhamdu lillahi Rabbil Alamin</string>
+    <string name="dhikr_sukur_meaning">All praise is due to Allah, Lord of the worlds.</string>
+    <string name="dhikr_sukur_desc">To give thanks for blessings and increase their barakah.</string>
+
+    <string name="dhikr_tevhid_title">Kalima Tawhid</string>
+    <string name="dhikr_tevhid_translit">La ilaha illallah</string>
+    <string name="dhikr_tevhid_meaning">There is no god but Allah.</string>
+    <string name="dhikr_tevhid_desc">The most virtuous dhikr; to renew faith and illuminate the heart.</string>
+
+    <string name="dhikr_munciye_title">Salat al-Munjiyya</string>
+    <string name="dhikr_munciye_translit">Allahumma salli ala Sayyidina Muhammadin wa ala ali Sayyidina Muhammad, salatan tunjina biha min jami\'il ahwali wal afat, wa taqdi lana biha jami\'al hajat, wa tutahhiruna biha min jami\'is sayyi\'at, wa tarfa\'una biha \'indaka a\'lad darajat, wa tuballighuna biha aqsal ghayat, min jami\'il khayrati fil hayati wa ba\'dal mamat. Innaka \'ala kulli shay\'in qadir.</string>
+    <string name="dhikr_munciye_meaning">O Allah, send blessings upon our master Muhammad and his family, a blessing through which You save us from all terrors and afflictions, fulfil all our needs, cleanse us of all sins, raise us to the highest ranks with You, and bring us to the utmost of all good in this life and after death. Indeed, You have power over all things.</string>
+    <string name="dhikr_munciye_desc">The prayer of salvation; for deliverance from hardship, calamity and fear.</string>
+
+    <string name="dhikr_nariye_title">Salat an-Nariyya (Tafrijiyya)</string>
+    <string name="dhikr_nariye_translit">Allahumma salli salatan kamilatan wa sallim salaman tamman \'ala Sayyidina Muhammadinilladhi tanhallu bihil \'uqad, wa tanfariju bihil kurab, wa tuqda bihil hawa\'ij, wa tunalu bihir ragha\'ib wa husnul khawatim, wa yustasqal ghamamu bi wajhihil karim, wa \'ala alihi wa sahbihi fi kulli lamhatin wa nafasin bi \'adadi kulli ma\'lumin lak.</string>
+    <string name="dhikr_nariye_meaning">O Allah, send perfect blessings and complete peace upon our master Muhammad, through whom knots are untied, distress is relieved, needs are fulfilled, wishes and good endings are attained, and rain is sought by his noble face; and upon his family and companions, in every glance and every breath, as many times as all that is known to You.</string>
+    <string name="dhikr_nariye_desc">For relief from troubles and acceptance of great needs; traditionally recited 4444 times.</string>
 </resources>

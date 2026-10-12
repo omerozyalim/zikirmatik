@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Sayaç</string>
+
+    <!-- Ana ekran -->
+    <string name="title_counter">Sayaç</string>
+    <string name="goal_label">Hedef: %1$s</string>
+    <string name="reset">Sıfırla</string>
+    <string name="reset_dialog_title">Sayacı Sıfırla</string>
+    <string name="reset_dialog_message">Sayacı sıfırlamak istediğinize emin misiniz? Bu işlem geri alınamaz.</string>
+    <string name="confirm_reset">Evet, Sıfırla</string>
+    <string name="cancel">Vazgeç</string>
+    <string name="recommended_title">Tavsiye Edilen Tesbihler</string>
+    <string name="recommended_subtitle">Rızık, Sağlık, Tövbe ve fazlası…</string>
+    <string name="remaining">Kalan: %1$s</string>
+    <string name="completed">Tamamlandı! 🎉</string>
+    <string name="dhikr_completed">🎉 %1$s Tamamlandı!</string>
+    <string name="goal_reached">🎉 %1$s Hedefine Ulaşıldı!</string>
+    <string name="label_dhikr_count">Çekilen Zikir Sayısı</string>
+    <string name="label_tap_to_count">Saymak için butona dokunun</string>
+    <string name="label_total">Toplam Tıklama</string>
+
+    <!-- Hedef diyaloğu -->
+    <string name="goal_dialog_title">Titreşim Hedefi Belirle</string>
+    <string name="goal_dialog_message">Sayaç bu sayıya ulaştığında telefonunuz hafifçe titreyecektir.</string>
+    <string name="quick_pick">Hızlı Seçim:</string>
+    <string name="goal_field_label">Hedef Sayı</string>
+    <string name="save">Kaydet</string>
+
+    <!-- Tesbih listesi -->
+    <string name="sheet_subtitle">Niyetinize göre bir tesbih seçin</string>
+    <string name="category_all">Tümü</string>
+    <string name="count_unit">%1$s adet</string>
+
+    <!-- Erişilebilirlik / ikonlar -->
+    <string name="tab_transliteration">Okunuş</string>
+    <string name="tab_arabic">Arapça</string>
+    <string name="tab_meaning">Anlam</string>
+
+    <string name="cd_listen">Dinle</string>
+    <string name="cd_stop">Durdur</string>
+    <string name="cd_change">Değiştir</string>
+    <string name="cd_close">Kapat</string>
+    <string name="cd_open_list">Listeyi Aç</string>
+    <string name="cd_increment">Artır</string>
+    <string name="cd_set_goal">Hedef Ayarla</string>
+    <string name="cd_selected">Seçili</string>
+
+    <string name="tts_unavailable">Bu cihazda Arapça ses yüklü değil. Metin okuma ayarlarından Arapça sesi indirebilirsiniz.</string>
+
+    <!-- Kategoriler -->
+    <string name="cat_rizik">Rızık</string>
+    <string name="cat_saglik">Sağlık</string>
+    <string name="cat_tovbe">Tövbe</string>
+    <string name="cat_huzur">Huzur</string>
+    <string name="cat_dilek">Dilek</string>
+    <string name="cat_salavat">Salavat</string>
+    <string name="cat_sukur">Şükür</string>
+    <string name="cat_tevhid">Tevhid</string>
+
+    <!-- Tesbihler -->
+    <string name="dhikr_rizik_title">Rızık &amp; Zenginlik</string>
+    <string name="dhikr_rizik_translit">Yâ Fettâh Yâ Rezzâk</string>
+    <string name="dhikr_rizik_meaning">Ey hayır kapılarını açan ve bolca rızık ihsan eden Allah\'ım.</string>
+    <string name="dhikr_rizik_desc">Bereket, rızık genişliği ve helal kazanç kapılarının açılması için.</string>
+
+    <string name="dhikr_saglik_title">Şifa &amp; Sağlık</string>
+    <string name="dhikr_saglik_translit">Yâ Şâfî Celle Celâlüh</string>
+    <string name="dhikr_saglik_meaning">Ey her türlü derde ve hastalığa şifa bahşeden Allah\'ım.</string>
+    <string name="dhikr_saglik_desc">Bedensel ve ruhsal şifa, hastalıklardan afiyet bulmak için.</string>
+
+    <string name="dhikr_tovbe_title">Tövbe &amp; Mağfiret</string>
+    <string name="dhikr_tovbe_translit">Estağfirullâhe\'l-Azîm ve Etûbu İleyh</string>
+    <string name="dhikr_tovbe_meaning">Yüce Allah\'tan bağışlanma dilerim ve O\'na tövbe ederim.</string>
+    <string name="dhikr_tovbe_desc">Günahların affı, manevi arınma ve kalbin ferahlaması için.</string>
+
+    <string name="dhikr_huzur_title">İç Huzuru &amp; Ferahlık</string>
+    <string name="dhikr_huzur_translit">Lâ Havle Ve Lâ Kuvvete İllâ Billâhil Aliyyil Azîm</string>
+    <string name="dhikr_huzur_meaning">Güç ve kuvvet ancak şanı yüce ve ulu olan Allah\'a aittir.</string>
+    <string name="dhikr_huzur_desc">Gönül darlığı, vesvese ve sıkıntılardan kurtulmak için.</string>
+
+    <string name="dhikr_dilek_title">Dilek &amp; Hacet</string>
+    <string name="dhikr_dilek_translit">Hasbünallâhu ve Ni\'mel Vekîl</string>
+    <string name="dhikr_dilek_meaning">Allah bize yeter, O ne güzel vekildir.</string>
+    <string name="dhikr_dilek_desc">Hayırlı muratların gerçekleşmesi ve zorlukların aşılması için.</string>
+
+    <string name="dhikr_salavat_title">Salavat-ı Şerife</string>
+    <string name="dhikr_salavat_translit">Allâhümme Salli Alâ Seyyidinâ Muhammed</string>
+    <string name="dhikr_salavat_meaning">Allah\'ım, Efendimiz Hazreti Muhammed\'e salat ve selam eyle.</string>
+    <string name="dhikr_salavat_desc">Peygamber Efendimiz\'in (s.a.v.) şefaatine ve muhabbetine vesile olması için.</string>
+
+    <string name="dhikr_sukur_title">Hamd &amp; Şükür</string>
+    <string name="dhikr_sukur_translit">Elhamdülillâhi Rabbi\'l-Âlemîn</string>
+    <string name="dhikr_sukur_meaning">Hamd ve şükür, âlemlerin Rabbi olan Allah\'a mahsustur.</string>
+    <string name="dhikr_sukur_desc">Verilen nimetlere şükretmek ve nimetin bereketlenmesi için.</string>
+
+    <string name="dhikr_tevhid_title">Kelime-i Tevhid</string>
+    <string name="dhikr_tevhid_translit">Lâ İlâhe İllallâh</string>
+    <string name="dhikr_tevhid_meaning">Allah\'tan başka ilah yoktur.</string>
+    <string name="dhikr_tevhid_desc">Zikirlerin en faziletlisi; imanın tazelenmesi ve kalbin nurlanması için.</string>
+
+    <string name="dhikr_munciye_title">Salât-ı Münciye</string>
+    <string name="dhikr_munciye_translit">Allâhümme salli alâ seyyidinâ Muhammedin ve alâ âli seyyidinâ Muhammed, salâten tüncînâ bihâ min cemî\'il-ehvâli ve\'l-âfât, ve takdî lenâ bihâ cemî\'al-hâcât, ve tutahhirunâ bihâ min cemî\'is-seyyiât, ve terfe\'unâ bihâ indeke a\'le\'d-derecât, ve tübelliğunâ bihâ aksa\'l-ğâyât, min cemî\'il-hayrâti fi\'l-hayâti ve ba\'de\'l-memât. İnneke alâ külli şey\'in kadîr.</string>
+    <string name="dhikr_munciye_meaning">Allah\'ım! Efendimiz Muhammed\'e ve âline öyle bir salât eyle ki; onunla bizi bütün korku ve belalardan kurtarasın, bütün hacetlerimizi yerine getiresin, bütün günahlarımızdan bizi temizleyesin, katında bizi en yüksek derecelere yükseltesin ve hayatta da ölümden sonra da bütün hayırlarda bizi en son gayelere ulaştırasın. Şüphesiz Sen her şeye kadirsin.</string>
+    <string name="dhikr_munciye_desc">Kurtuluş salavatı; sıkıntı, bela ve korkulardan kurtulmak için.</string>
+
+    <string name="dhikr_nariye_title">Salât-ı Nâriye (Tefriciye)</string>
+    <string name="dhikr_nariye_translit">Allâhümme salli salâten kâmileten ve sellim selâmen tâmmen alâ seyyidinâ Muhammedinillezî tenhallü bihi\'l-ukadü ve tenfericü bihi\'l-kürabü ve tukdâ bihi\'l-havâicü ve tünâlü bihi\'r-rağâibü ve hüsnü\'l-havâtimi ve yüsteska\'l-ğamâmü bi-vechihi\'l-kerîm, ve alâ âlihî ve sahbihî fî külli lemhatin ve nefesin bi-adedi külli ma\'lûmin lek.</string>
+    <string name="dhikr_nariye_meaning">Allah\'ım! Kendisiyle düğümlerin çözüldüğü, sıkıntıların giderildiği, ihtiyaçların karşılandığı, arzulara ve güzel sonlara erişildiği, yüzü suyu hürmetine bulutlardan rahmet istenen Efendimiz Muhammed\'e, âline ve ashabına her an ve her nefeste, bildiğin her şeyin sayısınca tam bir salât ve eksiksiz bir selâm eyle.</string>
+    <string name="dhikr_nariye_desc">Dertlerin açılması ve büyük hacetlerin kabulü için; geleneksel olarak 4444 kez okunur.</string>
+</resources>

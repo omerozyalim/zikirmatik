@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Arapça. Zikrin kendisi zaten Arapça gösterildiği için okunuş ve anlam alanları boş bırakıldı (ekranda gizlenir). -->
+<resources>
+    <string name="app_name">عداد التسبيح</string>
+
+    <!-- الشاشة الرئيسية -->
+    <string name="title_counter">العداد</string>
+    <string name="goal_label">الهدف: %1$s</string>
+    <string name="reset">تصفير</string>
+    <string name="reset_dialog_title">تصفير العداد</string>
+    <string name="reset_dialog_message">هل أنت متأكد من تصفير العداد؟ لا يمكن التراجع عن هذا الإجراء.</string>
+    <string name="confirm_reset">نعم، صفّر</string>
+    <string name="cancel">إلغاء</string>
+    <string name="recommended_title">أذكار مقترحة</string>
+    <string name="recommended_subtitle">الرزق، الشفاء، التوبة والمزيد…</string>
+    <string name="remaining">المتبقي: %1$s</string>
+    <string name="completed">اكتمل! 🎉</string>
+    <string name="dhikr_completed">🎉 اكتمل: %1$s</string>
+    <string name="goal_reached">🎉 تم بلوغ الهدف %1$s!</string>
+    <string name="label_dhikr_count">عدد الأذكار</string>
+    <string name="label_tap_to_count">اضغط على الزر للعد</string>
+    <string name="label_total">إجمالي الضغطات</string>
+
+    <!-- نافذة الهدف -->
+    <string name="goal_dialog_title">تحديد هدف الاهتزاز</string>
+    <string name="goal_dialog_message">سيهتز هاتفك برفق عندما يصل العداد إلى هذا الرقم.</string>
+    <string name="quick_pick">اختيار سريع:</string>
+    <string name="goal_field_label">العدد المستهدف</string>
+    <string name="save">حفظ</string>
+
+    <!-- قائمة الأذكار -->
+    <string name="sheet_subtitle">اختر ذكرًا حسب نيتك</string>
+    <string name="category_all">الكل</string>
+    <string name="count_unit">%1$s مرة</string>
+
+    <!-- إمكانية الوصول / الأيقونات -->
+    <string name="tab_transliteration">النطق</string>
+    <string name="tab_arabic">العربية</string>
+    <string name="tab_meaning">المعنى</string>
+
+    <string name="cd_listen">استمع</string>
+    <string name="cd_stop">إيقاف</string>
+    <string name="cd_change">تغيير</string>
+    <string name="cd_close">إغلاق</string>
+    <string name="cd_open_list">فتح القائمة</string>
+    <string name="cd_increment">زيادة</string>
+    <string name="cd_set_goal">تحديد الهدف</string>
+    <string name="cd_selected">محدد</string>
+
+    <string name="tts_unavailable">الصوت العربي غير مثبت على هذا الجهاز. يمكنك تنزيله من إعدادات تحويل النص إلى كلام.</string>
+
+    <!-- التصنيفات -->
+    <string name="cat_rizik">الرزق</string>
+    <string name="cat_saglik">الشفاء</string>
+    <string name="cat_tovbe">التوبة</string>
+    <string name="cat_huzur">الطمأنينة</string>
+    <string name="cat_dilek">الحاجات</string>
+    <string name="cat_salavat">الصلوات</string>
+    <string name="cat_sukur">الشكر</string>
+    <string name="cat_tevhid">التوحيد</string>
+
+    <!-- الأذكار -->
+    <string name="dhikr_rizik_title">الرزق والبركة</string>
+    <string name="dhikr_rizik_translit"></string>
+    <string name="dhikr_rizik_meaning"></string>
+    <string name="dhikr_rizik_desc">لفتح أبواب الخير وسعة الرزق والكسب الحلال.</string>
+
+    <string name="dhikr_saglik_title">الشفاء والعافية</string>
+    <string name="dhikr_saglik_translit"></string>
+    <string name="dhikr_saglik_meaning"></string>
+    <string name="dhikr_saglik_desc">لشفاء البدن والروح والعافية من الأمراض.</string>
+
+    <string name="dhikr_tovbe_title">التوبة والاستغفار</string>
+    <string name="dhikr_tovbe_translit"></string>
+    <string name="dhikr_tovbe_meaning"></string>
+    <string name="dhikr_tovbe_desc">لمغفرة الذنوب وتطهير القلب.</string>
+
+    <string name="dhikr_huzur_title">طمأنينة القلب</string>
+    <string name="dhikr_huzur_translit"></string>
+    <string name="dhikr_huzur_meaning"></string>
+    <string name="dhikr_huzur_desc">للتخلص من ضيق الصدر والوساوس والهموم.</string>
+
+    <string name="dhikr_dilek_title">قضاء الحاجات</string>
+    <string name="dhikr_dilek_translit"></string>
+    <string name="dhikr_dilek_meaning"></string>
+    <string name="dhikr_dilek_desc">لتحقيق الأماني الصالحة وتيسير الصعاب.</string>
+
+    <string name="dhikr_salavat_title">الصلاة على النبي ﷺ</string>
+    <string name="dhikr_salavat_translit"></string>
+    <string name="dhikr_salavat_meaning"></string>
+    <string name="dhikr_salavat_desc">وسيلة لنيل شفاعة النبي ﷺ ومحبته.</string>
+
+    <string name="dhikr_sukur_title">الحمد والشكر</string>
+    <string name="dhikr_sukur_translit"></string>
+    <string name="dhikr_sukur_meaning"></string>
+    <string name="dhikr_sukur_desc">لشكر النعم ودوام بركتها.</string>
+
+    <string name="dhikr_tevhid_title">كلمة التوحيد</string>
+    <string name="dhikr_tevhid_translit"></string>
+    <string name="dhikr_tevhid_meaning"></string>
+    <string name="dhikr_tevhid_desc">أفضل الذكر؛ لتجديد الإيمان وتنوير القلب.</string>
+
+    <string name="dhikr_munciye_title">الصلاة المنجية</string>
+    <string name="dhikr_munciye_translit"></string>
+    <string name="dhikr_munciye_meaning"></string>
+    <string name="dhikr_munciye_desc">صلاة النجاة من الشدائد والبلايا والمخاوف.</string>
+
+    <string name="dhikr_nariye_title">الصلاة النارية (التفريجية)</string>
+    <string name="dhikr_nariye_translit"></string>
+    <string name="dhikr_nariye_meaning"></string>
+    <string name="dhikr_nariye_desc">لتفريج الكروب وقضاء الحوائج؛ تُقرأ عادةً ٤٤٤٤ مرة.</string>
+</resources>

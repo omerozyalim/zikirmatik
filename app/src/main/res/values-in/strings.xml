@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Endonezce (Bahasa Indonesia). Android bu dil için "in" klasör kodunu kullanır. -->
+<resources>
+    <string name="app_name">Penghitung Tasbih</string>
+
+    <!-- Layar utama -->
+    <string name="title_counter">Penghitung</string>
+    <string name="goal_label">Target: %1$s</string>
+    <string name="reset">Reset</string>
+    <string name="reset_dialog_title">Reset Penghitung</string>
+    <string name="reset_dialog_message">Apakah Anda yakin ingin mereset penghitung? Tindakan ini tidak dapat dibatalkan.</string>
+    <string name="confirm_reset">Ya, Reset</string>
+    <string name="cancel">Batal</string>
+    <string name="recommended_title">Zikir Pilihan</string>
+    <string name="recommended_subtitle">Rezeki, kesehatan, taubat dan lainnya…</string>
+    <string name="remaining">Sisa %1$s</string>
+    <string name="completed">Selesai! 🎉</string>
+    <string name="dhikr_completed">🎉 %1$s selesai!</string>
+    <string name="goal_reached">🎉 Target %1$s tercapai!</string>
+    <string name="label_dhikr_count">Jumlah zikir</string>
+    <string name="label_tap_to_count">Ketuk tombol untuk menghitung</string>
+    <string name="label_total">Total ketukan</string>
+
+    <!-- Dialog target -->
+    <string name="goal_dialog_title">Atur Target Getar</string>
+    <string name="goal_dialog_message">Ponsel Anda akan bergetar lembut saat penghitung mencapai angka ini.</string>
+    <string name="quick_pick">Pilihan cepat:</string>
+    <string name="goal_field_label">Target</string>
+    <string name="save">Simpan</string>
+
+    <!-- Daftar zikir -->
+    <string name="sheet_subtitle">Pilih zikir sesuai niat Anda</string>
+    <string name="category_all">Semua</string>
+    <string name="count_unit">%1$s kali</string>
+
+    <!-- Aksesibilitas / ikon -->
+    <string name="tab_transliteration">Bacaan</string>
+    <string name="tab_arabic">Arab</string>
+    <string name="tab_meaning">Arti</string>
+
+    <string name="cd_listen">Dengarkan</string>
+    <string name="cd_stop">Berhenti</string>
+    <string name="cd_change">Ganti</string>
+    <string name="cd_close">Tutup</string>
+    <string name="cd_open_list">Buka daftar</string>
+    <string name="cd_increment">Tambah</string>
+    <string name="cd_set_goal">Atur target</string>
+    <string name="cd_selected">Dipilih</string>
+
+    <string name="tts_unavailable">Suara bahasa Arab belum terpasang di perangkat ini. Anda dapat mengunduhnya dari pengaturan text-to-speech.</string>
+
+    <!-- Kategori -->
+    <string name="cat_rizik">Rezeki</string>
+    <string name="cat_saglik">Kesehatan</string>
+    <string name="cat_tovbe">Taubat</string>
+    <string name="cat_huzur">Ketenangan</string>
+    <string name="cat_dilek">Hajat</string>
+    <string name="cat_salavat">Shalawat</string>
+    <string name="cat_sukur">Syukur</string>
+    <string name="cat_tevhid">Tauhid</string>
+
+    <!-- Zikir -->
+    <string name="dhikr_rizik_title">Rezeki &amp; Kelapangan</string>
+    <string name="dhikr_rizik_translit">Ya Fattah, Ya Razzaq</string>
+    <string name="dhikr_rizik_meaning">Wahai Yang Maha Membuka pintu kebaikan, wahai Yang Maha Memberi rezeki.</string>
+    <string name="dhikr_rizik_desc">Untuk keberkahan, kelapangan rezeki dan penghasilan yang halal.</string>
+
+    <string name="dhikr_saglik_title">Kesembuhan &amp; Kesehatan</string>
+    <string name="dhikr_saglik_translit">Ya Syafi, Jalla Jalaluh</string>
+    <string name="dhikr_saglik_meaning">Wahai Yang Maha Menyembuhkan segala penyakit, Maha Agung keagungan-Nya.</string>
+    <string name="dhikr_saglik_desc">Untuk kesembuhan jasmani dan rohani.</string>
+
+    <string name="dhikr_tovbe_title">Taubat &amp; Ampunan</string>
+    <string name="dhikr_tovbe_translit">Astaghfirullahal \'Azim wa atubu ilaih</string>
+    <string name="dhikr_tovbe_meaning">Aku memohon ampun kepada Allah Yang Maha Agung dan aku bertaubat kepada-Nya.</string>
+    <string name="dhikr_tovbe_desc">Untuk ampunan dosa dan penyucian hati.</string>
+
+    <string name="dhikr_huzur_title">Ketenangan Hati</string>
+    <string name="dhikr_huzur_translit">La haula wa la quwwata illa billahil \'Aliyyil \'Azim</string>
+    <string name="dhikr_huzur_meaning">Tiada daya dan kekuatan kecuali dengan pertolongan Allah Yang Maha Tinggi lagi Maha Agung.</string>
+    <string name="dhikr_huzur_desc">Untuk terlepas dari kesempitan hati, was-was dan kesusahan.</string>
+
+    <string name="dhikr_dilek_title">Hajat &amp; Doa</string>
+    <string name="dhikr_dilek_translit">Hasbunallah wa ni\'mal Wakil</string>
+    <string name="dhikr_dilek_meaning">Cukuplah Allah bagi kami, dan Dia sebaik-baik Pelindung.</string>
+    <string name="dhikr_dilek_desc">Agar hajat yang baik terkabul dan kesulitan teratasi.</string>
+
+    <string name="dhikr_salavat_title">Shalawat</string>
+    <string name="dhikr_salavat_translit">Allahumma shalli \'ala Sayyidina Muhammad</string>
+    <string name="dhikr_salavat_meaning">Ya Allah, limpahkanlah shalawat kepada junjungan kami Nabi Muhammad.</string>
+    <string name="dhikr_salavat_desc">Sebagai wasilah syafaat dan cinta Rasulullah ﷺ.</string>
+
+    <string name="dhikr_sukur_title">Pujian &amp; Syukur</string>
+    <string name="dhikr_sukur_translit">Alhamdulillahi Rabbil \'Alamin</string>
+    <string name="dhikr_sukur_meaning">Segala puji bagi Allah, Tuhan semesta alam.</string>
+    <string name="dhikr_sukur_desc">Untuk mensyukuri nikmat dan agar nikmat bertambah berkah.</string>
+
+    <string name="dhikr_tevhid_title">Kalimat Tauhid</string>
+    <string name="dhikr_tevhid_translit">La ilaha illallah</string>
+    <string name="dhikr_tevhid_meaning">Tiada Tuhan selain Allah.</string>
+    <string name="dhikr_tevhid_desc">Zikir yang paling utama; untuk memperbarui iman dan menerangi hati.</string>
+
+    <string name="dhikr_munciye_title">Shalawat Munjiyat</string>
+    <string name="dhikr_munciye_translit">Allahumma shalli \'ala Sayyidina Muhammadin wa \'ala ali Sayyidina Muhammad, shalatan tunjina biha min jami\'il ahwali wal afat, wa taqdhi lana biha jami\'al hajat, wa tuthahhiruna biha min jami\'is sayyi\'at, wa tarfa\'una biha \'indaka a\'lad darajat, wa tuballighuna biha aqshal ghayat, min jami\'il khairati fil hayati wa ba\'dal mamat. Innaka \'ala kulli syai\'in qadir.</string>
+    <string name="dhikr_munciye_meaning">Ya Allah, limpahkanlah shalawat kepada junjungan kami Nabi Muhammad dan keluarganya, shalawat yang dengannya Engkau selamatkan kami dari segala ketakutan dan bencana, Engkau penuhi segala hajat kami, Engkau sucikan kami dari segala keburukan, Engkau angkat kami ke derajat tertinggi di sisi-Mu, dan Engkau sampaikan kami kepada puncak segala kebaikan, di kala hidup maupun sesudah mati. Sesungguhnya Engkau Maha Kuasa atas segala sesuatu.</string>
+    <string name="dhikr_munciye_desc">Shalawat keselamatan; untuk terlepas dari kesulitan, bencana dan ketakutan.</string>
+
+    <string name="dhikr_nariye_title">Shalawat Nariyah (Tafrijiyah)</string>
+    <string name="dhikr_nariye_translit">Allahumma shalli shalatan kamilatan wa sallim salaman tamman \'ala Sayyidina Muhammadinilladzi tanhallu bihil \'uqadu, wa tanfariju bihil kurabu, wa tuqdha bihil hawa\'iju, wa tunalu bihir ragha\'ibu wa husnul khawatimi, wa yustasqal ghamamu bi wajhihil karim, wa \'ala alihi wa shahbihi fi kulli lamhatin wa nafasin bi \'adadi kulli ma\'lumin lak.</string>
+    <string name="dhikr_nariye_meaning">Ya Allah, limpahkanlah shalawat yang sempurna dan salam yang penuh kepada junjungan kami Nabi Muhammad, yang dengannya terlepas segala ikatan, hilang segala kesusahan, terpenuhi segala hajat, tercapai segala keinginan dan akhir yang baik, dan diminta hujan dengan wajahnya yang mulia; juga kepada keluarga dan sahabatnya, di setiap kedipan mata dan hembusan napas, sebanyak bilangan segala yang Engkau ketahui.</string>
+    <string name="dhikr_nariye_desc">Untuk dibukakan kesulitan dan dikabulkannya hajat besar; biasa dibaca 4444 kali.</string>
+</resources>

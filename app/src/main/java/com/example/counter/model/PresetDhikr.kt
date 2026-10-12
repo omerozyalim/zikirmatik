@@ -1,90 +1,148 @@
 package com.example.counter.model
 
+import androidx.annotation.StringRes
+import com.example.counter.R
+
 /**
  * Tavsiye edilen tesbihlerin veri modeli.
- * Kullanıcı dilediğinde bu listeye kolayca yeni zikirler ekleyebilir veya adetleri değiştirebilir.
+ *
+ * Arapça metin her dilde aynı olduğu için burada tutulur. Başlık, okunuş, anlam ve açıklama ise
+ * cihaz diline göre değişir; bunlar res/values-xx/strings.xml dosyalarından gelir
+ * (values = İngilizce, values-tr = Türkçe, values-in = Endonezce, values-ar = Arapça).
+ * Yeni bir zikir eklerken her dil dosyasına da ilgili metinleri eklemeyi unutmayın.
  */
 data class PresetDhikr(
     val id: String,
-    val title: String,         // Örn: "Rızık & Zenginlik", "Şifa & Sağlık"
-    val category: String,      // Örn: "Zenginlik", "Sağlık", "Tövbe"
-    val dhikrText: String,     // Ekranda büyük gösterilecek zikir cümlesi
-    val meaning: String,       // Türkçe meali / anlamı
-    val targetCount: Int,      // Otomatik atanacak hedef adet
-    val description: String = "", // Kısa fazilet / açıklama
+    @StringRes val titleRes: Int,          // Örn: "Rızık & Zenginlik"
+    @StringRes val categoryRes: Int,       // Örn: "Rızık", "Sağlık", "Tövbe"
+    val arabic: String,                    // Arapça asıl metin (sesli okuma da bu metinle yapılır)
+    @StringRes val transliterationRes: Int, // Latin harfleriyle okunuşu
+    @StringRes val meaningRes: Int,        // Anlamı / meali
+    @StringRes val descriptionRes: Int,    // Kısa fazilet / açıklama
+    val targetCount: Int,                  // Otomatik atanacak hedef adet
     val tagColorHex: Long = 0xFF6C5CE7
 )
 
 object PresetDhikrRepository {
     val presets: List<PresetDhikr> = listOf(
         PresetDhikr(
+            id = "tevhid",
+            titleRes = R.string.dhikr_tevhid_title,
+            categoryRes = R.string.cat_tevhid,
+            arabic = "لَا إِلَهَ إِلَّا اللَّهُ",
+            transliterationRes = R.string.dhikr_tevhid_translit,
+            meaningRes = R.string.dhikr_tevhid_meaning,
+            descriptionRes = R.string.dhikr_tevhid_desc,
+            targetCount = 100,
+            tagColorHex = 0xFF74B9FF // Gök Mavisi
+        ),
+        PresetDhikr(
+            id = "salavat",
+            titleRes = R.string.dhikr_salavat_title,
+            categoryRes = R.string.cat_salavat,
+            arabic = "اللَّهُمَّ صَلِّ عَلَى سَيِّدِنَا مُحَمَّدٍ",
+            transliterationRes = R.string.dhikr_salavat_translit,
+            meaningRes = R.string.dhikr_salavat_meaning,
+            descriptionRes = R.string.dhikr_salavat_desc,
+            targetCount = 100,
+            tagColorHex = 0xFF55EFC4 // Nane Yeşili
+        ),
+        PresetDhikr(
+            id = "munciye",
+            titleRes = R.string.dhikr_munciye_title,
+            categoryRes = R.string.cat_salavat,
+            arabic = "اللَّهُمَّ صَلِّ عَلَى سَيِّدِنَا مُحَمَّدٍ وَعَلَى آلِ سَيِّدِنَا مُحَمَّدٍ، " +
+                "صَلَاةً تُنْجِينَا بِهَا مِنْ جَمِيعِ الْأَهْوَالِ وَالْآفَاتِ، " +
+                "وَتَقْضِي لَنَا بِهَا جَمِيعَ الْحَاجَاتِ، " +
+                "وَتُطَهِّرُنَا بِهَا مِنْ جَمِيعِ السَّيِّئَاتِ، " +
+                "وَتَرْفَعُنَا بِهَا عِنْدَكَ أَعْلَى الدَّرَجَاتِ، " +
+                "وَتُبَلِّغُنَا بِهَا أَقْصَى الْغَايَاتِ، " +
+                "مِنْ جَمِيعِ الْخَيْرَاتِ فِي الْحَيَاةِ وَبَعْدَ الْمَمَاتِ، " +
+                "إِنَّكَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ",
+            transliterationRes = R.string.dhikr_munciye_translit,
+            meaningRes = R.string.dhikr_munciye_meaning,
+            descriptionRes = R.string.dhikr_munciye_desc,
+            targetCount = 11,
+            tagColorHex = 0xFF55EFC4 // Nane Yeşili
+        ),
+        PresetDhikr(
+            id = "nariye",
+            titleRes = R.string.dhikr_nariye_title,
+            categoryRes = R.string.cat_salavat,
+            arabic = "اللَّهُمَّ صَلِّ صَلَاةً كَامِلَةً وَسَلِّمْ سَلَامًا تَامًّا عَلَى سَيِّدِنَا مُحَمَّدٍ " +
+                "الَّذِي تَنْحَلُّ بِهِ الْعُقَدُ، وَتَنْفَرِجُ بِهِ الْكُرَبُ، وَتُقْضَى بِهِ الْحَوَائِجُ، " +
+                "وَتُنَالُ بِهِ الرَّغَائِبُ وَحُسْنُ الْخَوَاتِيمِ، وَيُسْتَسْقَى الْغَمَامُ بِوَجْهِهِ الْكَرِيمِ، " +
+                "وَعَلَى آلِهِ وَصَحْبِهِ فِي كُلِّ لَمْحَةٍ وَنَفَسٍ بِعَدَدِ كُلِّ مَعْلُومٍ لَكَ",
+            transliterationRes = R.string.dhikr_nariye_translit,
+            meaningRes = R.string.dhikr_nariye_meaning,
+            descriptionRes = R.string.dhikr_nariye_desc,
+            targetCount = 4444,
+            tagColorHex = 0xFF55EFC4 // Nane Yeşili
+        ),
+        PresetDhikr(
             id = "zenginlik",
-            title = "Rızık & Zenginlik",
-            category = "Zenginlik",
-            dhikrText = "Yâ Fettâh Yâ Rezzâk",
-            meaning = "Ey hayır kapılarını açan ve bolca rızık ihsan eden Allah'ım.",
+            titleRes = R.string.dhikr_rizik_title,
+            categoryRes = R.string.cat_rizik,
+            arabic = "يَا فَتَّاحُ يَا رَزَّاقُ",
+            transliterationRes = R.string.dhikr_rizik_translit,
+            meaningRes = R.string.dhikr_rizik_meaning,
+            descriptionRes = R.string.dhikr_rizik_desc,
             targetCount = 797,
-            description = "Bereket, rızık genişliği ve helal kazanç kapılarının açılması için.",
             tagColorHex = 0xFFFFD166 // Gold
         ),
         PresetDhikr(
             id = "saglik",
-            title = "Şifa & Sağlık",
-            category = "Sağlık",
-            dhikrText = "Yâ Şâfî Celle Celâlüh",
-            meaning = "Ey her türlü derde ve hastalığa şifa bahşeden Allah'ım.",
+            titleRes = R.string.dhikr_saglik_title,
+            categoryRes = R.string.cat_saglik,
+            arabic = "يَا شَافِي جَلَّ جَلَالُهُ",
+            transliterationRes = R.string.dhikr_saglik_translit,
+            meaningRes = R.string.dhikr_saglik_meaning,
+            descriptionRes = R.string.dhikr_saglik_desc,
             targetCount = 391,
-            description = "Bedensel ve ruhsal şifa, hastalıklardan afiyet bulmak için.",
             tagColorHex = 0xFF00CEC9 // Camgöbeği
         ),
         PresetDhikr(
             id = "tovbe",
-            title = "Tövbe & Mağfiret",
-            category = "Tövbe",
-            dhikrText = "Estağfirullâhe'l-Azîm ve Etûbu İleyh",
-            meaning = "Yüce Allah'tan bağışlanma dilerim ve O'na tövbe ederim.",
+            titleRes = R.string.dhikr_tovbe_title,
+            categoryRes = R.string.cat_tovbe,
+            arabic = "أَسْتَغْفِرُ اللَّهَ الْعَظِيمَ وَأَتُوبُ إِلَيْهِ",
+            transliterationRes = R.string.dhikr_tovbe_translit,
+            meaningRes = R.string.dhikr_tovbe_meaning,
+            descriptionRes = R.string.dhikr_tovbe_desc,
             targetCount = 100,
-            description = "Günahların affı, manevi arınma ve kalbin ferahlaması için.",
             tagColorHex = 0xFFA29BFE // Eflatun
         ),
         PresetDhikr(
             id = "huzur",
-            title = "İç Huzuru & Ferahlık",
-            category = "Huzur",
-            dhikrText = "Lâ Havle Ve Lâ Kuvvete İllâ Billâhil Aliyyil Azîm",
-            meaning = "Güç ve kuvvet ancak şanı yüce ve ulu olan Allah'a aittir.",
+            titleRes = R.string.dhikr_huzur_title,
+            categoryRes = R.string.cat_huzur,
+            arabic = "لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ الْعَلِيِّ الْعَظِيمِ",
+            transliterationRes = R.string.dhikr_huzur_translit,
+            meaningRes = R.string.dhikr_huzur_meaning,
+            descriptionRes = R.string.dhikr_huzur_desc,
             targetCount = 100,
-            description = "Gönül darlığı, vesvese ve sıkıntılardan kurtulmak için.",
             tagColorHex = 0xFF81ECEC // Su Yeşili
         ),
         PresetDhikr(
             id = "dilek",
-            title = "Dilek & Hacet",
-            category = "Dilek",
-            dhikrText = "Hasbünallâhu ve Ni'mel Vekîl",
-            meaning = "Allah bize yeter, O ne güzel vekildir.",
+            titleRes = R.string.dhikr_dilek_title,
+            categoryRes = R.string.cat_dilek,
+            arabic = "حَسْبُنَا اللَّهُ وَنِعْمَ الْوَكِيلُ",
+            transliterationRes = R.string.dhikr_dilek_translit,
+            meaningRes = R.string.dhikr_dilek_meaning,
+            descriptionRes = R.string.dhikr_dilek_desc,
             targetCount = 450,
-            description = "Hayırlı muratların gerçekleşmesi ve zorlukların aşılması için.",
             tagColorHex = 0xFFFF7675 // Mercan
         ),
         PresetDhikr(
-            id = "salavat",
-            title = "Salavat-ı Şerife",
-            category = "Salavat",
-            dhikrText = "Allâhümme Salli Alâ Seyyidinâ Muhammed",
-            meaning = "Allah'ım, Efendimiz Hazreti Muhammed'e salat ve selam eyle.",
-            targetCount = 100,
-            description = "Peygamber Efendimiz'in (s.a.v.) şefaatine ve muhabbetine vesile olması için.",
-            tagColorHex = 0xFF55EFC4 // Nane Yeşili
-        ),
-        PresetDhikr(
             id = "sukur",
-            title = "Hamd & Şükür",
-            category = "Şükür",
-            dhikrText = "Elhamdülillâhi Rabbi'l-Âlemîn",
-            meaning = "Hamd ve şükür, âlemlerin Rabbi olan Allah'a mahsustur.",
+            titleRes = R.string.dhikr_sukur_title,
+            categoryRes = R.string.cat_sukur,
+            arabic = "الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ",
+            transliterationRes = R.string.dhikr_sukur_translit,
+            meaningRes = R.string.dhikr_sukur_meaning,
+            descriptionRes = R.string.dhikr_sukur_desc,
             targetCount = 33,
-            description = "Verilen nimetlere şükretmek ve nimetin bereketlenmesi için.",
             tagColorHex = 0xFFFDCB6E // Kehribar
         )
     )

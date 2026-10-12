@@ -7,6 +7,7 @@ import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
 import androidx.activity.ComponentActivity
+import androidx.annotation.StringRes
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.animation.AnimatedVisibility
@@ -24,6 +25,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -32,19 +34,22 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Flag
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.material.icons.filled.TouchApp
 import androidx.compose.material.icons.filled.Tune
@@ -63,7 +68,9 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -75,12 +82,20 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDirection
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.counter.audio.rememberArabicSpeaker
+import com.example.counter.model.PresetDhikr
 import com.example.counter.model.PresetDhikrRepository
 import com.example.counter.ui.RecommendedDhikrSheet
 import com.example.counter.ui.theme.CardBackground
@@ -91,7 +106,7 @@ import com.example.counter.ui.theme.GoldYellow
 import com.example.counter.ui.theme.TextPrimary
 import com.example.counter.ui.theme.TextSecondary
 import java.text.NumberFormat
-import java.util.Locale
+
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -143,10 +158,20 @@ fun triggerMilestoneVibration(context: Context) {
 fun CounterScreen(modifier: Modifier = Modifier) {
     val context = LocalContext.current
 
-    // Sayaç değeri, hedef sayısı ve seçili tavsiye edilen tesbih (ekran döndürmesinde korunur)
-    var count by rememberSaveable { mutableIntStateOf(0) }
-    var targetGoal by rememberSaveable { mutableIntStateOf(100) }
-    var selectedDhikrId by rememberSaveable { mutableStateOf<String?>(null) }
+    // Sayaç değeri, hedef sayısı ve seçili tavsiye edilen tesbih.
+    // rememberSaveable ekran döndürmede korur; SharedPreferences uygulama kapanınca da korur.
+    val prefs = remember { context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE) }
+    var count by rememberSaveable { mutableIntStateOf(prefs.getInt(KEY_COUNT, 0)) }
+    var targetGoal by rememberSaveable { mutableIntStateOf(prefs.getInt(KEY_TARGET, 100)) }
+    var selectedDhikrId by rememberSaveable { mutableStateOf(prefs.getString(KEY_DHIKR_ID, null)) }
+
+    LaunchedEffect(count, targetGoal, selectedDhikrId) {
+        prefs.edit()
+            .putInt(KEY_COUNT, count)
+            .putInt(KEY_TARGET, targetGoal)
+            .putString(KEY_DHIKR_ID, selectedDhikrId)
+            .apply()
+    }
 
     val selectedDhikr = remember(selectedDhikrId) {
         PresetDhikrRepository.presets.find { it.id == selectedDhikrId }
@@ -157,27 +182,31 @@ fun CounterScreen(modifier: Modifier = Modifier) {
     var showGoalDialog by remember { mutableStateOf(false) }
     var showRecommendedSheet by remember { mutableStateOf(false) }
 
-    // Binlik ayraçlı sayı formatlayıcı (Örn: 1.000)
-    val numberFormatter = remember { NumberFormat.getInstance(Locale("tr", "TR")) }
+    // Seçili zikrin Arapçasını sesli okuyan yardımcı; zikir değişince okuma durur
+    val speaker = rememberArabicSpeaker()
+    LaunchedEffect(selectedDhikrId) { speaker.stop() }
+    // Anlamlar uygulamanın o anki dilinde (Türkçe, Endonezce...) okunur
+    val appLocale = LocalConfiguration.current.locales[0]
+
+    // Cihaz diline göre binlik ayraçlı sayı formatlayıcı (Örn: 1.000 / 1,000 / ١٬٠٠٠)
+    val numberFormatter = remember { NumberFormat.getInstance() }
 
     Column(
         modifier = modifier
             .fillMaxSize()
-            .padding(horizontal = 24.dp, vertical = 16.dp),
+            .padding(start = 24.dp, end = 24.dp, top = 4.dp, bottom = 16.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         // 1. Üst Bar: Başlık, Hedef Seçim Butonu ve Küçük Sıfırlama Butonu
         Row(
             modifier = Modifier
-                .fillMaxWidth()
-                .statusBarsPadding()
-                .padding(top = 8.dp),
+                .fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
             Column {
                 Text(
-                    text = "Sayaç",
+                    text = stringResource(R.string.title_counter),
                     fontSize = 24.sp,
                     fontWeight = FontWeight.Bold,
                     color = TextPrimary
@@ -197,13 +226,13 @@ fun CounterScreen(modifier: Modifier = Modifier) {
                     ) {
                         Icon(
                             imageVector = Icons.Default.Tune,
-                            contentDescription = "Hedef Ayarla",
+                            contentDescription = stringResource(R.string.cd_set_goal),
                             tint = TextSecondary,
                             modifier = Modifier.size(14.dp)
                         )
                         Spacer(modifier = Modifier.size(6.dp))
                         Text(
-                            text = "Hedef: ${numberFormatter.format(targetGoal)}",
+                            text = stringResource(R.string.goal_label, numberFormatter.format(targetGoal)),
                             fontSize = 13.sp,
                             fontWeight = FontWeight.Medium,
                             color = TextPrimary
@@ -224,12 +253,12 @@ fun CounterScreen(modifier: Modifier = Modifier) {
             ) {
                 Icon(
                     imageVector = Icons.Default.Refresh,
-                    contentDescription = "Sıfırla",
+                    contentDescription = null,
                     modifier = Modifier.size(16.dp)
                 )
                 Spacer(modifier = Modifier.size(6.dp))
                 Text(
-                    text = "Sıfırla",
+                    text = stringResource(R.string.reset),
                     fontSize = 13.sp,
                     fontWeight = FontWeight.SemiBold
                 )
@@ -278,13 +307,13 @@ fun CounterScreen(modifier: Modifier = Modifier) {
                         Spacer(modifier = Modifier.width(12.dp))
                         Column {
                             Text(
-                                text = "Tavsiye Edilen Tesbihler",
+                                text = stringResource(R.string.recommended_title),
                                 fontSize = 15.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = TextPrimary
                             )
                             Text(
-                                text = "Zenginlik, Sağlık, Tövbe ve fazlası...",
+                                text = stringResource(R.string.recommended_subtitle),
                                 fontSize = 12.sp,
                                 color = TextSecondary
                             )
@@ -292,229 +321,116 @@ fun CounterScreen(modifier: Modifier = Modifier) {
                     }
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                        contentDescription = "Listeyi Aç",
+                        contentDescription = stringResource(R.string.cd_open_list),
                         tint = TextSecondary,
                         modifier = Modifier.size(20.dp)
                     )
                 }
             }
         } else {
-            // Seçili Tesbih Gösterim Kartı (Ekranın üstünde çekilecek tesbih ve otomatik hedef bilgisi)
-            val tagColor = Color(selectedDhikr.tagColorHex)
-            Surface(
-                shape = RoundedCornerShape(20.dp),
-                color = CardBackground,
-                border = BorderStroke(1.2.dp, tagColor.copy(alpha = 0.5f)),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(16.dp)
-                ) {
-                    // Üst Satır: Kategori Rozeti + Değiştir Butonu + Kapat Butonu
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Surface(
-                                color = tagColor.copy(alpha = 0.2f),
-                                shape = RoundedCornerShape(8.dp)
-                            ) {
-                                Text(
-                                    text = selectedDhikr.category.uppercase(),
-                                    color = tagColor,
-                                    fontSize = 11.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
-                                )
-                            }
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text(
-                                text = selectedDhikr.title,
-                                fontSize = 14.sp,
-                                fontWeight = FontWeight.SemiBold,
-                                color = TextPrimary
-                            )
-                        }
-
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Surface(
-                                onClick = { showRecommendedSheet = true },
-                                shape = RoundedCornerShape(8.dp),
-                                color = Color.White.copy(alpha = 0.08f)
-                            ) {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Default.SwapHoriz,
-                                        contentDescription = "Değiştir",
-                                        tint = TextSecondary,
-                                        modifier = Modifier.size(14.dp)
-                                    )
-                                    Spacer(modifier = Modifier.width(4.dp))
-                                    Text(
-                                        text = "Değiştir",
-                                        fontSize = 11.sp,
-                                        color = TextSecondary,
-                                        fontWeight = FontWeight.Medium
-                                    )
-                                }
-                            }
-
-                            Spacer(modifier = Modifier.width(6.dp))
-
-                            IconButton(
-                                onClick = { selectedDhikrId = null },
-                                modifier = Modifier.size(26.dp)
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.Close,
-                                    contentDescription = "Kapat",
-                                    tint = TextSecondary,
-                                    modifier = Modifier.size(16.dp)
-                                )
-                            }
-                        }
+            SelectedDhikrCard(
+                dhikr = selectedDhikr,
+                count = count,
+                targetGoal = targetGoal,
+                isSpeaking = speaker.isSpeaking,
+                onListenClick = { text, isArabic ->
+                    when {
+                        speaker.isSpeaking -> speaker.stop()
+                        isArabic -> speaker.speak(text)
+                        else -> speaker.speakInLocale(text, appLocale)
                     }
-
-                    Spacer(modifier = Modifier.height(10.dp))
-
-                    // Çekilecek Tesbih / Zikir Cümlesi
-                    Text(
-                        text = selectedDhikr.dhikrText,
-                        fontSize = 20.sp,
-                        fontWeight = FontWeight.ExtraBold,
-                        color = TextPrimary,
-                        textAlign = TextAlign.Start,
-                        lineHeight = 26.sp
-                    )
-
-                    if (selectedDhikr.meaning.isNotBlank()) {
-                        Spacer(modifier = Modifier.height(4.dp))
-                        Text(
-                            text = "“${selectedDhikr.meaning}”",
-                            fontSize = 12.sp,
-                            color = TextSecondary,
-                            lineHeight = 16.sp
-                        )
-                    }
-
-                    Spacer(modifier = Modifier.height(12.dp))
-
-                    // İlerleme ve Kalan Adet
-                    val progress = (count.toFloat() / targetGoal.coerceAtLeast(1)).coerceIn(0f, 1f)
-                    val remaining = (targetGoal - count).coerceAtLeast(0)
-
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            text = "Hedef: ${numberFormatter.format(targetGoal)}",
-                            fontSize = 12.sp,
-                            color = GoldYellow,
-                            fontWeight = FontWeight.Bold
-                        )
-                        Text(
-                            text = if (remaining > 0) "Kalan: ${numberFormatter.format(remaining)}" else "Tamamlandı! 🎉",
-                            fontSize = 12.sp,
-                            color = if (remaining == 0) GoldYellow else TextSecondary,
-                            fontWeight = FontWeight.SemiBold
-                        )
-                    }
-
-                    Spacer(modifier = Modifier.height(6.dp))
-
-                    LinearProgressIndicator(
-                        progress = { progress },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(6.dp)
-                            .clip(RoundedCornerShape(3.dp)),
-                        color = tagColor,
-                        trackColor = Color.White.copy(alpha = 0.1f)
-                    )
-                }
-            }
-        }
-
-        Spacer(modifier = Modifier.height(24.dp))
-
-        // 3. Sayaç Göstergesi ve Başarı Rozeti
-        Column(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            // Hedefe ulaşıldığında gösterilen tebrik rozeti
-            AnimatedVisibility(
-                visible = count >= targetGoal && targetGoal > 0,
-                enter = fadeIn() + scaleIn(),
-                exit = fadeOut() + scaleOut()
-            ) {
-                Surface(
-                    color = GoldYellow.copy(alpha = 0.18f),
-                    shape = RoundedCornerShape(20.dp),
-                    modifier = Modifier.padding(bottom = 12.dp)
-                ) {
-                    val celebrationText = if (selectedDhikr != null) {
-                        "🎉 ${selectedDhikr.title} Tamamlandı!"
-                    } else {
-                        "🎉 ${numberFormatter.format(targetGoal)} Hedefine Ulaşıldı!"
-                    }
-                    Text(
-                        text = celebrationText,
-                        color = GoldYellow,
-                        fontSize = 14.sp,
-                        fontWeight = FontWeight.Bold,
-                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp)
-                    )
-                }
-            }
-
-            // Sayı Ekranı
-            Text(
-                text = numberFormatter.format(count),
-                fontSize = when {
-                    count >= 100000 -> 54.sp
-                    count >= 10000 -> 66.sp
-                    else -> 80.sp
                 },
-                fontWeight = FontWeight.Black,
-                color = if (count == targetGoal && targetGoal > 0) GoldYellow else TextPrimary,
-                letterSpacing = (-2).sp,
-                textAlign = TextAlign.Center
-            )
-
-            Text(
-                text = if (selectedDhikr != null) "Çekilen Zikir Sayısı" else if (count == 0) "Saymak için butona dokunun" else "Toplam Tıklama",
-                fontSize = 14.sp,
-                color = TextSecondary,
-                textAlign = TextAlign.Center
+                onChangeClick = { showRecommendedSheet = true },
+                onCloseClick = { selectedDhikrId = null }
             )
         }
 
-        Spacer(modifier = Modifier.height(30.dp))
+        // 3 + 4. Sayaç ve +1 butonu: kartın altında kalan alanı doldurur.
+        // Uzun dualarda kart büyüyünce buton ve sayı küçülür; böylece kaydırmadan her şey tek ekrana sığar.
+        BoxWithConstraints(
+            modifier = Modifier
+                .fillMaxWidth()
+                .weight(1f)
+        ) {
+            val isCompact = maxHeight < 360.dp
+            // Sayı + etiket + boşluklar için ayrılan yükseklik düşülünce butona kalan alan
+            val buttonSize = (maxHeight - if (isCompact) 110.dp else 150.dp).coerceIn(120.dp, 220.dp)
 
-        // 4. EKRANIN ORTASINDA: BÜYÜK RENKSİZ TUŞ (+1)
-        BigCountButton(
-            onClick = {
-                val nextCount = count + 1
-                count = nextCount
-
-                // Normal basışlarda titreşim yok, sadece hedefte titrer
-                if (targetGoal > 0 && nextCount == targetGoal) {
-                    triggerMilestoneVibration(context)
+            Column(
+                modifier = Modifier.fillMaxSize(),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center
+            ) {
+                // Hedefe ulaşıldığında gösterilen tebrik rozeti
+                AnimatedVisibility(
+                    visible = count >= targetGoal && targetGoal > 0,
+                    enter = fadeIn() + scaleIn(),
+                    exit = fadeOut() + scaleOut()
+                ) {
+                    Surface(
+                        color = GoldYellow.copy(alpha = 0.18f),
+                        shape = RoundedCornerShape(20.dp),
+                        modifier = Modifier.padding(bottom = 8.dp)
+                    ) {
+                        val celebrationText = if (selectedDhikr != null) {
+                            stringResource(R.string.dhikr_completed, stringResource(selectedDhikr.titleRes))
+                        } else {
+                            stringResource(R.string.goal_reached, numberFormatter.format(targetGoal))
+                        }
+                        Text(
+                            text = celebrationText,
+                            color = GoldYellow,
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.Bold,
+                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp)
+                        )
+                    }
                 }
-            }
-        )
 
-        Spacer(modifier = Modifier.weight(1f))
+                // Sayı Ekranı
+                Text(
+                    text = numberFormatter.format(count),
+                    fontSize = when {
+                        count >= 100000 -> 54.sp
+                        count >= 10000 || isCompact -> 60.sp
+                        else -> 80.sp
+                    },
+                    fontWeight = FontWeight.Black,
+                    color = if (count == targetGoal && targetGoal > 0) GoldYellow else TextPrimary,
+                    letterSpacing = (-2).sp,
+                    textAlign = TextAlign.Center
+                )
+
+                Text(
+                    text = stringResource(
+                        when {
+                            selectedDhikr != null -> R.string.label_dhikr_count
+                            count == 0 -> R.string.label_tap_to_count
+                            else -> R.string.label_total
+                        }
+                    ),
+                    fontSize = 14.sp,
+                    color = TextSecondary,
+                    textAlign = TextAlign.Center
+                )
+
+                Spacer(modifier = Modifier.height(if (isCompact) 12.dp else 24.dp))
+
+                // EKRANIN ORTASINDA: BÜYÜK RENKSİZ TUŞ (+1)
+                BigCountButton(
+                    size = buttonSize,
+                    onClick = {
+                        val nextCount = count + 1
+                        count = nextCount
+
+                        // Normal basışlarda titreşim yok, sadece hedefte titrer
+                        if (targetGoal > 0 && nextCount == targetGoal) {
+                            triggerMilestoneVibration(context)
+                        }
+                    }
+                )
+            }
+        }
     }
 
     // Tavsiye Edilen Tesbihler Menüsü (Bottom Sheet)
@@ -559,14 +475,14 @@ fun CounterScreen(modifier: Modifier = Modifier) {
             },
             title = {
                 Text(
-                    text = "Sayacı Sıfırla",
+                    text = stringResource(R.string.reset_dialog_title),
                     fontWeight = FontWeight.Bold,
                     color = TextPrimary
                 )
             },
             text = {
                 Text(
-                    text = "Sayacı sıfırlamak istediğinize emin misiniz? Bu işlem geri alınamaz.",
+                    text = stringResource(R.string.reset_dialog_message),
                     color = TextSecondary,
                     fontSize = 15.sp
                 )
@@ -580,7 +496,7 @@ fun CounterScreen(modifier: Modifier = Modifier) {
                     colors = ButtonDefaults.textButtonColors(contentColor = DangerRed)
                 ) {
                     Text(
-                        text = "Evet, Sıfırla",
+                        text = stringResource(R.string.confirm_reset),
                         fontWeight = FontWeight.Bold
                     )
                 }
@@ -590,12 +506,293 @@ fun CounterScreen(modifier: Modifier = Modifier) {
                     onClick = { showResetDialog = false },
                     colors = ButtonDefaults.textButtonColors(contentColor = TextSecondary)
                 ) {
-                    Text(text = "Vazgeç")
+                    Text(text = stringResource(R.string.cancel))
                 }
             },
             containerColor = CardBackground,
             shape = RoundedCornerShape(24.dp)
         )
+    }
+}
+
+/** Uzun dualarda gösterilen metin sekmeleri. */
+enum class DhikrTextTab(@StringRes val labelRes: Int) {
+    TRANSLITERATION(R.string.tab_transliteration),
+    ARABIC(R.string.tab_arabic),
+    MEANING(R.string.tab_meaning)
+}
+
+private const val PREFS_NAME = "counter_prefs"
+private const val KEY_LONG_DHIKR_TAB = "long_dhikr_tab"
+private const val KEY_COUNT = "count"
+private const val KEY_TARGET = "target"
+private const val KEY_DHIKR_ID = "dhikr_id"
+
+/**
+ * Uzun dua metni: üstte sekmeler, altta seçili sekmenin metni (kaydırmasız, tamamı görünür).
+ * Boş olan sekmeler (örn. Arapça dilinde okunuş/anlam) gösterilmez.
+ */
+@Composable
+private fun LongDhikrText(
+    arabic: String,
+    transliteration: String,
+    meaning: String,
+    tabs: List<DhikrTextTab>,
+    selectedTab: DhikrTextTab,
+    onTabSelected: (DhikrTextTab) -> Unit,
+    tagColor: Color
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(end = 10.dp)
+    ) {
+        if (tabs.size > 1) {
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                tabs.forEach { tab ->
+                    val isSelected = tab == selectedTab
+                    Surface(
+                        onClick = { onTabSelected(tab) },
+                        shape = RoundedCornerShape(10.dp),
+                        color = if (isSelected) tagColor.copy(alpha = 0.18f) else Color.White.copy(alpha = 0.05f)
+                    ) {
+                        Text(
+                            text = stringResource(tab.labelRes),
+                            fontSize = 13.sp,
+                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                            color = if (isSelected) tagColor else TextSecondary,
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+                        )
+                    }
+                }
+            }
+            Spacer(modifier = Modifier.height(10.dp))
+        }
+
+        when (selectedTab) {
+            DhikrTextTab.TRANSLITERATION -> Text(
+                text = transliteration,
+                fontSize = 15.sp,
+                lineHeight = 22.sp,
+                fontWeight = FontWeight.SemiBold,
+                color = TextPrimary
+            )
+            DhikrTextTab.ARABIC -> Text(
+                text = arabic,
+                style = TextStyle(textDirection = TextDirection.Rtl),
+                fontSize = 20.sp,
+                lineHeight = 34.sp,
+                fontWeight = FontWeight.Medium,
+                color = TextPrimary,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth()
+            )
+            DhikrTextTab.MEANING -> Text(
+                text = meaning,
+                fontSize = 15.sp,
+                lineHeight = 22.sp,
+                color = TextPrimary.copy(alpha = 0.85f)
+            )
+        }
+    }
+}
+
+/**
+ * Seçili tesbih kartı: başlık + simge butonlar (Dinle / Değiştir / Kapat),
+ * ortada Arapça metin, altında okunuşu ve anlamı, en altta ilerleme çubuğu.
+ *
+ * Dinle butonu: Anlam sekmesindeyken anlamı uygulama dilinde, diğer durumlarda Arapçayı okur.
+ * [onListenClick] okunacak metni ve bunun Arapça olup olmadığını alır.
+ */
+@Composable
+fun SelectedDhikrCard(
+    dhikr: PresetDhikr,
+    count: Int,
+    targetGoal: Int,
+    isSpeaking: Boolean,
+    onListenClick: (text: String, isArabic: Boolean) -> Unit,
+    onChangeClick: () -> Unit,
+    onCloseClick: () -> Unit
+) {
+    val tagColor = Color(dhikr.tagColorHex)
+    val numberFormatter = remember { NumberFormat.getInstance() }
+    val transliteration = stringResource(dhikr.transliterationRes)
+    val meaning = stringResource(dhikr.meaningRes)
+    // Uzun dualar (Münciye, Nâriye) sekmeli gösterilir
+    val isLongDhikr = dhikr.arabic.length > 60
+
+    // Uzun dualarda seçili sekme; uygulama kapansa da hatırlanır
+    val context = LocalContext.current
+    val prefs = remember { context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE) }
+    val tabs = remember(transliteration, meaning) {
+        buildList {
+            if (transliteration.isNotBlank()) add(DhikrTextTab.TRANSLITERATION)
+            add(DhikrTextTab.ARABIC)
+            if (meaning.isNotBlank()) add(DhikrTextTab.MEANING)
+        }
+    }
+    var selectedTab by remember(tabs) {
+        val saved = DhikrTextTab.entries.find { it.name == prefs.getString(KEY_LONG_DHIKR_TAB, null) }
+        mutableStateOf(saved?.takeIf { it in tabs } ?: tabs.first())
+    }
+
+    Surface(
+        shape = RoundedCornerShape(20.dp),
+        color = CardBackground,
+        border = BorderStroke(1.dp, tagColor.copy(alpha = 0.35f)),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(start = 16.dp, end = 6.dp, top = 6.dp, bottom = 16.dp)
+        ) {
+            // Üst satır: renkli nokta + başlık, sağda yalnızca simgeler
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(8.dp)
+                        .clip(CircleShape)
+                        .background(tagColor)
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(
+                    text = stringResource(dhikr.titleRes),
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = TextSecondary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f)
+                )
+                IconButton(
+                    onClick = {
+                        if (isLongDhikr && selectedTab == DhikrTextTab.MEANING) {
+                            onListenClick(meaning, false)
+                        } else {
+                            onListenClick(dhikr.arabic, true)
+                        }
+                    }
+                ) {
+                    Icon(
+                        imageVector = if (isSpeaking) Icons.Default.Stop else Icons.AutoMirrored.Filled.VolumeUp,
+                        contentDescription = stringResource(if (isSpeaking) R.string.cd_stop else R.string.cd_listen),
+                        tint = if (isSpeaking) tagColor else TextPrimary,
+                        modifier = Modifier.size(22.dp)
+                    )
+                }
+                IconButton(onClick = onChangeClick) {
+                    Icon(
+                        imageVector = Icons.Default.SwapHoriz,
+                        contentDescription = stringResource(R.string.cd_change),
+                        tint = TextSecondary,
+                        modifier = Modifier.size(22.dp)
+                    )
+                }
+                IconButton(onClick = onCloseClick) {
+                    Icon(
+                        imageVector = Icons.Default.Close,
+                        contentDescription = stringResource(R.string.cd_close),
+                        tint = TextSecondary,
+                        modifier = Modifier.size(20.dp)
+                    )
+                }
+            }
+
+            if (isLongDhikr) {
+                // Uzun dualar: Okunuş / Arapça / Anlam sekmelerinden yalnızca biri gösterilir
+                LongDhikrText(
+                    arabic = dhikr.arabic,
+                    transliteration = transliteration,
+                    meaning = meaning,
+                    tabs = tabs,
+                    selectedTab = selectedTab,
+                    onTabSelected = { tab ->
+                        selectedTab = tab
+                        prefs.edit().putString(KEY_LONG_DHIKR_TAB, tab.name).apply()
+                    },
+                    tagColor = tagColor
+                )
+            } else {
+                // Kısa zikirler: Arapça, okunuş ve anlam birlikte sığar
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(end = 10.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Text(
+                        text = dhikr.arabic,
+                        style = TextStyle(textDirection = TextDirection.Rtl),
+                        fontSize = 28.sp,
+                        lineHeight = 46.sp,
+                        fontWeight = FontWeight.Medium,
+                        color = TextPrimary,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+
+                    if (transliteration.isNotBlank()) {
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Text(
+                            text = transliteration,
+                            fontSize = 16.sp,
+                            lineHeight = 22.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = tagColor,
+                            textAlign = TextAlign.Center
+                        )
+                    }
+
+                    if (meaning.isNotBlank()) {
+                        Spacer(modifier = Modifier.height(6.dp))
+                        Text(
+                            text = meaning,
+                            fontSize = 12.sp,
+                            lineHeight = 17.sp,
+                            color = TextSecondary,
+                            textAlign = TextAlign.Center
+                        )
+                    }
+                }
+            }
+
+            Spacer(modifier = Modifier.height(14.dp))
+
+            // İlerleme çubuğu ve kalan adet
+            val progress = (count.toFloat() / targetGoal.coerceAtLeast(1)).coerceIn(0f, 1f)
+            val remaining = (targetGoal - count).coerceAtLeast(0)
+
+            LinearProgressIndicator(
+                progress = { progress },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(end = 10.dp)
+                    .height(6.dp)
+                    .clip(RoundedCornerShape(3.dp)),
+                color = tagColor,
+                trackColor = Color.White.copy(alpha = 0.1f)
+            )
+
+            Spacer(modifier = Modifier.height(6.dp))
+
+            Text(
+                text = if (remaining > 0) {
+                    stringResource(R.string.remaining, numberFormatter.format(remaining))
+                } else {
+                    stringResource(R.string.completed)
+                },
+                fontSize = 12.sp,
+                color = if (remaining == 0) GoldYellow else TextSecondary,
+                fontWeight = FontWeight.SemiBold,
+                modifier = Modifier
+                    .align(Alignment.End)
+                    .padding(end = 10.dp)
+            )
+        }
     }
 }
 
@@ -624,7 +821,7 @@ fun GoalSettingsDialog(
         },
         title = {
             Text(
-                text = "Titreşim Hedefi Belirle",
+                text = stringResource(R.string.goal_dialog_title),
                 fontWeight = FontWeight.Bold,
                 color = TextPrimary
             )
@@ -632,7 +829,7 @@ fun GoalSettingsDialog(
         text = {
             Column {
                 Text(
-                    text = "Sayaç bu sayıya ulaştığında telefonunuz hafifçe titreyecektir.",
+                    text = stringResource(R.string.goal_dialog_message),
                     color = TextSecondary,
                     fontSize = 14.sp
                 )
@@ -640,7 +837,7 @@ fun GoalSettingsDialog(
                 Spacer(modifier = Modifier.height(16.dp))
 
                 Text(
-                    text = "Hızlı Seçim:",
+                    text = stringResource(R.string.quick_pick),
                     fontSize = 12.sp,
                     fontWeight = FontWeight.SemiBold,
                     color = TextSecondary
@@ -668,7 +865,7 @@ fun GoalSettingsDialog(
                             )
                         ) {
                             Text(
-                                text = NumberFormat.getInstance(Locale("tr", "TR")).format(goal),
+                                text = NumberFormat.getInstance().format(goal),
                                 color = TextPrimary,
                                 fontSize = 13.sp,
                                 fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
@@ -688,7 +885,7 @@ fun GoalSettingsDialog(
                             customGoalText = input
                         }
                     },
-                    label = { Text("Hedef Sayı") },
+                    label = { Text(stringResource(R.string.goal_field_label)) },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     colors = OutlinedTextFieldDefaults.colors(
@@ -716,7 +913,7 @@ fun GoalSettingsDialog(
                 colors = ButtonDefaults.textButtonColors(contentColor = TextPrimary)
             ) {
                 Text(
-                    text = "Kaydet",
+                    text = stringResource(R.string.save),
                     fontWeight = FontWeight.Bold
                 )
             }
@@ -726,7 +923,7 @@ fun GoalSettingsDialog(
                 onClick = onDismiss,
                 colors = ButtonDefaults.textButtonColors(contentColor = TextSecondary)
             ) {
-                Text(text = "Vazgeç")
+                Text(text = stringResource(R.string.cancel))
             }
         },
         containerColor = CardBackground,
@@ -740,6 +937,7 @@ fun GoalSettingsDialog(
 @Composable
 fun BigCountButton(
     onClick: () -> Unit,
+    size: Dp = 220.dp,
     modifier: Modifier = Modifier
 ) {
     val interactionSource = remember { MutableInteractionSource() }
@@ -755,7 +953,7 @@ fun BigCountButton(
     Box(
         modifier = modifier
             .scale(scale)
-            .size(220.dp)
+            .size(size)
             .clip(CircleShape)
             .background(Color.White.copy(alpha = 0.05f))
             .border(
@@ -773,7 +971,7 @@ fun BigCountButton(
         // İç halka ve sade ikon / metin
         Box(
             modifier = Modifier
-                .size(190.dp)
+                .size(size * 0.86f)
                 .clip(CircleShape)
                 .background(
                     if (isPressed) Color.White.copy(alpha = 0.08f) else Color.White.copy(alpha = 0.02f)
@@ -791,9 +989,9 @@ fun BigCountButton(
             ) {
                 Icon(
                     imageVector = Icons.Default.TouchApp,
-                    contentDescription = "Artır",
+                    contentDescription = stringResource(R.string.cd_increment),
                     tint = TextPrimary.copy(alpha = 0.9f),
-                    modifier = Modifier.size(56.dp)
+                    modifier = Modifier.size(size * 0.25f)
                 )
                 Spacer(modifier = Modifier.height(6.dp))
                 Text(
