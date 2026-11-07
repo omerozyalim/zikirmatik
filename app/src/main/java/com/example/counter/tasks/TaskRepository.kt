@@ -39,7 +39,9 @@ object TaskRepository {
         target: Int,
         period: TaskPeriod,
         durationPeriods: Int?,
-        reminderMinutes: Int?
+        reminderMinutes: Int?,
+        groupId: String? = null,
+        startEpochDay: Long = LocalDate.now().toEpochDay()
     ): DhikrTask {
         val task = DhikrTask(
             id = UUID.randomUUID().toString(),
@@ -48,8 +50,9 @@ object TaskRepository {
             target = target,
             period = period,
             durationPeriods = durationPeriods,
-            startEpochDay = LocalDate.now().toEpochDay(),
-            reminderMinutes = reminderMinutes
+            startEpochDay = startEpochDay,
+            reminderMinutes = reminderMinutes,
+            groupId = groupId
         )
         save(context, all(context) + task)
         ReminderScheduler.schedule(context, task)
@@ -60,6 +63,8 @@ object TaskRepository {
         save(context, all(context).map { if (it.id == task.id) task else it })
         ReminderScheduler.schedule(context, task)
     }
+
+    fun findByGroup(context: Context, groupId: String): DhikrTask? = all(context).find { it.groupId == groupId }
 
     fun delete(context: Context, id: String) {
         ReminderScheduler.cancel(context, id)
@@ -76,8 +81,19 @@ object TaskRepository {
         val task = get(context, id) ?: return
         if (!task.isActive()) return
         val index = task.periodIndex()
-        val newProgress = task.progress.toMutableMap().apply { put(index, count.coerceAtLeast(0)) }
-        save(context, all(context).map { if (it.id == id) task.copy(progress = newProgress) else it })
+        val old = task.countAt(index)
+        val newCount = count.coerceAtLeast(0)
+        val newProgress = task.progress.toMutableMap().apply { put(index, newCount) }
+        val updated = task.copy(progress = newProgress)
+        save(context, all(context).map { if (it.id == id) updated else it })
+        // Grup görevi: artışı grubun toplamına ekle, hedef dolduysa "tamamladı" işaretle
+        if (task.groupId != null) {
+            com.example.counter.group.GroupRepository.onLocalProgress(
+                groupId = task.groupId,
+                delta = newCount - old,
+                completedPeriod = if (updated.isCompletedAt(index)) index else null
+            )
+        }
     }
 
     private fun ensureLoaded(context: Context) {
@@ -115,6 +131,7 @@ object TaskRepository {
                     .put("reminder", t.reminderMinutes ?: JSONObject.NULL)
                     .put("ended", t.endedManually)
                     .put("progress", progress)
+                    .put("groupId", t.groupId ?: JSONObject.NULL)
             )
         }
         return array.toString()
@@ -136,7 +153,8 @@ object TaskRepository {
                 startEpochDay = o.getLong("start"),
                 reminderMinutes = if (o.isNull("reminder")) null else o.getInt("reminder"),
                 progress = progress,
-                endedManually = o.optBoolean("ended", false)
+                endedManually = o.optBoolean("ended", false),
+                groupId = if (o.has("groupId")) o.optStringOrNull("groupId") else null
             )
         }
     }

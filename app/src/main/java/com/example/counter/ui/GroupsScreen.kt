@@ -1,0 +1,624 @@
+package com.example.counter.ui
+
+import android.content.Context
+import android.content.Intent
+import android.widget.Toast
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Groups
+import androidx.compose.material.icons.filled.RadioButtonUnchecked
+import androidx.compose.material.icons.filled.Share
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.example.counter.R
+import com.example.counter.group.GroupInfo
+import com.example.counter.group.GroupMember
+import com.example.counter.group.GroupRepository
+import com.example.counter.tasks.DhikrTask
+import com.example.counter.tasks.TaskPeriod
+import com.example.counter.tasks.TaskRepository
+import com.example.counter.tasks.taskTitle
+import com.example.counter.ui.theme.CardBackground
+import com.example.counter.ui.theme.DarkBackground
+import com.example.counter.ui.theme.LineColor
+import com.example.counter.ui.theme.OnAccent
+import com.example.counter.ui.theme.PrimaryNeon
+import com.example.counter.ui.theme.TextPrimary
+import com.example.counter.ui.theme.TextSecondary
+import kotlinx.coroutines.launch
+import java.text.NumberFormat
+
+@Composable
+private fun fieldColors() = OutlinedTextFieldDefaults.colors(
+    focusedTextColor = TextPrimary,
+    unfocusedTextColor = TextPrimary,
+    focusedBorderColor = PrimaryNeon,
+    unfocusedBorderColor = LineColor,
+    cursorColor = PrimaryNeon,
+    focusedPlaceholderColor = TextSecondary,
+    unfocusedPlaceholderColor = TextSecondary
+)
+
+private fun periodTargetLabel(context: Context, period: TaskPeriod, target: Int): String {
+    val nf = NumberFormat.getInstance()
+    return context.getString(
+        when (period) {
+            TaskPeriod.DAILY -> R.string.task_target_daily
+            TaskPeriod.WEEKLY -> R.string.task_target_weekly
+            TaskPeriod.MONTHLY -> R.string.task_target_monthly
+        },
+        nf.format(target)
+    )
+}
+
+private fun toast(context: Context, res: Int) = Toast.makeText(context, res, Toast.LENGTH_LONG).show()
+
+/** "Gruplar" sekmesi: kur, koda katıl, gruplarım. */
+@Composable
+fun GroupsScreen(
+    modifier: Modifier = Modifier,
+    onStartTask: (DhikrTask) -> Unit
+) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+
+    var userName by remember { mutableStateOf(GroupRepository.userName(context)) }
+    val groupIds = remember { mutableStateListOf<String>().apply { addAll(GroupRepository.joinedGroupIds(context)) } }
+    val infos = remember { mutableStateMapOf<String, GroupInfo>() }
+    fun refreshIds() {
+        groupIds.clear(); groupIds.addAll(GroupRepository.joinedGroupIds(context))
+    }
+
+    var showCreate by remember { mutableStateOf(false) }
+    var showJoin by remember { mutableStateOf(false) }
+    var busy by remember { mutableStateOf(false) }
+    var openGroupId by remember { mutableStateOf<String?>(null) }
+    var pendingAction by remember { mutableStateOf<String?>(null) } // isim girilince açılacak: "create" / "join"
+
+    LaunchedEffect(Unit) { runCatching { GroupRepository.ensureSignedIn() } }
+
+    // Her grubu canlı dinle; hoca ayar değiştirirse telefondaki görev de güncellenir
+    DisposableEffect(groupIds.toList()) {
+        val regs = groupIds.map { id ->
+            GroupRepository.listenGroup(id) { info ->
+                if (info != null) {
+                    infos[id] = info
+                    GroupRepository.syncLocalTask(context, info)
+                } else {
+                    infos.remove(id)
+                }
+            }
+        }
+        onDispose { regs.forEach { it.remove() } }
+    }
+
+    fun needName(action: String): Boolean {
+        if (userName.isNullOrBlank()) {
+            pendingAction = action
+            return true
+        }
+        return false
+    }
+
+    Box(modifier = modifier.fillMaxSize()) {
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(start = 24.dp, end = 24.dp, top = 4.dp, bottom = 32.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            item {
+                Column {
+                    Text(
+                        text = stringResource(R.string.groups_title),
+                        fontSize = 24.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = TextPrimary
+                    )
+                    Text(text = stringResource(R.string.groups_subtitle), fontSize = 13.sp, color = TextSecondary)
+                }
+            }
+            item {
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Button(
+                        onClick = { if (!needName("create")) showCreate = true },
+                        shape = RoundedCornerShape(AppStyle.ButtonRadius),
+                        colors = ButtonDefaults.buttonColors(containerColor = PrimaryNeon, contentColor = OnAccent),
+                        modifier = Modifier.weight(1f).height(48.dp)
+                    ) { Text(stringResource(R.string.groups_create), fontWeight = FontWeight.Bold) }
+                    OutlinedButton(
+                        onClick = { if (!needName("join")) showJoin = true },
+                        shape = RoundedCornerShape(AppStyle.ButtonRadius),
+                        border = BorderStroke(1.dp, PrimaryNeon),
+                        colors = ButtonDefaults.outlinedButtonColors(contentColor = PrimaryNeon),
+                        modifier = Modifier.weight(1f).height(48.dp)
+                    ) { Text(stringResource(R.string.groups_join), fontWeight = FontWeight.Bold) }
+                }
+            }
+            if (busy) {
+                item {
+                    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                        CircularProgressIndicator(color = PrimaryNeon, modifier = Modifier.size(28.dp))
+                    }
+                }
+            }
+            if (groupIds.isEmpty()) {
+                item {
+                    Surface(
+                        shape = RoundedCornerShape(AppStyle.CardRadius),
+                        color = CardBackground,
+                        border = BorderStroke(1.dp, LineColor),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Column(Modifier.padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                            Icon(Icons.Default.Groups, null, tint = PrimaryNeon, modifier = Modifier.size(36.dp))
+                            Spacer(Modifier.height(8.dp))
+                            Text(
+                                text = stringResource(R.string.groups_empty),
+                                fontSize = 14.sp,
+                                color = TextSecondary,
+                                textAlign = TextAlign.Center
+                            )
+                        }
+                    }
+                }
+            }
+            items(groupIds.toList(), key = { it }) { id ->
+                val info = infos[id]
+                if (info != null) GroupCard(info = info, onClick = { openGroupId = id })
+            }
+            item {
+                Text(
+                    text = stringResource(R.string.group_privacy_note),
+                    fontSize = 12.sp,
+                    color = TextSecondary,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
+                )
+            }
+        }
+    }
+
+    // İlk kez: isim sor
+    if (pendingAction != null) {
+        NameDialog(
+            onDismiss = { pendingAction = null },
+            onSave = { name ->
+                GroupRepository.setUserName(context, name)
+                userName = name
+                if (pendingAction == "create") showCreate = true else showJoin = true
+                pendingAction = null
+            }
+        )
+    }
+
+    if (showCreate) {
+        var groupName by remember { mutableStateOf("") }
+        TaskEditorSheet(
+            initial = null,
+            title = stringResource(R.string.groups_create),
+            saveLabel = stringResource(R.string.groups_create),
+            extraValid = groupName.isNotBlank(),
+            headerContent = {
+                EditorLabel(stringResource(R.string.group_name_label))
+                OutlinedTextField(
+                    value = groupName,
+                    onValueChange = { groupName = it.take(40) },
+                    placeholder = { Text(stringResource(R.string.group_name_hint)) },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
+                    colors = fieldColors(),
+                    modifier = Modifier.fillMaxWidth()
+                )
+            },
+            onDismiss = { showCreate = false },
+            onSave = { presetId, customName, target, period, duration, reminder ->
+                showCreate = false
+                busy = true
+                scope.launch {
+                    runCatching {
+                        GroupRepository.createGroup(
+                            context, groupName, presetId, customName, target, period, duration, reminder
+                        )
+                    }.onSuccess { id ->
+                        refreshIds()
+                        openGroupId = id
+                        toast(context, R.string.group_created)
+                    }.onFailure { toast(context, R.string.network_error) }
+                    busy = false
+                }
+            }
+        )
+    }
+
+    if (showJoin) {
+        JoinDialog(
+            onDismiss = { showJoin = false },
+            onJoin = { code ->
+                showJoin = false
+                busy = true
+                scope.launch {
+                    runCatching { GroupRepository.joinByCode(context, code) }
+                        .onSuccess { result ->
+                            when (result) {
+                                is GroupRepository.JoinResult.Joined -> {
+                                    refreshIds()
+                                    openGroupId = result.groupId
+                                    toast(context, R.string.join_success)
+                                }
+                                GroupRepository.JoinResult.NotFound -> toast(context, R.string.join_not_found)
+                                GroupRepository.JoinResult.AlreadyMember -> toast(context, R.string.join_already)
+                            }
+                        }
+                        .onFailure { toast(context, R.string.network_error) }
+                    busy = false
+                }
+            }
+        )
+    }
+
+    openGroupId?.let { id ->
+        val info = infos[id]
+        if (info != null) {
+            GroupDetailSheet(
+                info = info,
+                onDismiss = { openGroupId = null },
+                onStart = {
+                    TaskRepository.findByGroup(context, id)?.let { task ->
+                        openGroupId = null
+                        onStartTask(task)
+                    }
+                },
+                onLeaveOrDelete = { isOwner ->
+                    openGroupId = null
+                    busy = true
+                    scope.launch {
+                        runCatching {
+                            if (isOwner) GroupRepository.deleteGroup(context, id)
+                            else GroupRepository.leaveGroup(context, id)
+                        }.onFailure { toast(context, R.string.network_error) }
+                        infos.remove(id)
+                        refreshIds()
+                        busy = false
+                    }
+                }
+            )
+        }
+    }
+}
+
+@Composable
+private fun GroupCard(info: GroupInfo, onClick: () -> Unit) {
+    val context = LocalContext.current
+    val nf = remember { NumberFormat.getInstance() }
+    val isOwner = info.ownerId == GroupRepository.uid
+    Surface(
+        shape = RoundedCornerShape(AppStyle.CardRadius),
+        color = CardBackground,
+        border = BorderStroke(1.dp, LineColor),
+        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick)
+    ) {
+        Column(Modifier.padding(16.dp)) {
+            Text(
+                text = info.name,
+                fontSize = 17.sp,
+                fontWeight = FontWeight.Bold,
+                color = TextPrimary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            Text(
+                text = taskTitle(context, info.asTask()) + " · " + periodTargetLabel(context, info.period, info.target),
+                fontSize = 13.sp,
+                color = TextSecondary
+            )
+            Spacer(Modifier.height(8.dp))
+            Text(
+                text = stringResource(R.string.group_total, nf.format(info.totalCount)),
+                fontSize = 14.sp,
+                fontWeight = FontWeight.SemiBold,
+                color = PrimaryNeon
+            )
+            Text(
+                text = if (isOwner) stringResource(R.string.group_owner_me)
+                else stringResource(R.string.group_owner, info.ownerName),
+                fontSize = 12.sp,
+                color = TextSecondary
+            )
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun GroupDetailSheet(
+    info: GroupInfo,
+    onDismiss: () -> Unit,
+    onStart: () -> Unit,
+    onLeaveOrDelete: (isOwner: Boolean) -> Unit
+) {
+    val context = LocalContext.current
+    val nf = remember { NumberFormat.getInstance() }
+    val members = remember { mutableStateListOf<GroupMember>() }
+    val me = GroupRepository.uid
+    val isOwner = info.ownerId == me
+    val period = info.currentPeriod()
+    var confirm by remember { mutableStateOf(false) }
+
+    DisposableEffect(info.id) {
+        val reg = GroupRepository.listenMembers(info.id) { list -> members.clear(); members.addAll(list) }
+        onDispose { reg.remove() }
+    }
+    val doneCount = members.count { it.donePeriod == period }
+
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        containerColor = DarkBackground
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .padding(start = 24.dp, end = 24.dp, bottom = 32.dp)
+        ) {
+            Text(info.name, fontSize = 22.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
+            Text(
+                text = taskTitle(context, info.asTask()) + " · " + periodTargetLabel(context, info.period, info.target),
+                fontSize = 14.sp,
+                color = TextSecondary
+            )
+
+            Spacer(Modifier.height(16.dp))
+            // Grubun toplamı: herkesin birlikte çektiği
+            Surface(
+                shape = RoundedCornerShape(AppStyle.CardRadius),
+                color = CardBackground,
+                border = BorderStroke(1.dp, LineColor),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(Modifier.padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(
+                        text = nf.format(info.totalCount),
+                        fontSize = 40.sp,
+                        fontWeight = FontWeight.Light,
+                        fontFamily = FontFamily.Default,
+                        color = TextPrimary
+                    )
+                    Text(
+                        text = stringResource(R.string.group_total_caption),
+                        fontSize = 13.sp,
+                        color = TextSecondary
+                    )
+                }
+            }
+
+            Spacer(Modifier.height(12.dp))
+            Button(
+                onClick = onStart,
+                shape = RoundedCornerShape(AppStyle.ButtonRadius),
+                colors = ButtonDefaults.buttonColors(containerColor = PrimaryNeon, contentColor = OnAccent),
+                modifier = Modifier.fillMaxWidth().height(AppStyle.ButtonHeight)
+            ) { Text(stringResource(R.string.task_start), fontWeight = FontWeight.Bold, fontSize = 15.sp) }
+
+            // Üyeler: sadece tamamladı / henüz değil
+            EditorLabel(stringResource(R.string.group_members))
+            Text(
+                text = stringResource(R.string.group_done_count, doneCount, members.size),
+                fontSize = 13.sp,
+                color = TextSecondary
+            )
+            Spacer(Modifier.height(6.dp))
+            Surface(
+                shape = RoundedCornerShape(AppStyle.CardRadius),
+                color = CardBackground,
+                border = BorderStroke(1.dp, LineColor),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column {
+                    members.forEachIndexed { i, m ->
+                        if (i > 0) HorizontalDivider(color = LineColor)
+                        val done = m.donePeriod == period
+                        Row(
+                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = m.name + if (m.uid == me) " " + stringResource(R.string.group_you) else "",
+                                fontSize = 15.sp,
+                                color = TextPrimary,
+                                modifier = Modifier.weight(1f)
+                            )
+                            Icon(
+                                imageVector = if (done) Icons.Default.CheckCircle else Icons.Default.RadioButtonUnchecked,
+                                contentDescription = null,
+                                tint = if (done) PrimaryNeon else LineColor,
+                                modifier = Modifier.size(22.dp)
+                            )
+                        }
+                    }
+                }
+            }
+
+            // Davet: kod + paylaş
+            EditorLabel(stringResource(R.string.group_code_label))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = info.code,
+                    fontSize = 28.sp,
+                    fontWeight = FontWeight.Bold,
+                    fontFamily = FontFamily.Monospace,
+                    letterSpacing = 4.sp,
+                    color = TextPrimary,
+                    modifier = Modifier.weight(1f)
+                )
+                OutlinedButton(
+                    onClick = {
+                        val text = context.getString(R.string.group_share_text, info.name, info.code)
+                        val intent = Intent(Intent.ACTION_SEND).apply {
+                            type = "text/plain"
+                            putExtra(Intent.EXTRA_TEXT, text)
+                        }
+                        context.startActivity(Intent.createChooser(intent, null))
+                    },
+                    shape = RoundedCornerShape(AppStyle.ButtonRadius),
+                    border = BorderStroke(1.dp, PrimaryNeon),
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = PrimaryNeon)
+                ) {
+                    Icon(Icons.Default.Share, null, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text(stringResource(R.string.group_invite), fontWeight = FontWeight.Bold)
+                }
+            }
+
+            Spacer(Modifier.height(20.dp))
+            TextButton(onClick = { confirm = true }, modifier = Modifier.fillMaxWidth()) {
+                Text(
+                    text = stringResource(if (isOwner) R.string.group_delete else R.string.group_leave),
+                    color = TextSecondary
+                )
+            }
+        }
+    }
+
+    if (confirm) {
+        AlertDialog(
+            onDismissRequest = { confirm = false },
+            text = {
+                Text(
+                    stringResource(if (isOwner) R.string.group_delete_confirm else R.string.group_leave_confirm),
+                    color = TextPrimary
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = { confirm = false; onLeaveOrDelete(isOwner) }) {
+                    Text(
+                        stringResource(if (isOwner) R.string.group_delete else R.string.group_leave),
+                        color = PrimaryNeon,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirm = false }) { Text(stringResource(R.string.cancel), color = TextSecondary) }
+            },
+            containerColor = CardBackground
+        )
+    }
+}
+
+@Composable
+private fun NameDialog(onDismiss: () -> Unit, onSave: (String) -> Unit) {
+    var name by remember { mutableStateOf("") }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.name_title), color = TextPrimary, fontWeight = FontWeight.Bold) },
+        text = {
+            Column {
+                Text(stringResource(R.string.name_desc), color = TextSecondary, fontSize = 14.sp)
+                Spacer(Modifier.height(12.dp))
+                OutlinedTextField(
+                    value = name,
+                    onValueChange = { name = it.take(30) },
+                    placeholder = { Text(stringResource(R.string.name_hint)) },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words),
+                    colors = fieldColors()
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = { onSave(name.trim()) }, enabled = name.isNotBlank()) {
+                Text(stringResource(R.string.save), color = PrimaryNeon, fontWeight = FontWeight.Bold)
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel), color = TextSecondary) }
+        },
+        containerColor = CardBackground
+    )
+}
+
+@Composable
+private fun JoinDialog(onDismiss: () -> Unit, onJoin: (String) -> Unit) {
+    var code by remember { mutableStateOf("") }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.join_title), color = TextPrimary, fontWeight = FontWeight.Bold) },
+        text = {
+            OutlinedTextField(
+                value = code,
+                onValueChange = { new -> code = new.filter { it.isLetterOrDigit() }.uppercase().take(6) },
+                placeholder = { Text(stringResource(R.string.join_hint)) },
+                singleLine = true,
+                textStyle = androidx.compose.ui.text.TextStyle(
+                    fontFamily = FontFamily.Monospace, fontSize = 22.sp, letterSpacing = 4.sp
+                ),
+                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Characters),
+                colors = fieldColors()
+            )
+        },
+        confirmButton = {
+            TextButton(onClick = { onJoin(code) }, enabled = code.length == 6) {
+                Text(stringResource(R.string.join_button), color = PrimaryNeon, fontWeight = FontWeight.Bold)
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel), color = TextSecondary) }
+        },
+        containerColor = CardBackground
+    )
+}

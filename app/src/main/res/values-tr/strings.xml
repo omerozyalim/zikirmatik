@@ -204,4 +204,41 @@
         <item quantity="one">ay</item>
         <item quantity="other">ay</item>
     </plurals>
+
+    <!-- Gruplar -->
+    <string name="nav_groups">Gruplar</string>
+    <string name="groups_title">Gruplarım</string>
+    <string name="groups_subtitle">Arkadaşlarınla ya da hocanla birlikte zikir çek.</string>
+    <string name="groups_create">Grup kur</string>
+    <string name="groups_join">Koda katıl</string>
+    <string name="groups_empty">Henüz bir grupta değilsin. Bir grup kur ya da sana verilen kodla katıl.</string>
+    <string name="group_name_label">Grup adı</string>
+    <string name="group_name_hint">Örn: Cuma sohbeti</string>
+    <string name="group_total">Grupça toplam %s çekildi</string>
+    <string name="group_total_caption">bu grupta birlikte çekildi</string>
+    <string name="group_done_count">%1$d / %2$d kişi tamamladı</string>
+    <string name="group_owner_me">Grubu sen kurdun</string>
+    <string name="group_owner">Kuran: %s</string>
+    <string name="group_members">Üyeler</string>
+    <string name="group_you">(sen)</string>
+    <string name="group_code_label">Davet kodu</string>
+    <string name="group_invite">Davet et</string>
+    <string name="group_share_text">Zikirmatik\'te "%1$s" grubuna katıl! Gruplar → Koda katıl\'a bas ve bu kodu yaz: %2$s</string>
+    <string name="group_leave">Gruptan ayrıl</string>
+    <string name="group_delete">Grubu sil</string>
+    <string name="group_leave_confirm">Gruptan ayrılmak istiyor musun?</string>
+    <string name="group_delete_confirm">Grup herkes için silinecek. Emin misin?</string>
+    <string name="group_privacy_note">Kimin kaç tane çektiği kimseye görünmez. Sadece tamamlayıp tamamlamadığı görünür.</string>
+    <string name="join_title">Gruba katıl</string>
+    <string name="join_hint">6 haneli kod</string>
+    <string name="join_button">Katıl</string>
+    <string name="join_not_found">Bu kodla bir grup bulunamadı.</string>
+    <string name="join_already">Zaten bu gruptasın.</string>
+    <string name="join_success">Gruba katıldın! Görev listene eklendi.</string>
+    <string name="group_created">Grup kuruldu. Kodu paylaşarak davet edebilirsin.</string>
+    <string name="network_error">Bağlantı kurulamadı. İnternetini kontrol edip tekrar dene.</string>
+    <string name="name_title">Adın ne?</string>
+    <string name="name_desc">Gruptaki arkadaşların seni bu isimle görecek.</string>
+    <string name="name_hint">Adın</string>
+    <string name="group_badge">Grup</string>
 </resources>

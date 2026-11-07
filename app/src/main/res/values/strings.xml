@@ -205,4 +205,41 @@
         <item quantity="one">month</item>
         <item quantity="other">months</item>
     </plurals>
+
+    <!-- Gruplar -->
+    <string name="nav_groups">Groups</string>
+    <string name="groups_title">My groups</string>
+    <string name="groups_subtitle">Do dhikr together with friends or your teacher.</string>
+    <string name="groups_create">Create group</string>
+    <string name="groups_join">Join with code</string>
+    <string name="groups_empty">You are not in a group yet. Create one or join with the code you were given.</string>
+    <string name="group_name_label">Group name</string>
+    <string name="group_name_hint">e.g. Friday circle</string>
+    <string name="group_total">%s recited together</string>
+    <string name="group_total_caption">recited together in this group</string>
+    <string name="group_done_count">%1$d of %2$d completed</string>
+    <string name="group_owner_me">You created this group</string>
+    <string name="group_owner">Created by %s</string>
+    <string name="group_members">Members</string>
+    <string name="group_you">(you)</string>
+    <string name="group_code_label">Invite code</string>
+    <string name="group_invite">Invite</string>
+    <string name="group_share_text">Join the "%1$s" group on Zikirmatik! Open Groups → Join with code and enter: %2$s</string>
+    <string name="group_leave">Leave group</string>
+    <string name="group_delete">Delete group</string>
+    <string name="group_leave_confirm">Do you want to leave this group?</string>
+    <string name="group_delete_confirm">The group will be deleted for everyone. Are you sure?</string>
+    <string name="group_privacy_note">Nobody sees how many times anyone recited. Only whether they completed it is shown.</string>
+    <string name="join_title">Join a group</string>
+    <string name="join_hint">6-character code</string>
+    <string name="join_button">Join</string>
+    <string name="join_not_found">No group found with this code.</string>
+    <string name="join_already">You are already in this group.</string>
+    <string name="join_success">You joined! The task was added to your list.</string>
+    <string name="group_created">Group created. Share the code to invite others.</string>
+    <string name="network_error">Couldn\'t connect. Check your internet and try again.</string>
+    <string name="name_title">What\'s your name?</string>
+    <string name="name_desc">Your group will see you by this name.</string>
+    <string name="name_hint">Your name</string>
+    <string name="group_badge">Group</string>
 </resources>

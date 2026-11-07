@@ -196,4 +196,41 @@
     <plurals name="unit_months">
         <item quantity="other">bulan</item>
     </plurals>
+
+    <!-- Gruplar -->
+    <string name="nav_groups">Grup</string>
+    <string name="groups_title">Grup saya</string>
+    <string name="groups_subtitle">Berzikir bersama teman atau ustadzmu.</string>
+    <string name="groups_create">Buat grup</string>
+    <string name="groups_join">Gabung dengan kode</string>
+    <string name="groups_empty">Kamu belum di grup mana pun. Buat grup atau gabung dengan kode yang diberikan.</string>
+    <string name="group_name_label">Nama grup</string>
+    <string name="group_name_hint">Mis: Kajian Jumat</string>
+    <string name="group_total">Total bersama: %s</string>
+    <string name="group_total_caption">dibaca bersama di grup ini</string>
+    <string name="group_done_count">%1$d dari %2$d selesai</string>
+    <string name="group_owner_me">Kamu membuat grup ini</string>
+    <string name="group_owner">Dibuat oleh %s</string>
+    <string name="group_members">Anggota</string>
+    <string name="group_you">(kamu)</string>
+    <string name="group_code_label">Kode undangan</string>
+    <string name="group_invite">Undang</string>
+    <string name="group_share_text">Gabung ke grup "%1$s" di Zikirmatik! Buka Grup → Gabung dengan kode, lalu masukkan: %2$s</string>
+    <string name="group_leave">Keluar grup</string>
+    <string name="group_delete">Hapus grup</string>
+    <string name="group_leave_confirm">Keluar dari grup ini?</string>
+    <string name="group_delete_confirm">Grup akan dihapus untuk semua anggota. Yakin?</string>
+    <string name="group_privacy_note">Jumlah bacaan tiap orang tidak ditampilkan. Hanya terlihat selesai atau belum.</string>
+    <string name="join_title">Gabung grup</string>
+    <string name="join_hint">Kode 6 karakter</string>
+    <string name="join_button">Gabung</string>
+    <string name="join_not_found">Grup dengan kode ini tidak ditemukan.</string>
+    <string name="join_already">Kamu sudah di grup ini.</string>
+    <string name="join_success">Kamu bergabung! Tugas ditambahkan ke daftarmu.</string>
+    <string name="group_created">Grup dibuat. Bagikan kode untuk mengundang.</string>
+    <string name="network_error">Tidak dapat terhubung. Periksa internet lalu coba lagi.</string>
+    <string name="name_title">Siapa namamu?</string>
+    <string name="name_desc">Anggota grup akan melihatmu dengan nama ini.</string>
+    <string name="name_hint">Namamu</string>
+    <string name="group_badge">Grup</string>
 </resources>

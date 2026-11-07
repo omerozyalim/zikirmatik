@@ -223,4 +223,41 @@
         <item quantity="few">أشهر</item>
         <item quantity="other">شهر</item>
     </plurals>
+
+    <!-- Gruplar -->
+    <string name="nav_groups">المجموعات</string>
+    <string name="groups_title">مجموعاتي</string>
+    <string name="groups_subtitle">اذكر الله مع أصدقائك أو شيخك.</string>
+    <string name="groups_create">إنشاء مجموعة</string>
+    <string name="groups_join">الانضمام برمز</string>
+    <string name="groups_empty">لست في أي مجموعة بعد. أنشئ مجموعة أو انضم بالرمز الذي أُعطي لك.</string>
+    <string name="group_name_label">اسم المجموعة</string>
+    <string name="group_name_hint">مثال: حلقة الجمعة</string>
+    <string name="group_total">المجموع: %s</string>
+    <string name="group_total_caption">ذُكرت معًا في هذه المجموعة</string>
+    <string name="group_done_count">أكمل %1$d من %2$d</string>
+    <string name="group_owner_me">أنت أنشأت هذه المجموعة</string>
+    <string name="group_owner">أنشأها: %s</string>
+    <string name="group_members">الأعضاء</string>
+    <string name="group_you">(أنت)</string>
+    <string name="group_code_label">رمز الدعوة</string>
+    <string name="group_invite">دعوة</string>
+    <string name="group_share_text">انضم إلى مجموعة "%1$s" في ذكرماتيك! افتح المجموعات ← الانضمام برمز وأدخل: %2$s</string>
+    <string name="group_leave">مغادرة المجموعة</string>
+    <string name="group_delete">حذف المجموعة</string>
+    <string name="group_leave_confirm">هل تريد مغادرة هذه المجموعة؟</string>
+    <string name="group_delete_confirm">ستُحذف المجموعة للجميع. هل أنت متأكد؟</string>
+    <string name="group_privacy_note">لا يرى أحد عدد ما ذكره غيره، يظهر فقط إن أكمل أم لا.</string>
+    <string name="join_title">الانضمام إلى مجموعة</string>
+    <string name="join_hint">رمز من 6 خانات</string>
+    <string name="join_button">انضمام</string>
+    <string name="join_not_found">لا توجد مجموعة بهذا الرمز.</string>
+    <string name="join_already">أنت بالفعل في هذه المجموعة.</string>
+    <string name="join_success">انضممت! أضيفت المهمة إلى قائمتك.</string>
+    <string name="group_created">تم إنشاء المجموعة. شارك الرمز لدعوة الآخرين.</string>
+    <string name="network_error">تعذّر الاتصال. تحقق من الإنترنت وحاول مجددًا.</string>
+    <string name="name_title">ما اسمك؟</string>
+    <string name="name_desc">سيراك أعضاء المجموعة بهذا الاسم.</string>
+    <string name="name_hint">اسمك</string>
+    <string name="group_badge">مجموعة</string>
 </resources>

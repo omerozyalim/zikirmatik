@@ -132,6 +132,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         ReminderScheduler.ensureChannel(this)
+        com.example.counter.group.GroupRepository.init(this)
         ReminderScheduler.rescheduleAll(this)
         if (savedInstanceState == null) {
             openTaskRequest.value = intent?.getStringExtra(ReminderScheduler.EXTRA_TASK_ID)
@@ -144,6 +145,12 @@ class MainActivity : ComponentActivity() {
                 )
             }
         }
+    }
+
+    override fun onStop() {
+        super.onStop()
+        // Grup görevlerinde bekleyen sayıları hemen gönder
+        com.example.counter.group.GroupRepository.flushAll()
     }
 
     override fun onNewIntent(intent: Intent) {

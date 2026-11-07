@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "668151403374",
+    "project_id": "zikirmatik-f05b2",
+    "storage_bucket": "zikirmatik-f05b2.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:668151403374:android:479369fe15f4375c1fe77f",
+        "android_client_info": {
+          "package_name": "com.emre.zikirmatik"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDHNQ2q3yXkdSXAu2y12QNqzOXWc_VEL1k"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -368,12 +368,13 @@ private fun TaskCard(
                         overflow = TextOverflow.Ellipsis
                     )
                     Text(
-                        text = "$targetLabel · $durationLabel",
+                        text = (if (task.groupId != null) stringResource(R.string.group_badge) + " · " else "") +
+                            "$targetLabel · $durationLabel",
                         fontSize = 13.sp,
                         color = TextSecondary
                     )
                 }
-                Box {
+                if (task.groupId == null) Box {
                     IconButton(onClick = { menuOpen = true }) {
                         Icon(Icons.Default.MoreVert, contentDescription = null, tint = TextSecondary)
                     }
@@ -579,10 +580,14 @@ private fun targetOptions(period: TaskPeriod): List<Int> = when (period) {
 /** Yeni görev oluşturma / düzenleme paneli. Düzenlemede periyot değiştirilemez (geçmiş bozulmasın). */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
-private fun TaskEditorSheet(
+internal fun TaskEditorSheet(
     initial: DhikrTask?,
     onDismiss: () -> Unit,
-    onSave: (presetId: String?, customName: String?, target: Int, period: TaskPeriod, duration: Int?, reminder: Int?) -> Unit
+    onSave: (presetId: String?, customName: String?, target: Int, period: TaskPeriod, duration: Int?, reminder: Int?) -> Unit,
+    title: String? = null,
+    saveLabel: String? = null,
+    extraValid: Boolean = true,
+    headerContent: (@Composable () -> Unit)? = null
 ) {
     val context = LocalContext.current
     val nf = remember { NumberFormat.getInstance() }
@@ -618,7 +623,7 @@ private fun TaskEditorSheet(
         DURATION_CUSTOM -> customDurationText.toIntOrNull()?.takeIf { it > 0 }
         else -> durationSel.toIntOrNull()
     }
-    val isValid = target != null &&
+    val isValid = extraValid && target != null &&
         (!useCustom || customName.isNotBlank()) &&
         (durationSel != DURATION_CUSTOM || duration != null)
 
@@ -650,11 +655,12 @@ private fun TaskEditorSheet(
                 .padding(start = 24.dp, end = 24.dp, bottom = 32.dp)
         ) {
             Text(
-                text = stringResource(if (isEditing) R.string.task_edit else R.string.task_new),
+                text = title ?: stringResource(if (isEditing) R.string.task_edit else R.string.task_new),
                 fontSize = 22.sp,
                 fontWeight = FontWeight.Bold,
                 color = TextPrimary
             )
+            headerContent?.invoke()
 
             // 1. Zikir
             EditorLabel(stringResource(R.string.task_section_dhikr))
@@ -862,7 +868,7 @@ private fun TaskEditorSheet(
                 modifier = Modifier.fillMaxWidth().height(AppStyle.ButtonHeight)
             ) {
                 Text(
-                    text = stringResource(if (isEditing) R.string.save else R.string.task_create),
+                    text = saveLabel ?: stringResource(if (isEditing) R.string.save else R.string.task_create),
                     fontSize = 15.sp,
                     fontWeight = FontWeight.Bold,
                     color = OnAccent
@@ -898,7 +904,7 @@ private fun TaskEditorSheet(
 }
 
 @Composable
-private fun EditorLabel(text: String) {
+internal fun EditorLabel(text: String) {
     Text(
         text = text,
         fontSize = 13.sp,

@@ -20,6 +20,7 @@ import com.example.counter.ui.theme.LineColor
 import com.example.counter.ui.theme.TextPrimary
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.TaskAlt
+import androidx.compose.material.icons.filled.Groups
 import androidx.compose.material.icons.filled.TouchApp
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
@@ -49,7 +50,8 @@ import com.example.counter.ui.theme.TextSecondary
 /** Alt menü: Zikir (sayaç, açılışta seçili) ve Görevler. İleride Gruplar da buraya gelecek. */
 enum class AppTab(val labelRes: Int) {
     COUNTER(R.string.nav_counter),
-    TASKS(R.string.nav_tasks)
+    TASKS(R.string.nav_tasks),
+    GROUPS(R.string.nav_groups)
 }
 
 private const val PREFS_NAME = "counter_prefs"
@@ -107,6 +109,7 @@ fun AppRoot(openTaskRequest: String?, onOpenTaskHandled: () -> Unit) {
                                 imageVector = when (item) {
                                     AppTab.COUNTER -> Icons.Default.TouchApp
                                     AppTab.TASKS -> Icons.Default.TaskAlt
+                                    AppTab.GROUPS -> Icons.Default.Groups
                                 },
                                 contentDescription = null,
                                 tint = tint,
@@ -131,6 +134,13 @@ fun AppRoot(openTaskRequest: String?, onOpenTaskHandled: () -> Unit) {
                 onActiveTaskChange = { setActiveTask(it) }
             )
             AppTab.TASKS -> TasksScreen(
+                modifier = Modifier.padding(innerPadding),
+                onStartTask = { task ->
+                    setActiveTask(task.id)
+                    tab = AppTab.COUNTER
+                }
+            )
+            AppTab.GROUPS -> GroupsScreen(
                 modifier = Modifier.padding(innerPadding),
                 onStartTask = { task ->
                     setActiveTask(task.id)

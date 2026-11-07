@@ -13,7 +13,7 @@ if errorlevel 1 (
     echo DERLEME_HATASI >> build-log.txt
     goto end
 )
-"%ADB%" shell monkey -p com.example.counter -c android.intent.category.LAUNCHER 1 >> build-log.txt 2>&1
+"%ADB%" shell monkey -p com.emre.zikirmatik -c android.intent.category.LAUNCHER 1 >> build-log.txt 2>&1
 echo TELEFONDA_BASLATILDI >> build-log.txt
 :end
 echo BITTI >> build-log.txt

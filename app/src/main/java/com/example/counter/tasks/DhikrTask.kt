@@ -26,7 +26,9 @@ data class DhikrTask(
     val startEpochDay: Long,
     val reminderMinutes: Int?,
     val progress: Map<Int, Int> = emptyMap(),
-    val endedManually: Boolean = false
+    val endedManually: Boolean = false,
+    /** Bir gruba bağlı görevse grubun kimliği (görev ayarlarını grup belirler). */
+    val groupId: String? = null
 ) {
     val startDate: LocalDate get() = LocalDate.ofEpochDay(startEpochDay)
 
