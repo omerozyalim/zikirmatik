@@ -38,12 +38,6 @@
     <string name="tab_arabic">العربية</string>
     <string name="tab_meaning">المعنى</string>
 
-    <string name="tab_guide">الدليل</string>
-    <string name="tab_today">اليوم</string>
-    <string name="tab_dhikr">الذكر</string>
-    <string name="placeholder_guide">الوضوء والصلاة والسور قريبًا هنا.</string>
-    <string name="placeholder_today">كلمة اليوم قريبًا هنا.</string>
-
     <string name="cd_share">مشاركة</string>
     <string name="share_dhikr">لقد قرأت %1$s %2$s مرة. هل تنضم إليّ؟ 🤲</string>
 

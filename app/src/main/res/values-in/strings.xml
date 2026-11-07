@@ -38,12 +38,6 @@
     <string name="tab_arabic">Arab</string>
     <string name="tab_meaning">Arti</string>
 
-    <string name="tab_guide">Panduan</string>
-    <string name="tab_today">Hari Ini</string>
-    <string name="tab_dhikr">Zikir</string>
-    <string name="placeholder_guide">Wudu, salat dan surah segera hadir di sini.</string>
-    <string name="placeholder_today">Kata hari ini segera hadir di sini.</string>
-
     <string name="cd_share">Bagikan</string>
     <string name="share_dhikr">Saya sudah membaca %1$s sebanyak %2$s kali. Yuk ikut membaca juga! 🤲</string>
 

@@ -99,7 +99,6 @@ import androidx.compose.ui.unit.sp
 import com.example.counter.audio.rememberArabicSpeaker
 import com.example.counter.model.PresetDhikr
 import com.example.counter.model.PresetDhikrRepository
-import com.example.counter.ui.MainTabsScaffold
 import com.example.counter.ui.RecommendedDhikrSheet
 import com.example.counter.ui.theme.CardBackground
 import com.example.counter.ui.theme.CounterTheme
@@ -117,8 +116,11 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             CounterTheme {
-                MainTabsScaffold { modifier ->
-                    CounterScreen(modifier = modifier)
+                Scaffold(
+                    modifier = Modifier.fillMaxSize(),
+                    containerColor = DarkBackground
+                ) { innerPadding ->
+                    CounterScreen(modifier = Modifier.padding(innerPadding))
                 }
             }
         }
