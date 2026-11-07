@@ -1,7 +1,23 @@
 package com.example.counter.ui
 
 import android.content.Context
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import com.example.counter.ui.theme.LineColor
+import com.example.counter.ui.theme.TextPrimary
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.TaskAlt
 import androidx.compose.material.icons.filled.TouchApp
@@ -68,29 +84,42 @@ fun AppRoot(openTaskRequest: String?, onOpenTaskHandled: () -> Unit) {
     Scaffold(
         containerColor = DarkBackground,
         bottomBar = {
-            NavigationBar(containerColor = CardBackground) {
-                AppTab.entries.forEach { item ->
-                    NavigationBarItem(
-                        selected = item == tab,
-                        onClick = { tab = item },
-                        icon = {
+            // İnce, sade alt menü: üstte çizgi, küçük ikon + yazı
+            Column(
+                modifier = Modifier
+                    .background(CardBackground)
+                    .navigationBarsPadding()
+            ) {
+                HorizontalDivider(color = LineColor, thickness = 1.dp)
+                Row(modifier = Modifier.fillMaxWidth().height(52.dp)) {
+                    AppTab.entries.forEach { item ->
+                        val selected = item == tab
+                        val tint = if (selected) PrimaryNeon else TextSecondary
+                        Column(
+                            modifier = Modifier
+                                .weight(1f)
+                                .fillMaxHeight()
+                                .clickable { tab = item },
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.Center
+                        ) {
                             Icon(
                                 imageVector = when (item) {
                                     AppTab.COUNTER -> Icons.Default.TouchApp
                                     AppTab.TASKS -> Icons.Default.TaskAlt
                                 },
-                                contentDescription = null
+                                contentDescription = null,
+                                tint = tint,
+                                modifier = Modifier.size(20.dp)
                             )
-                        },
-                        label = { Text(stringResource(item.labelRes), fontSize = 12.sp) },
-                        colors = NavigationBarItemDefaults.colors(
-                            selectedIconColor = PrimaryNeon,
-                            selectedTextColor = PrimaryNeon,
-                            indicatorColor = PrimaryNeon.copy(alpha = 0.12f),
-                            unselectedIconColor = TextSecondary,
-                            unselectedTextColor = TextSecondary
-                        )
-                    )
+                            Text(
+                                text = stringResource(item.labelRes),
+                                fontSize = 11.sp,
+                                color = tint,
+                                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal
+                            )
+                        }
+                    }
                 }
             }
         }

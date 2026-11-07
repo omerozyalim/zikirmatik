@@ -116,6 +116,7 @@ import com.example.counter.ui.theme.SoftFill
 import com.example.counter.ui.theme.OnAccent
 import com.example.counter.ui.theme.PrimaryNeon
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontStyle
 import java.text.NumberFormat
 
 
@@ -450,31 +451,20 @@ fun CounterScreen(
                 Text(
                     text = numberFormatter.format(count),
                     fontSize = when {
-                        count >= 100000 -> 54.sp
-                        count >= 10000 -> 60.sp
-                        else -> 80.sp
+                        count >= 100000 -> 40.sp
+                        count >= 10000 -> 46.sp
+                        else -> 52.sp
                     },
                     fontWeight = FontWeight.Light,
                     fontFamily = FontFamily.Default,
                     color = if (count == targetGoal && targetGoal > 0) GoldYellow else TextPrimary,
-                    letterSpacing = (-2).sp,
+                    letterSpacing = (-1).sp,
+                    lineHeight = 56.sp,
                     textAlign = TextAlign.Center
                 )
 
-                Text(
-                    text = stringResource(
-                        when {
-                            selectedDhikr != null -> R.string.label_dhikr_count
-                            count == 0 -> R.string.label_tap_to_count
-                            else -> R.string.label_total
-                        }
-                    ),
-                    fontSize = 14.sp,
-                    color = TextSecondary,
-                    textAlign = TextAlign.Center
-                )
 
-                Spacer(modifier = Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(6.dp))
 
                 // EKRANIN ORTASINDA: BÜYÜK RENKSİZ TUŞ (+1)
                 BigCountButton(
@@ -588,7 +578,7 @@ enum class DhikrTextTab(@StringRes val labelRes: Int) {
 }
 
 /** +1 butonunun sabit boyutu (her zikirde aynı). */
-private val COUNT_BUTTON_SIZE = 200.dp
+private val COUNT_BUTTON_SIZE = 150.dp
 
 private const val PREFS_NAME = "counter_prefs"
 private const val KEY_LONG_DHIKR_TAB = "long_dhikr_tab"
@@ -648,8 +638,8 @@ private fun LongDhikrText(
             DhikrTextTab.ARABIC -> Text(
                 text = arabic,
                 style = TextStyle(textDirection = TextDirection.Rtl),
-                fontSize = 20.sp,
-                lineHeight = 34.sp,
+                fontSize = 25.sp,
+                lineHeight = 44.sp,
                 fontWeight = FontWeight.Medium,
                 color = TextPrimary,
                 textAlign = TextAlign.Center,
@@ -695,8 +685,8 @@ fun SelectedDhikrCard(
     val prefs = remember { context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE) }
     val tabs = remember(transliteration, meaning) {
         buildList {
-            if (transliteration.isNotBlank()) add(DhikrTextTab.TRANSLITERATION)
             add(DhikrTextTab.ARABIC)
+            if (transliteration.isNotBlank()) add(DhikrTextTab.TRANSLITERATION)
             if (meaning.isNotBlank()) add(DhikrTextTab.MEANING)
         }
     }
@@ -796,8 +786,8 @@ fun SelectedDhikrCard(
                     Text(
                         text = dhikr.arabic,
                         style = TextStyle(textDirection = TextDirection.Rtl),
-                        fontSize = 28.sp,
-                        lineHeight = 46.sp,
+                        fontSize = 38.sp,
+                        lineHeight = 62.sp,
                         fontWeight = FontWeight.Medium,
                         color = TextPrimary,
                         textAlign = TextAlign.Center,
@@ -808,9 +798,10 @@ fun SelectedDhikrCard(
                         Spacer(modifier = Modifier.height(8.dp))
                         Text(
                             text = transliteration,
-                            fontSize = 16.sp,
-                            lineHeight = 22.sp,
-                            fontWeight = FontWeight.SemiBold,
+                            fontSize = 15.sp,
+                            lineHeight = 21.sp,
+                            fontWeight = FontWeight.Normal,
+                            fontStyle = FontStyle.Italic,
                             color = tagColor,
                             textAlign = TextAlign.Center
                         )
@@ -820,8 +811,8 @@ fun SelectedDhikrCard(
                         Spacer(modifier = Modifier.height(6.dp))
                         Text(
                             text = meaning,
-                            fontSize = 12.sp,
-                            lineHeight = 17.sp,
+                            fontSize = 13.sp,
+                            lineHeight = 18.sp,
                             color = TextSecondary,
                             textAlign = TextAlign.Center
                         )
@@ -1078,7 +1069,7 @@ fun BigCountButton(
                 Spacer(modifier = Modifier.height(6.dp))
                 Text(
                     text = "+1",
-                    fontSize = 28.sp,
+                    fontSize = 24.sp,
                     fontWeight = FontWeight.Bold,
                     fontFamily = FontFamily.Default,
                     color = OnAccent
