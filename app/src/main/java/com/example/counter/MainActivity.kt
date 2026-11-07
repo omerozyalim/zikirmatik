@@ -1,6 +1,7 @@
 package com.example.counter
 
 import android.content.Context
+import android.content.Intent
 import android.os.Build
 import android.os.Bundle
 import android.os.VibrationEffect
@@ -49,6 +50,7 @@ import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Flag
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.material.icons.filled.TouchApp
@@ -97,6 +99,7 @@ import androidx.compose.ui.unit.sp
 import com.example.counter.audio.rememberArabicSpeaker
 import com.example.counter.model.PresetDhikr
 import com.example.counter.model.PresetDhikrRepository
+import com.example.counter.ui.MainTabsScaffold
 import com.example.counter.ui.RecommendedDhikrSheet
 import com.example.counter.ui.theme.CardBackground
 import com.example.counter.ui.theme.CounterTheme
@@ -114,11 +117,8 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             CounterTheme {
-                Scaffold(
-                    modifier = Modifier.fillMaxSize(),
-                    containerColor = DarkBackground
-                ) { innerPadding ->
-                    CounterScreen(modifier = Modifier.padding(innerPadding))
+                MainTabsScaffold { modifier ->
+                    CounterScreen(modifier = modifier)
                 }
             }
         }
@@ -341,7 +341,18 @@ fun CounterScreen(modifier: Modifier = Modifier) {
                     }
                 },
                 onChangeClick = { showRecommendedSheet = true },
-                onCloseClick = { selectedDhikrId = null }
+                onCloseClick = { selectedDhikrId = null },
+                onShareClick = {
+                    shareDhikrProgress(
+                        context = context,
+                        text = context.getString(
+                            R.string.share_dhikr,
+                            context.getString(selectedDhikr.titleRes),
+                            numberFormatter.format(count),
+                            numberFormatter.format(targetGoal)
+                        )
+                    )
+                }
             )
         }
 
@@ -612,7 +623,8 @@ fun SelectedDhikrCard(
     isSpeaking: Boolean,
     onListenClick: (text: String, isArabic: Boolean) -> Unit,
     onChangeClick: () -> Unit,
-    onCloseClick: () -> Unit
+    onCloseClick: () -> Unit,
+    onShareClick: () -> Unit
 ) {
     val tagColor = Color(dhikr.tagColorHex)
     val numberFormatter = remember { NumberFormat.getInstance() }
@@ -779,19 +791,40 @@ fun SelectedDhikrCard(
 
             Spacer(modifier = Modifier.height(6.dp))
 
-            Text(
-                text = if (remaining > 0) {
-                    stringResource(R.string.remaining, numberFormatter.format(remaining))
-                } else {
-                    stringResource(R.string.completed)
-                },
-                fontSize = 12.sp,
-                color = if (remaining == 0) GoldYellow else TextSecondary,
-                fontWeight = FontWeight.SemiBold,
+            Row(
                 modifier = Modifier
-                    .align(Alignment.End)
-                    .padding(end = 10.dp)
-            )
+                    .fillMaxWidth()
+                    .padding(end = 10.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                // Arkadaşlara paylaş: zikir, çekilen adet ve davet
+                TextButton(onClick = onShareClick) {
+                    Icon(
+                        imageVector = Icons.Default.Share,
+                        contentDescription = null,
+                        tint = tagColor,
+                        modifier = Modifier.size(16.dp)
+                    )
+                    Spacer(modifier = Modifier.width(4.dp))
+                    Text(
+                        text = stringResource(R.string.cd_share),
+                        fontSize = 12.sp,
+                        color = tagColor,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+                Spacer(modifier = Modifier.weight(1f))
+                Text(
+                    text = if (remaining > 0) {
+                        stringResource(R.string.remaining, numberFormatter.format(remaining))
+                    } else {
+                        stringResource(R.string.completed)
+                    },
+                    fontSize = 12.sp,
+                    color = if (remaining == 0) GoldYellow else TextSecondary,
+                    fontWeight = FontWeight.SemiBold
+                )
+            }
         }
     }
 }
@@ -1002,5 +1035,18 @@ fun BigCountButton(
                 )
             }
         }
+    }
+}
+
+/** Zikir ilerlemesini (tesbih adı, adet, davet) paylaşım penceresiyle gönderir. */
+private fun shareDhikrProgress(context: Context, text: String) {
+    try {
+        val intent = Intent(Intent.ACTION_SEND).apply {
+            type = "text/plain"
+            putExtra(Intent.EXTRA_TEXT, text)
+        }
+        context.startActivity(Intent.createChooser(intent, null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+    } catch (e: Exception) {
+        e.printStackTrace()
     }
 }

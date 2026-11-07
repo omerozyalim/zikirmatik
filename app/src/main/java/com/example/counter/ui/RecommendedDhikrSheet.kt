@@ -234,7 +234,7 @@ private fun DhikrListCard(
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick),
-        shape = RoundedCornerShape(18.dp),
+        shape = RoundedCornerShape(AppStyle.CardRadius),
         colors = CardDefaults.cardColors(
             containerColor = if (isCurrentlyActive) tagColor.copy(alpha = 0.12f) else CardBackground
         ),

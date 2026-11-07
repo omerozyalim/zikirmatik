@@ -38,6 +38,15 @@
     <string name="tab_arabic">Arabic</string>
     <string name="tab_meaning">Meaning</string>
 
+    <string name="tab_guide">Guide</string>
+    <string name="tab_today">Today</string>
+    <string name="tab_dhikr">Dhikr</string>
+    <string name="placeholder_guide">Ablution, prayer and surahs coming here soon.</string>
+    <string name="placeholder_today">Today\'s words coming here soon.</string>
+
+    <string name="cd_share">Share</string>
+    <string name="share_dhikr">I have recited %1$s %2$s times. Would you like to recite it too? 🤲</string>
+
     <string name="cd_listen">Listen</string>
     <string name="cd_stop">Stop</string>
     <string name="cd_change">Change</string>

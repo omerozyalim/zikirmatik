@@ -37,6 +37,15 @@
     <string name="tab_arabic">Arapça</string>
     <string name="tab_meaning">Anlam</string>
 
+    <string name="tab_guide">Rehber</string>
+    <string name="tab_today">Bugün</string>
+    <string name="tab_dhikr">Zikir</string>
+    <string name="placeholder_guide">Abdest, namaz ve sureler yakında burada.</string>
+    <string name="placeholder_today">Günün sözü yakında burada.</string>
+
+    <string name="cd_share">Paylaş</string>
+    <string name="share_dhikr">%1$s zikrini %2$s kez çektim. Sen de çekmeye ne dersin? 🤲</string>
+
     <string name="cd_listen">Dinle</string>
     <string name="cd_stop">Durdur</string>
     <string name="cd_change">Değiştir</string>
