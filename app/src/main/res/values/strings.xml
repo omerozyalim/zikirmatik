@@ -242,4 +242,7 @@
     <string name="name_desc">Your group will see you by this name.</string>
     <string name="name_hint">Your name</string>
     <string name="group_badge">Group</string>
+    <string name="group_invite_section">Invite people</string>
+    <string name="group_copy_link">Copy link</string>
+    <string name="group_link_copied">Link copied</string>
 </resources>

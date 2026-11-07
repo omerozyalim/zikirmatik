@@ -28,6 +28,9 @@ import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Groups
 import androidx.compose.material.icons.filled.RadioButtonUnchecked
 import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -107,6 +110,19 @@ private fun periodTargetLabel(context: Context, period: TaskPeriod, target: Int)
 
 private fun toast(context: Context, res: Int) = Toast.makeText(context, res, Toast.LENGTH_LONG).show()
 
+/** Her gruba özel davet linki (grubun kendi koduyla). */
+fun groupInviteLink(code: String) = "https://zikirmatik-f05b2.web.app/j/$code"
+
+/** Grubun davet mesajını (link + kod) paylaşım penceresiyle gönderir. */
+fun shareGroupInvite(context: Context, name: String, code: String) {
+    val text = context.getString(R.string.group_share_text, name, code, groupInviteLink(code))
+    val intent = Intent(Intent.ACTION_SEND).apply {
+        type = "text/plain"
+        putExtra(Intent.EXTRA_TEXT, text)
+    }
+    context.startActivity(Intent.createChooser(intent, null))
+}
+
 /** "Gruplar" sekmesi: kur, koda katıl, gruplarım. */
 @Composable
 fun GroupsScreen(
@@ -130,6 +146,7 @@ fun GroupsScreen(
     var busy by remember { mutableStateOf(false) }
     var openGroupId by remember { mutableStateOf<String?>(null) }
     var pendingAction by remember { mutableStateOf<String?>(null) } // isim girilince açılacak: "create" / "join"
+    var shareAfterCreate by remember { mutableStateOf<String?>(null) }
 
     LaunchedEffect(Unit) { runCatching { GroupRepository.ensureSignedIn() } }
 
@@ -288,6 +305,7 @@ fun GroupsScreen(
                     }.onSuccess { id ->
                         refreshIds()
                         openGroupId = id
+                        shareAfterCreate = id
                         toast(context, R.string.group_created)
                     }.onFailure { toast(context, R.string.network_error) }
                     busy = false
@@ -322,6 +340,15 @@ fun GroupsScreen(
                 }
             }
         )
+    }
+
+    // Yeni kurulan grubun bilgisi gelince davet penceresini kendiliğinden aç
+    val newInfo = shareAfterCreate?.let { infos[it] }
+    LaunchedEffect(newInfo) {
+        if (newInfo != null) {
+            shareGroupInvite(context, newInfo.name, newInfo.code)
+            shareAfterCreate = null
+        }
     }
 
     openGroupId?.let { id ->
@@ -411,6 +438,7 @@ private fun GroupDetailSheet(
     val isOwner = info.ownerId == me
     val period = info.currentPeriod()
     var confirm by remember { mutableStateOf(false) }
+    val clipboard = LocalClipboardManager.current
 
     DisposableEffect(info.id) {
         val reg = GroupRepository.listenMembers(info.id) { list -> members.clear(); members.addAll(list) }
@@ -507,34 +535,55 @@ private fun GroupDetailSheet(
                 }
             }
 
-            // Davet: kod + paylaş
-            EditorLabel(stringResource(R.string.group_code_label))
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    text = info.code,
-                    fontSize = 28.sp,
-                    fontWeight = FontWeight.Bold,
-                    fontFamily = FontFamily.Monospace,
-                    letterSpacing = 4.sp,
-                    color = TextPrimary,
-                    modifier = Modifier.weight(1f)
-                )
-                OutlinedButton(
-                    onClick = {
-                        val text = context.getString(R.string.group_share_text, info.name, info.code, "https://zikirmatik-f05b2.web.app/j/" + info.code)
-                        val intent = Intent(Intent.ACTION_SEND).apply {
-                            type = "text/plain"
-                            putExtra(Intent.EXTRA_TEXT, text)
+            // Davet: bu gruba özel link + kod
+            EditorLabel(stringResource(R.string.group_invite_section))
+            Surface(
+                shape = RoundedCornerShape(AppStyle.CardRadius),
+                color = CardBackground,
+                border = BorderStroke(1.dp, LineColor),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(Modifier.padding(16.dp)) {
+                    Text(
+                        text = groupInviteLink(info.code).removePrefix("https://"),
+                        fontSize = 15.sp,
+                        fontFamily = FontFamily.Monospace,
+                        color = PrimaryNeon,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    Text(
+                        text = stringResource(R.string.group_code_label) + ": " + info.code,
+                        fontSize = 13.sp,
+                        color = TextSecondary
+                    )
+                    Spacer(Modifier.height(12.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        OutlinedButton(
+                            onClick = {
+                                clipboard.setText(AnnotatedString(groupInviteLink(info.code)))
+                                toast(context, R.string.group_link_copied)
+                            },
+                            shape = RoundedCornerShape(AppStyle.ButtonRadius),
+                            border = BorderStroke(1.dp, PrimaryNeon),
+                            colors = ButtonDefaults.outlinedButtonColors(contentColor = PrimaryNeon),
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Icon(Icons.Default.ContentCopy, null, modifier = Modifier.size(18.dp))
+                            Spacer(Modifier.width(6.dp))
+                            Text(stringResource(R.string.group_copy_link), fontWeight = FontWeight.Bold)
                         }
-                        context.startActivity(Intent.createChooser(intent, null))
-                    },
-                    shape = RoundedCornerShape(AppStyle.ButtonRadius),
-                    border = BorderStroke(1.dp, PrimaryNeon),
-                    colors = ButtonDefaults.outlinedButtonColors(contentColor = PrimaryNeon)
-                ) {
-                    Icon(Icons.Default.Share, null, modifier = Modifier.size(18.dp))
-                    Spacer(Modifier.width(6.dp))
-                    Text(stringResource(R.string.group_invite), fontWeight = FontWeight.Bold)
+                        Button(
+                            onClick = { shareGroupInvite(context, info.name, info.code) },
+                            shape = RoundedCornerShape(AppStyle.ButtonRadius),
+                            colors = ButtonDefaults.buttonColors(containerColor = PrimaryNeon, contentColor = OnAccent),
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Icon(Icons.Default.Share, null, modifier = Modifier.size(18.dp))
+                            Spacer(Modifier.width(6.dp))
+                            Text(stringResource(R.string.group_invite), fontWeight = FontWeight.Bold)
+                        }
+                    }
                 }
             }
 

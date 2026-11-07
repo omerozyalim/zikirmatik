@@ -233,4 +233,7 @@
     <string name="name_desc">Anggota grup akan melihatmu dengan nama ini.</string>
     <string name="name_hint">Namamu</string>
     <string name="group_badge">Grup</string>
+    <string name="group_invite_section">Undang orang</string>
+    <string name="group_copy_link">Salin tautan</string>
+    <string name="group_link_copied">Tautan disalin</string>
 </resources>

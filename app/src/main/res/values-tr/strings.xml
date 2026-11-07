@@ -241,4 +241,7 @@
     <string name="name_desc">Gruptaki arkadaşların seni bu isimle görecek.</string>
     <string name="name_hint">Adın</string>
     <string name="group_badge">Grup</string>
+    <string name="group_invite_section">Kişi davet et</string>
+    <string name="group_copy_link">Linki kopyala</string>
+    <string name="group_link_copied">Link kopyalandı</string>
 </resources>

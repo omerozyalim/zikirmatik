@@ -260,4 +260,7 @@
     <string name="name_desc">سيراك أعضاء المجموعة بهذا الاسم.</string>
     <string name="name_hint">اسمك</string>
     <string name="group_badge">مجموعة</string>
+    <string name="group_invite_section">دعوة أشخاص</string>
+    <string name="group_copy_link">نسخ الرابط</string>
+    <string name="group_link_copied">تم نسخ الرابط</string>
 </resources>
