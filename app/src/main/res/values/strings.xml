@@ -245,4 +245,8 @@
     <string name="group_invite_section">Invite people</string>
     <string name="group_copy_link">Copy link</string>
     <string name="group_link_copied">Link copied</string>
+    <string name="group_first_dhikr_hint">First dhikr of the group. You can add more later from the group page.</string>
+    <string name="group_add_dhikr">Add dhikr to group</string>
+    <string name="group_dhikr_added">Dhikr added. It will appear in everyone\'s tasks.</string>
+    <string name="group_dhikrs">Dhikrs</string>
 </resources>

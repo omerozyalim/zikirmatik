@@ -263,4 +263,8 @@
     <string name="group_invite_section">دعوة أشخاص</string>
     <string name="group_copy_link">نسخ الرابط</string>
     <string name="group_link_copied">تم نسخ الرابط</string>
+    <string name="group_first_dhikr_hint">أول ذكر في المجموعة. يمكنك إضافة أذكار أخرى لاحقًا من صفحة المجموعة.</string>
+    <string name="group_add_dhikr">إضافة ذكر إلى المجموعة</string>
+    <string name="group_dhikr_added">أُضيف الذكر. سيظهر في مهام جميع الأعضاء.</string>
+    <string name="group_dhikrs">الأذكار</string>
 </resources>

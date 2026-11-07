@@ -236,4 +236,8 @@
     <string name="group_invite_section">Undang orang</string>
     <string name="group_copy_link">Salin tautan</string>
     <string name="group_link_copied">Tautan disalin</string>
+    <string name="group_first_dhikr_hint">Zikir pertama grup. Nanti kamu bisa menambah zikir lain dari halaman grup.</string>
+    <string name="group_add_dhikr">Tambah zikir ke grup</string>
+    <string name="group_dhikr_added">Zikir ditambahkan. Akan muncul di tugas semua anggota.</string>
+    <string name="group_dhikrs">Zikir</string>
 </resources>

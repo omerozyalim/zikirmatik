@@ -1,11 +1,13 @@
 package com.example.counter.group
 
 import android.content.Context
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateMapOf
 import com.example.counter.tasks.DhikrTask
-import com.example.counter.tasks.ReminderScheduler
 import com.example.counter.tasks.TaskPeriod
 import com.example.counter.tasks.TaskRepository
 import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.ListenerRegistration
@@ -18,13 +20,11 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.tasks.await
 import java.time.LocalDate
 
-/** Bir grubun ortak ayarları (görevi hoca belirler). */
-data class GroupInfo(
-    val id: String,
-    val name: String,
-    val ownerId: String,
-    val ownerName: String,
-    val code: String,
+/** Grubun içindeki bir zikir (ör. Kelime-i Tevhid, Salât-ı Münciye). */
+data class GroupTask(
+    val groupId: String,
+    /** null = eski tek zikirli gruplardaki ana zikir (grup belgesinde durur). */
+    val id: String?,
     val presetId: String?,
     val customName: String?,
     val target: Int,
@@ -34,38 +34,64 @@ data class GroupInfo(
     val reminderMinutes: Int?,
     val totalCount: Long
 ) {
-    /** Dönem hesabı için görev modelini kullanır (aynı başlangıç günü → herkesle aynı dönem). */
     fun asTask(): DhikrTask = DhikrTask(
-        id = "group-$id", presetId = presetId, customName = customName, target = target,
+        id = "group-$groupId-${id ?: "main"}", presetId = presetId, customName = customName, target = target,
         period = period, durationPeriods = durationPeriods, startEpochDay = startEpochDay,
-        reminderMinutes = reminderMinutes, groupId = id
+        reminderMinutes = reminderMinutes, groupId = groupId, groupTaskId = id
     )
 
     fun currentPeriod(): Int = asTask().periodIndex(LocalDate.now())
+    val doneKey: String get() = id ?: "main"
 }
 
-/** Grup üyesi: sadece isim ve "bu dönemi tamamladı mı". Kaç tane çektiği hiç tutulmaz. */
-data class GroupMember(val uid: String, val name: String, val donePeriod: Int)
+/** Grubun kendisi: adı, kuran kişi, davet kodu. */
+data class GroupInfo(
+    val id: String,
+    val name: String,
+    val ownerId: String,
+    val ownerName: String,
+    val code: String,
+    /** Eski gruplarda zikir grup belgesinin içindeydi. */
+    val legacyTask: GroupTask?
+)
+
+/** Grup üyesi: sadece isim ve hangi zikri bu dönem tamamladığı. Kaç tane çektiği hiç tutulmaz. */
+data class GroupMember(val uid: String, val name: String, val done: Map<String, Int>) {
+    fun completed(task: GroupTask): Boolean = done[task.doneKey] == task.currentPeriod()
+}
 
 /**
  * Gruplar: Firebase Firestore.
- *  groups/{id}            → GroupInfo alanları + totalCount (grubun toplamı)
- *  groups/{id}/members/{uid} → name, joinedAt, donePeriod
- *  codes/{KOD}            → groupId (6 haneli davet kodu)
+ *  groups/{id}                 → name, ownerId, ownerName, code
+ *  groups/{id}/tasks/{taskId}  → zikir ayarları + totalCount (grubun o zikirdeki toplamı)
+ *  groups/{id}/members/{uid}   → name, joinedAt, done {taskId: dönem}
+ *  codes/{KOD}                 → groupId
+ * Gruptaki her zikir, üyelerin telefonunda bir görev olarak durur (Görevlerim'de görünür).
  */
 object GroupRepository {
     private const val PREFS = "group_prefs"
     private const val KEY_NAME = "user_name"
     private const val KEY_GROUPS = "joined_groups"
-    private const val CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789" // karışan harfler yok (0/O, 1/I)
+    private const val CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
 
     private val db by lazy { FirebaseFirestore.getInstance() }
     private val auth by lazy { FirebaseAuth.getInstance() }
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private lateinit var appContext: Context
 
+    /** Ekranların izlediği canlı veriler. */
+    val groups = mutableStateMapOf<String, GroupInfo>()
+    val groupTasks = mutableStateMapOf<String, List<GroupTask>>()
+    val joinedIds = mutableStateListOf<String>()
+    private val listeners = mutableMapOf<String, List<ListenerRegistration>>()
+
     fun init(context: Context) {
         appContext = context.applicationContext
+        joinedIds.clear(); joinedIds.addAll(joinedGroupIds(appContext))
+        scope.launch {
+            runCatching { ensureSignedIn() }
+            joinedIds.toList().forEach { startListening(it) }
+        }
     }
 
     // ---- Kullanıcı ----
@@ -83,58 +109,78 @@ object GroupRepository {
         return auth.signInAnonymously().await().user!!.uid
     }
 
-    // ---- Katıldığım gruplar (telefonda liste) ----
-    fun joinedGroupIds(context: Context): List<String> =
+    private fun joinedGroupIds(context: Context): List<String> =
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             .getString(KEY_GROUPS, "")!!.split(",").filter { it.isNotBlank() }
 
-    private fun saveJoined(context: Context, ids: List<String>) {
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
-            .putString(KEY_GROUPS, ids.distinct().joinToString(",")).apply()
+    private fun addJoined(id: String) {
+        if (id !in joinedIds) joinedIds.add(id)
+        saveJoined()
+        startListening(id)
     }
 
-    // ---- Grup kur ----
-    suspend fun createGroup(
-        context: Context,
-        groupName: String,
-        presetId: String?,
-        customName: String?,
-        target: Int,
-        period: TaskPeriod,
-        durationPeriods: Int?,
-        reminderMinutes: Int?
-    ): String {
+    private fun saveJoined() {
+        appContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+            .putString(KEY_GROUPS, joinedIds.distinct().joinToString(",")).apply()
+    }
+
+    /** Görev ekranındaki tüm ayarlar. */
+    data class TaskFields(
+        val presetId: String?,
+        val customName: String?,
+        val target: Int,
+        val period: TaskPeriod,
+        val durationPeriods: Int?,
+        val reminderMinutes: Int?
+    )
+
+    private fun taskData(f: TaskFields) = hashMapOf<String, Any?>(
+        "presetId" to f.presetId,
+        "customName" to f.customName,
+        "target" to f.target,
+        "period" to f.period.name,
+        "durationPeriods" to f.durationPeriods,
+        "startEpochDay" to LocalDate.now().toEpochDay(),
+        "reminderMinutes" to f.reminderMinutes,
+        "totalCount" to 0L,
+        "createdAt" to FieldValue.serverTimestamp()
+    )
+
+    // ---- Grup kur (ilk zikriyle) ----
+    suspend fun createGroup(context: Context, groupName: String, first: TaskFields): String {
         val me = ensureSignedIn()
         val myName = userName(context).orEmpty()
         val code = newUniqueCode()
         val groupRef = db.collection("groups").document()
-        val start = LocalDate.now().toEpochDay()
-        val data = hashMapOf<String, Any?>(
-            "name" to groupName.trim(),
-            "ownerId" to me,
-            "ownerName" to myName,
-            "code" to code,
-            "presetId" to presetId,
-            "customName" to customName,
-            "target" to target,
-            "period" to period.name,
-            "durationPeriods" to durationPeriods,
-            "startEpochDay" to start,
-            "reminderMinutes" to reminderMinutes,
-            "totalCount" to 0L,
-            "createdAt" to FieldValue.serverTimestamp()
-        )
+        val taskRef = groupRef.collection("tasks").document()
         db.runBatch { b ->
-            b.set(groupRef, data)
+            b.set(
+                groupRef, hashMapOf(
+                    "name" to groupName.trim(),
+                    "ownerId" to me,
+                    "ownerName" to myName,
+                    "code" to code,
+                    "totalCount" to 0L,
+                    "createdAt" to FieldValue.serverTimestamp()
+                )
+            )
+            b.set(taskRef, taskData(first))
             b.set(db.collection("codes").document(code), mapOf("groupId" to groupRef.id))
             b.set(groupRef.collection("members").document(me), memberData(myName))
         }.await()
-        saveJoined(context, joinedGroupIds(context) + groupRef.id)
-        TaskRepository.create(
-            context, presetId, customName, target, period, durationPeriods, reminderMinutes,
-            groupId = groupRef.id, startEpochDay = start
-        )
+        addJoined(groupRef.id)
         return groupRef.id
+    }
+
+    /** Grubu kuran kişi gruba yeni zikir ekler; herkesin görevlerine düşer. */
+    suspend fun addGroupTask(groupId: String, fields: TaskFields) {
+        ensureSignedIn()
+        db.collection("groups").document(groupId).collection("tasks").document().set(taskData(fields)).await()
+    }
+
+    suspend fun removeGroupTask(groupId: String, taskId: String) {
+        ensureSignedIn()
+        db.collection("groups").document(groupId).collection("tasks").document(taskId).delete().await()
     }
 
     private suspend fun newUniqueCode(): String {
@@ -148,7 +194,7 @@ object GroupRepository {
     private fun memberData(name: String) = hashMapOf<String, Any>(
         "name" to name,
         "joinedAt" to FieldValue.serverTimestamp(),
-        "donePeriod" to -1
+        "done" to emptyMap<String, Int>()
     )
 
     // ---- Koda katıl ----
@@ -161,70 +207,144 @@ object GroupRepository {
     suspend fun joinByCode(context: Context, rawCode: String): JoinResult {
         val me = ensureSignedIn()
         val code = rawCode.trim().uppercase()
-        val codeDoc = db.collection("codes").document(code).get().await()
-        val groupId = codeDoc.getString("groupId") ?: return JoinResult.NotFound
-        if (groupId in joinedGroupIds(context)) return JoinResult.AlreadyMember
-        val groupDoc = db.collection("groups").document(groupId).get().await()
-        val info = groupDoc.toGroupInfo() ?: return JoinResult.NotFound
+        val groupId = db.collection("codes").document(code).get().await().getString("groupId")
+            ?: return JoinResult.NotFound
+        if (groupId in joinedIds) return JoinResult.AlreadyMember
+        if (!db.collection("groups").document(groupId).get().await().exists()) return JoinResult.NotFound
         db.collection("groups").document(groupId).collection("members").document(me)
             .set(memberData(userName(context).orEmpty())).await()
-        saveJoined(context, joinedGroupIds(context) + groupId)
-        TaskRepository.create(
-            context, info.presetId, info.customName, info.target, info.period, info.durationPeriods,
-            info.reminderMinutes ?: (21 * 60), groupId = groupId, startEpochDay = info.startEpochDay
-        )
+        addJoined(groupId)
         return JoinResult.Joined(groupId)
     }
 
     // ---- Ayrıl / sil ----
-    suspend fun leaveGroup(context: Context, groupId: String) {
+    suspend fun leaveGroup(groupId: String) {
         val me = ensureSignedIn()
         runCatching {
             db.collection("groups").document(groupId).collection("members").document(me).delete().await()
         }
-        removeLocal(context, groupId)
+        removeLocal(groupId)
     }
 
-    suspend fun deleteGroup(context: Context, groupId: String) {
+    suspend fun deleteGroup(groupId: String) {
         ensureSignedIn()
         val groupRef = db.collection("groups").document(groupId)
+        val tasks = groupRef.collection("tasks").get().await()
         val members = groupRef.collection("members").get().await()
         db.runBatch { b ->
+            tasks.documents.forEach { b.delete(it.reference) }
             members.documents.forEach { b.delete(it.reference) }
             b.delete(groupRef)
         }.await()
-        removeLocal(context, groupId)
+        removeLocal(groupId)
     }
 
-    private fun removeLocal(context: Context, groupId: String) {
-        saveJoined(context, joinedGroupIds(context) - groupId)
-        TaskRepository.findByGroup(context, groupId)?.let { TaskRepository.delete(context, it.id) }
+    private fun removeLocal(groupId: String) {
+        listeners.remove(groupId)?.forEach { it.remove() }
+        joinedIds.remove(groupId)
+        saveJoined()
+        groups.remove(groupId)
+        groupTasks.remove(groupId)
+        TaskRepository.listByGroup(appContext, groupId).forEach { TaskRepository.delete(appContext, it.id) }
     }
 
-    // ---- Canlı dinleme ----
-    fun listenGroup(groupId: String, onChange: (GroupInfo?) -> Unit): ListenerRegistration =
-        db.collection("groups").document(groupId).addSnapshotListener { snap, _ ->
-            onChange(snap?.takeIf { it.exists() }?.toGroupInfo())
+    // ---- Canlı dinleme + telefondaki görevlerle eşitleme ----
+    private val subTasks = mutableMapOf<String, List<GroupTask>>()
+
+    private fun startListening(groupId: String) {
+        if (listeners.containsKey(groupId)) return
+        val ref = db.collection("groups").document(groupId)
+        val groupReg = ref.addSnapshotListener { snap, err ->
+            if (err != null || snap == null) return@addSnapshotListener
+            if (!snap.exists()) {
+                // Grup silinmiş (sunucudan gelen kesin bilgiyse)
+                if (!snap.metadata.isFromCache) removeLocal(groupId)
+                return@addSnapshotListener
+            }
+            groups[groupId] = snap.toGroupInfo()
+            publish(groupId)
         }
+        val tasksReg = ref.collection("tasks").addSnapshotListener { snap, err ->
+            if (err != null || snap == null) return@addSnapshotListener
+            subTasks[groupId] = snap.documents.mapNotNull { it.toGroupTask(groupId) }
+                .sortedBy { it.startEpochDay }
+            publish(groupId)
+        }
+        listeners[groupId] = listOf(groupReg, tasksReg)
+    }
+
+    private fun publish(groupId: String) {
+        val info = groups[groupId] ?: return
+        val list = listOfNotNull(info.legacyTask) + (subTasks[groupId] ?: emptyList())
+        groupTasks[groupId] = list
+        reconcile(groupId, list)
+    }
+
+    /** Gruptaki her zikir telefonda bir görev olsun; eklenen eklenir, silinen silinir, değişen güncellenir. */
+    private fun reconcile(groupId: String, list: List<GroupTask>) {
+        if (!::appContext.isInitialized) return
+        val ctx = appContext
+        list.forEach { gt ->
+            val local = TaskRepository.findByGroupTask(ctx, groupId, gt.id)
+            if (local == null) {
+                TaskRepository.create(
+                    ctx, gt.presetId, gt.customName, gt.target, gt.period, gt.durationPeriods,
+                    gt.reminderMinutes ?: (21 * 60), groupId = groupId,
+                    startEpochDay = gt.startEpochDay, groupTaskId = gt.id
+                )
+            } else {
+                val updated = local.copy(
+                    presetId = gt.presetId, customName = gt.customName, target = gt.target,
+                    durationPeriods = gt.durationPeriods, startEpochDay = gt.startEpochDay
+                )
+                if (updated != local) TaskRepository.update(ctx, updated)
+            }
+        }
+        val wanted = list.map { it.id }.toSet()
+        TaskRepository.listByGroup(ctx, groupId)
+            .filter { it.groupTaskId !in wanted }
+            .forEach { TaskRepository.delete(ctx, it.id) }
+    }
 
     fun listenMembers(groupId: String, onChange: (List<GroupMember>) -> Unit): ListenerRegistration =
         db.collection("groups").document(groupId).collection("members").addSnapshotListener { snap, _ ->
             onChange(
-                snap?.documents?.map {
-                    GroupMember(it.id, it.getString("name").orEmpty(), (it.getLong("donePeriod") ?: -1L).toInt())
+                snap?.documents?.map { d ->
+                    @Suppress("UNCHECKED_CAST")
+                    val doneMap = (d.get("done") as? Map<String, Any?>).orEmpty()
+                        .mapNotNull { (k, v) -> (v as? Number)?.let { k to it.toInt() } }.toMap().toMutableMap()
+                    // eski tek zikirli gruplar
+                    d.getLong("donePeriod")?.let { if (it >= 0) doneMap.putIfAbsent("main", it.toInt()) }
+                    GroupMember(d.id, d.getString("name").orEmpty(), doneMap)
                 }?.sortedBy { it.name.lowercase() } ?: emptyList()
             )
         }
 
-    private fun com.google.firebase.firestore.DocumentSnapshot.toGroupInfo(): GroupInfo? = runCatching {
-        GroupInfo(
+    private fun DocumentSnapshot.toGroupInfo(): GroupInfo {
+        val legacy = if (contains("target")) GroupTask(
+            groupId = id, id = null,
+            presetId = getString("presetId"), customName = getString("customName"),
+            target = (getLong("target") ?: 1L).toInt(),
+            period = runCatching { TaskPeriod.valueOf(getString("period") ?: "DAILY") }.getOrDefault(TaskPeriod.DAILY),
+            durationPeriods = getLong("durationPeriods")?.toInt(),
+            startEpochDay = getLong("startEpochDay") ?: LocalDate.now().toEpochDay(),
+            reminderMinutes = getLong("reminderMinutes")?.toInt(),
+            totalCount = getLong("totalCount") ?: 0L
+        ) else null
+        return GroupInfo(
             id = id,
             name = getString("name").orEmpty(),
             ownerId = getString("ownerId").orEmpty(),
             ownerName = getString("ownerName").orEmpty(),
             code = getString("code").orEmpty(),
-            presetId = getString("presetId"),
-            customName = getString("customName"),
+            legacyTask = legacy
+        )
+    }
+
+    private fun DocumentSnapshot.toGroupTask(groupId: String): GroupTask? = runCatching {
+        GroupTask(
+            groupId = groupId, id = id,
+            presetId = getString("presetId"), customName = getString("customName"),
             target = (getLong("target") ?: 1L).toInt(),
             period = TaskPeriod.valueOf(getString("period") ?: "DAILY"),
             durationPeriods = getLong("durationPeriods")?.toInt(),
@@ -235,61 +355,56 @@ object GroupRepository {
     }.getOrNull()
 
     // ---- Sayaçtan gelen ilerleme ----
-    private val pendingDelta = mutableMapOf<String, Long>()
+    private val pendingDelta = mutableMapOf<String, Long>() // "grup|zikir" -> adet
     private val flushJobs = mutableMapOf<String, Job>()
     private val sentDone = mutableSetOf<String>()
 
     /**
      * Grup görevinde her basışta çağrılır. Artışlar biriktirilip 3 sn sonra tek yazımla
-     * grubun toplamına eklenir (her basışta sunucuya yazmamak için).
+     * o zikrin grup toplamına eklenir. Hedef dolunca "tamamladı" işaretlenir.
      */
-    fun onLocalProgress(groupId: String, delta: Int, completedPeriod: Int?) {
+    fun onLocalProgress(groupId: String, groupTaskId: String?, delta: Int, completedPeriod: Int?) {
         if (!::appContext.isInitialized) return
+        val key = "$groupId|${groupTaskId ?: ""}"
         if (delta > 0) {
-            pendingDelta[groupId] = (pendingDelta[groupId] ?: 0L) + delta
-            flushJobs[groupId]?.cancel()
-            flushJobs[groupId] = scope.launch {
+            pendingDelta[key] = (pendingDelta[key] ?: 0L) + delta
+            flushJobs[key]?.cancel()
+            flushJobs[key] = scope.launch {
                 delay(3000)
-                flush(groupId)
+                flush(key)
             }
         }
-        if (completedPeriod != null && sentDone.add("$groupId:$completedPeriod")) {
+        if (completedPeriod != null && sentDone.add("$key:$completedPeriod")) {
             scope.launch {
                 runCatching {
                     val me = ensureSignedIn()
-                    db.collection("groups").document(groupId).collection("members").document(me)
-                        .update("donePeriod", completedPeriod).await()
+                    val memberRef = db.collection("groups").document(groupId).collection("members").document(me)
+                    if (groupTaskId == null) {
+                        memberRef.update("donePeriod", completedPeriod, "done.main", completedPeriod).await()
+                    } else {
+                        memberRef.update("done.$groupTaskId", completedPeriod).await()
+                    }
                 }
             }
         }
     }
 
-    private suspend fun flush(groupId: String) {
-        val amount = pendingDelta.remove(groupId) ?: return
+    private suspend fun flush(key: String) {
+        val amount = pendingDelta.remove(key) ?: return
+        val (groupId, taskId) = key.split("|", limit = 2)
         runCatching {
             ensureSignedIn()
-            db.collection("groups").document(groupId).update("totalCount", FieldValue.increment(amount)).await()
-        }.onFailure { pendingDelta[groupId] = (pendingDelta[groupId] ?: 0L) + amount }
+            val ref = if (taskId.isEmpty()) db.collection("groups").document(groupId)
+            else db.collection("groups").document(groupId).collection("tasks").document(taskId)
+            ref.update("totalCount", FieldValue.increment(amount)).await()
+        }.onFailure { pendingDelta[key] = (pendingDelta[key] ?: 0L) + amount }
     }
 
     /** Uygulama arka plana geçerken bekleyenleri hemen gönder. */
     fun flushAll() {
-        pendingDelta.keys.toList().forEach { id ->
-            flushJobs[id]?.cancel()
-            scope.launch { flush(id) }
-        }
-    }
-
-    /** Hoca grup ayarlarını değiştirdiyse telefondaki görevi güncelle. */
-    fun syncLocalTask(context: Context, info: GroupInfo) {
-        val local = TaskRepository.findByGroup(context, info.id) ?: return
-        val updated = local.copy(
-            presetId = info.presetId, customName = info.customName, target = info.target,
-            durationPeriods = info.durationPeriods
-        )
-        if (updated != local) {
-            TaskRepository.update(context, updated)
-            ReminderScheduler.schedule(context, updated)
+        pendingDelta.keys.toList().forEach { key ->
+            flushJobs[key]?.cancel()
+            scope.launch { flush(key) }
         }
     }
 }

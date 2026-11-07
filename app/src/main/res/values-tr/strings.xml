@@ -244,4 +244,8 @@
     <string name="group_invite_section">Kişi davet et</string>
     <string name="group_copy_link">Linki kopyala</string>
     <string name="group_link_copied">Link kopyalandı</string>
+    <string name="group_first_dhikr_hint">Grubun ilk zikri. Sonra grup sayfasından başka zikirler de ekleyebilirsin.</string>
+    <string name="group_add_dhikr">Gruba zikir ekle</string>
+    <string name="group_dhikr_added">Zikir eklendi. Gruptaki herkesin görevlerine düşecek.</string>
+    <string name="group_dhikrs">Zikirler</string>
 </resources>

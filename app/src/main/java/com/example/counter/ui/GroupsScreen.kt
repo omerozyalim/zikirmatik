@@ -25,6 +25,9 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material3.IconButton
 import androidx.compose.material.icons.filled.Groups
 import androidx.compose.material.icons.filled.RadioButtonUnchecked
 import androidx.compose.material.icons.filled.Share
@@ -70,6 +73,7 @@ import androidx.compose.ui.unit.sp
 import com.example.counter.R
 import com.example.counter.group.GroupInfo
 import com.example.counter.group.GroupMember
+import com.example.counter.group.GroupTask
 import com.example.counter.group.GroupRepository
 import com.example.counter.tasks.DhikrTask
 import com.example.counter.tasks.TaskPeriod
@@ -135,11 +139,9 @@ fun GroupsScreen(
     val scope = rememberCoroutineScope()
 
     var userName by remember { mutableStateOf(GroupRepository.userName(context)) }
-    val groupIds = remember { mutableStateListOf<String>().apply { addAll(GroupRepository.joinedGroupIds(context)) } }
-    val infos = remember { mutableStateMapOf<String, GroupInfo>() }
-    fun refreshIds() {
-        groupIds.clear(); groupIds.addAll(GroupRepository.joinedGroupIds(context))
-    }
+    val groupIds = GroupRepository.joinedIds
+    val infos = GroupRepository.groups
+    val allTasks = GroupRepository.groupTasks
 
     var showCreate by remember { mutableStateOf(false) }
     var showJoin by remember { mutableStateOf(false) }
@@ -147,8 +149,7 @@ fun GroupsScreen(
     var openGroupId by remember { mutableStateOf<String?>(null) }
     var pendingAction by remember { mutableStateOf<String?>(null) } // isim girilince açılacak: "create" / "join"
     var shareAfterCreate by remember { mutableStateOf<String?>(null) }
-
-    LaunchedEffect(Unit) { runCatching { GroupRepository.ensureSignedIn() } }
+    var addTaskToGroup by remember { mutableStateOf<String?>(null) }
 
     // Davet linkiyle gelindiyse: kod hazır, katılma penceresi açılır (isim yoksa önce isim)
     var prefillCode by remember { mutableStateOf("") }
@@ -158,21 +159,6 @@ fun GroupsScreen(
             if (userName.isNullOrBlank()) pendingAction = "join" else showJoin = true
             onIncomingHandled()
         }
-    }
-
-    // Her grubu canlı dinle; hoca ayar değiştirirse telefondaki görev de güncellenir
-    DisposableEffect(groupIds.toList()) {
-        val regs = groupIds.map { id ->
-            GroupRepository.listenGroup(id) { info ->
-                if (info != null) {
-                    infos[id] = info
-                    GroupRepository.syncLocalTask(context, info)
-                } else {
-                    infos.remove(id)
-                }
-            }
-        }
-        onDispose { regs.forEach { it.remove() } }
     }
 
     fun needName(action: String): Boolean {
@@ -247,7 +233,9 @@ fun GroupsScreen(
             }
             items(groupIds.toList(), key = { it }) { id ->
                 val info = infos[id]
-                if (info != null) GroupCard(info = info, onClick = { openGroupId = id })
+                if (info != null) {
+                    GroupCard(info = info, tasks = allTasks[id].orEmpty(), onClick = { openGroupId = id })
+                }
             }
             item {
                 Text(
@@ -292,6 +280,12 @@ fun GroupsScreen(
                     colors = fieldColors(),
                     modifier = Modifier.fillMaxWidth()
                 )
+                Text(
+                    text = stringResource(R.string.group_first_dhikr_hint),
+                    fontSize = 12.sp,
+                    color = TextSecondary,
+                    modifier = Modifier.padding(top = 6.dp)
+                )
             },
             onDismiss = { showCreate = false },
             onSave = { presetId, customName, target, period, duration, reminder ->
@@ -300,15 +294,36 @@ fun GroupsScreen(
                 scope.launch {
                     runCatching {
                         GroupRepository.createGroup(
-                            context, groupName, presetId, customName, target, period, duration, reminder
+                            context, groupName,
+                            GroupRepository.TaskFields(presetId, customName, target, period, duration, reminder)
                         )
                     }.onSuccess { id ->
-                        refreshIds()
                         openGroupId = id
                         shareAfterCreate = id
                         toast(context, R.string.group_created)
                     }.onFailure { toast(context, R.string.network_error) }
                     busy = false
+                }
+            }
+        )
+    }
+
+    // Gruba yeni zikir ekle (sadece grubu kuran)
+    addTaskToGroup?.let { gid ->
+        TaskEditorSheet(
+            initial = null,
+            title = stringResource(R.string.group_add_dhikr),
+            saveLabel = stringResource(R.string.group_add_dhikr),
+            onDismiss = { addTaskToGroup = null },
+            onSave = { presetId, customName, target, period, duration, reminder ->
+                addTaskToGroup = null
+                scope.launch {
+                    runCatching {
+                        GroupRepository.addGroupTask(
+                            gid, GroupRepository.TaskFields(presetId, customName, target, period, duration, reminder)
+                        )
+                    }.onSuccess { toast(context, R.string.group_dhikr_added) }
+                        .onFailure { toast(context, R.string.network_error) }
                 }
             }
         )
@@ -327,7 +342,6 @@ fun GroupsScreen(
                         .onSuccess { result ->
                             when (result) {
                                 is GroupRepository.JoinResult.Joined -> {
-                                    refreshIds()
                                     openGroupId = result.groupId
                                     toast(context, R.string.join_success)
                                 }
@@ -353,14 +367,24 @@ fun GroupsScreen(
 
     openGroupId?.let { id ->
         val info = infos[id]
-        if (info != null) {
+        if (info != null && addTaskToGroup == null) {
             GroupDetailSheet(
                 info = info,
+                tasks = allTasks[id].orEmpty(),
                 onDismiss = { openGroupId = null },
-                onStart = {
-                    TaskRepository.findByGroup(context, id)?.let { task ->
+                onStart = { gt ->
+                    TaskRepository.findByGroupTask(context, id, gt.id)?.let { task ->
                         openGroupId = null
                         onStartTask(task)
+                    }
+                },
+                onAddDhikr = { addTaskToGroup = id },
+                onRemoveDhikr = { gt ->
+                    gt.id?.let { tid ->
+                        scope.launch {
+                            runCatching { GroupRepository.removeGroupTask(id, tid) }
+                                .onFailure { toast(context, R.string.network_error) }
+                        }
                     }
                 },
                 onLeaveOrDelete = { isOwner ->
@@ -368,11 +392,8 @@ fun GroupsScreen(
                     busy = true
                     scope.launch {
                         runCatching {
-                            if (isOwner) GroupRepository.deleteGroup(context, id)
-                            else GroupRepository.leaveGroup(context, id)
+                            if (isOwner) GroupRepository.deleteGroup(id) else GroupRepository.leaveGroup(id)
                         }.onFailure { toast(context, R.string.network_error) }
-                        infos.remove(id)
-                        refreshIds()
                         busy = false
                     }
                 }
@@ -382,7 +403,7 @@ fun GroupsScreen(
 }
 
 @Composable
-private fun GroupCard(info: GroupInfo, onClick: () -> Unit) {
+private fun GroupCard(info: GroupInfo, tasks: List<GroupTask>, onClick: () -> Unit) {
     val context = LocalContext.current
     val nf = remember { NumberFormat.getInstance() }
     val isOwner = info.ownerId == GroupRepository.uid
@@ -401,14 +422,19 @@ private fun GroupCard(info: GroupInfo, onClick: () -> Unit) {
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
-            Text(
-                text = taskTitle(context, info.asTask()) + " · " + periodTargetLabel(context, info.period, info.target),
-                fontSize = 13.sp,
-                color = TextSecondary
-            )
+            // Gruptaki zikirler alt alta
+            tasks.forEach { gt ->
+                Text(
+                    text = "• " + taskTitle(context, gt.asTask()) + " — " + periodTargetLabel(context, gt.period, gt.target),
+                    fontSize = 13.sp,
+                    color = TextSecondary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
             Spacer(Modifier.height(8.dp))
             Text(
-                text = stringResource(R.string.group_total, nf.format(info.totalCount)),
+                text = stringResource(R.string.group_total, nf.format(tasks.sumOf { it.totalCount })),
                 fontSize = 14.sp,
                 fontWeight = FontWeight.SemiBold,
                 color = PrimaryNeon
@@ -427,8 +453,11 @@ private fun GroupCard(info: GroupInfo, onClick: () -> Unit) {
 @Composable
 private fun GroupDetailSheet(
     info: GroupInfo,
+    tasks: List<GroupTask>,
     onDismiss: () -> Unit,
-    onStart: () -> Unit,
+    onStart: (GroupTask) -> Unit,
+    onAddDhikr: () -> Unit,
+    onRemoveDhikr: (GroupTask) -> Unit,
     onLeaveOrDelete: (isOwner: Boolean) -> Unit
 ) {
     val context = LocalContext.current
@@ -436,7 +465,6 @@ private fun GroupDetailSheet(
     val members = remember { mutableStateListOf<GroupMember>() }
     val me = GroupRepository.uid
     val isOwner = info.ownerId == me
-    val period = info.currentPeriod()
     var confirm by remember { mutableStateOf(false) }
     val clipboard = LocalClipboardManager.current
 
@@ -444,7 +472,6 @@ private fun GroupDetailSheet(
         val reg = GroupRepository.listenMembers(info.id) { list -> members.clear(); members.addAll(list) }
         onDispose { reg.remove() }
     }
-    val doneCount = members.count { it.donePeriod == period }
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -459,51 +486,81 @@ private fun GroupDetailSheet(
         ) {
             Text(info.name, fontSize = 22.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
             Text(
-                text = taskTitle(context, info.asTask()) + " · " + periodTargetLabel(context, info.period, info.target),
-                fontSize = 14.sp,
-                color = TextSecondary
-            )
-
-            Spacer(Modifier.height(16.dp))
-            // Grubun toplamı: herkesin birlikte çektiği
-            Surface(
-                shape = RoundedCornerShape(AppStyle.CardRadius),
-                color = CardBackground,
-                border = BorderStroke(1.dp, LineColor),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Column(Modifier.padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(
-                        text = nf.format(info.totalCount),
-                        fontSize = 40.sp,
-                        fontWeight = FontWeight.Light,
-                        fontFamily = FontFamily.Default,
-                        color = TextPrimary
-                    )
-                    Text(
-                        text = stringResource(R.string.group_total_caption),
-                        fontSize = 13.sp,
-                        color = TextSecondary
-                    )
-                }
-            }
-
-            Spacer(Modifier.height(12.dp))
-            Button(
-                onClick = onStart,
-                shape = RoundedCornerShape(AppStyle.ButtonRadius),
-                colors = ButtonDefaults.buttonColors(containerColor = PrimaryNeon, contentColor = OnAccent),
-                modifier = Modifier.fillMaxWidth().height(AppStyle.ButtonHeight)
-            ) { Text(stringResource(R.string.task_start), fontWeight = FontWeight.Bold, fontSize = 15.sp) }
-
-            // Üyeler: sadece tamamladı / henüz değil
-            EditorLabel(stringResource(R.string.group_members))
-            Text(
-                text = stringResource(R.string.group_done_count, doneCount, members.size),
+                text = if (isOwner) stringResource(R.string.group_owner_me)
+                else stringResource(R.string.group_owner, info.ownerName),
                 fontSize = 13.sp,
                 color = TextSecondary
             )
-            Spacer(Modifier.height(6.dp))
+
+            // Gruptaki zikirler: her biri için grup toplamı, kaç kişi tamamladı ve Başla
+            EditorLabel(stringResource(R.string.group_dhikrs))
+            tasks.forEach { gt ->
+                val done = members.count { it.completed(gt) }
+                Surface(
+                    shape = RoundedCornerShape(AppStyle.CardRadius),
+                    color = CardBackground,
+                    border = BorderStroke(1.dp, LineColor),
+                    modifier = Modifier.fillMaxWidth().padding(bottom = 10.dp)
+                ) {
+                    Column(Modifier.padding(16.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f)) {
+                                Text(
+                                    text = taskTitle(context, gt.asTask()),
+                                    fontSize = 16.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = TextPrimary
+                                )
+                                Text(
+                                    text = periodTargetLabel(context, gt.period, gt.target),
+                                    fontSize = 13.sp,
+                                    color = TextSecondary
+                                )
+                            }
+                            if (isOwner && gt.id != null && tasks.size > 1) {
+                                IconButton(onClick = { onRemoveDhikr(gt) }) {
+                                    Icon(Icons.Default.Delete, contentDescription = null, tint = TextSecondary)
+                                }
+                            }
+                        }
+                        Spacer(Modifier.height(6.dp))
+                        Text(
+                            text = stringResource(R.string.group_total, nf.format(gt.totalCount)),
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = PrimaryNeon
+                        )
+                        Text(
+                            text = stringResource(R.string.group_done_count, done, members.size),
+                            fontSize = 13.sp,
+                            color = TextSecondary
+                        )
+                        Spacer(Modifier.height(10.dp))
+                        Button(
+                            onClick = { onStart(gt) },
+                            shape = RoundedCornerShape(AppStyle.ButtonRadius),
+                            colors = ButtonDefaults.buttonColors(containerColor = PrimaryNeon, contentColor = OnAccent),
+                            modifier = Modifier.fillMaxWidth()
+                        ) { Text(stringResource(R.string.task_start), fontWeight = FontWeight.Bold) }
+                    }
+                }
+            }
+            if (isOwner) {
+                OutlinedButton(
+                    onClick = onAddDhikr,
+                    shape = RoundedCornerShape(AppStyle.ButtonRadius),
+                    border = BorderStroke(1.dp, PrimaryNeon),
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = PrimaryNeon),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Icon(Icons.Default.Add, null, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text(stringResource(R.string.group_add_dhikr), fontWeight = FontWeight.Bold)
+                }
+            }
+
+            // Üyeler: sadece tamamladı (bu dönemin bütün zikirleri) / henüz değil
+            EditorLabel(stringResource(R.string.group_members))
             Surface(
                 shape = RoundedCornerShape(AppStyle.CardRadius),
                 color = CardBackground,
@@ -513,7 +570,7 @@ private fun GroupDetailSheet(
                 Column {
                     members.forEachIndexed { i, m ->
                         if (i > 0) HorizontalDivider(color = LineColor)
-                        val done = m.donePeriod == period
+                        val allDone = tasks.isNotEmpty() && tasks.all { m.completed(it) }
                         Row(
                             modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
                             verticalAlignment = Alignment.CenterVertically
@@ -525,9 +582,9 @@ private fun GroupDetailSheet(
                                 modifier = Modifier.weight(1f)
                             )
                             Icon(
-                                imageVector = if (done) Icons.Default.CheckCircle else Icons.Default.RadioButtonUnchecked,
+                                imageVector = if (allDone) Icons.Default.CheckCircle else Icons.Default.RadioButtonUnchecked,
                                 contentDescription = null,
-                                tint = if (done) PrimaryNeon else LineColor,
+                                tint = if (allDone) PrimaryNeon else LineColor,
                                 modifier = Modifier.size(22.dp)
                             )
                         }

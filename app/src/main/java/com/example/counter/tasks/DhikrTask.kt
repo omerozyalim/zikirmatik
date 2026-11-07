@@ -28,7 +28,9 @@ data class DhikrTask(
     val progress: Map<Int, Int> = emptyMap(),
     val endedManually: Boolean = false,
     /** Bir gruba bağlı görevse grubun kimliği (görev ayarlarını grup belirler). */
-    val groupId: String? = null
+    val groupId: String? = null,
+    /** Grubun içindeki zikrin kimliği (eski tek zikirli gruplarda null = ana zikir). */
+    val groupTaskId: String? = null
 ) {
     val startDate: LocalDate get() = LocalDate.ofEpochDay(startEpochDay)
 

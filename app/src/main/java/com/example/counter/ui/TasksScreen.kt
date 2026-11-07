@@ -368,7 +368,9 @@ private fun TaskCard(
                         overflow = TextOverflow.Ellipsis
                     )
                     Text(
-                        text = (if (task.groupId != null) stringResource(R.string.group_badge) + " · " else "") +
+                        text = (if (task.groupId != null)
+                            (com.example.counter.group.GroupRepository.groups[task.groupId]?.name
+                                ?: stringResource(R.string.group_badge)) + " · " else "") +
                             "$targetLabel · $durationLabel",
                         fontSize = 13.sp,
                         color = TextSecondary

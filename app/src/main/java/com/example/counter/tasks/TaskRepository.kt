@@ -41,7 +41,8 @@ object TaskRepository {
         durationPeriods: Int?,
         reminderMinutes: Int?,
         groupId: String? = null,
-        startEpochDay: Long = LocalDate.now().toEpochDay()
+        startEpochDay: Long = LocalDate.now().toEpochDay(),
+        groupTaskId: String? = null
     ): DhikrTask {
         val task = DhikrTask(
             id = UUID.randomUUID().toString(),
@@ -52,7 +53,8 @@ object TaskRepository {
             durationPeriods = durationPeriods,
             startEpochDay = startEpochDay,
             reminderMinutes = reminderMinutes,
-            groupId = groupId
+            groupId = groupId,
+            groupTaskId = groupTaskId
         )
         save(context, all(context) + task)
         ReminderScheduler.schedule(context, task)
@@ -65,6 +67,11 @@ object TaskRepository {
     }
 
     fun findByGroup(context: Context, groupId: String): DhikrTask? = all(context).find { it.groupId == groupId }
+
+    fun listByGroup(context: Context, groupId: String): List<DhikrTask> = all(context).filter { it.groupId == groupId }
+
+    fun findByGroupTask(context: Context, groupId: String, groupTaskId: String?): DhikrTask? =
+        all(context).find { it.groupId == groupId && it.groupTaskId == groupTaskId }
 
     fun delete(context: Context, id: String) {
         ReminderScheduler.cancel(context, id)
@@ -90,6 +97,7 @@ object TaskRepository {
         if (task.groupId != null) {
             com.example.counter.group.GroupRepository.onLocalProgress(
                 groupId = task.groupId,
+                groupTaskId = task.groupTaskId,
                 delta = newCount - old,
                 completedPeriod = if (updated.isCompletedAt(index)) index else null
             )
@@ -132,6 +140,7 @@ object TaskRepository {
                     .put("ended", t.endedManually)
                     .put("progress", progress)
                     .put("groupId", t.groupId ?: JSONObject.NULL)
+                    .put("groupTaskId", t.groupTaskId ?: JSONObject.NULL)
             )
         }
         return array.toString()
@@ -154,7 +163,8 @@ object TaskRepository {
                 reminderMinutes = if (o.isNull("reminder")) null else o.getInt("reminder"),
                 progress = progress,
                 endedManually = o.optBoolean("ended", false),
-                groupId = if (o.has("groupId")) o.optStringOrNull("groupId") else null
+                groupId = if (o.has("groupId")) o.optStringOrNull("groupId") else null,
+                groupTaskId = if (o.has("groupTaskId")) o.optStringOrNull("groupTaskId") else null
             )
         }
     }
