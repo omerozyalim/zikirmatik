@@ -16,3 +16,4 @@ local.properties
 .kotlin
 build/
 .idea/deploymentTargetSelector.xml
+build-log.txt
