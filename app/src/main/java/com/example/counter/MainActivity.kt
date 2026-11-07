@@ -302,6 +302,14 @@ fun CounterScreen(
 
         Spacer(modifier = Modifier.height(16.dp))
 
+        // Üst alan (görev şeridi + zikir kartı): kalan yeri kullanır, uzun dualarda kendi içinde kayar.
+        // Böylece aşağıdaki sayaç ve +1 butonu her zaman aynı boyutta ve ekranda görünür kalır.
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .weight(1f)
+                .verticalScroll(rememberScrollState())
+        ) {
         // Görev şeridi: hangi görev için çekildiği ve bu dönemki ilerleme
         if (activeTask != null) {
             ActiveTaskBanner(task = activeTask, onExit = { onActiveTaskChange(null) })
@@ -400,22 +408,15 @@ fun CounterScreen(
             )
         }
 
-        // 3 + 4. Sayaç ve +1 butonu: kartın altında kalan alanı doldurur.
-        // Uzun dualarda kart büyüyünce buton ve sayı küçülür; böylece kaydırmadan her şey tek ekrana sığar.
-        BoxWithConstraints(
-            modifier = Modifier
-                .fillMaxWidth()
-                .weight(1f)
-        ) {
-            val isCompact = maxHeight < 360.dp
-            // Sayı + etiket + boşluklar için ayrılan yükseklik düşülünce butona kalan alan
-            val buttonSize = (maxHeight - if (isCompact) 110.dp else 150.dp).coerceIn(120.dp, 220.dp)
+        }
 
-            Column(
-                modifier = Modifier.fillMaxSize(),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center
-            ) {
+        // 3 + 4. Sayaç ve +1 butonu: ekranın altında sabit. Buton her zikirde aynı boyuttadır.
+        Spacer(modifier = Modifier.height(8.dp))
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            run {
                 // Hedefe ulaşıldığında gösterilen tebrik rozeti
                 AnimatedVisibility(
                     visible = count >= targetGoal && targetGoal > 0,
@@ -447,7 +448,7 @@ fun CounterScreen(
                     text = numberFormatter.format(count),
                     fontSize = when {
                         count >= 100000 -> 54.sp
-                        count >= 10000 || isCompact -> 60.sp
+                        count >= 10000 -> 60.sp
                         else -> 80.sp
                     },
                     fontWeight = FontWeight.Black,
@@ -469,11 +470,11 @@ fun CounterScreen(
                     textAlign = TextAlign.Center
                 )
 
-                Spacer(modifier = Modifier.height(if (isCompact) 12.dp else 24.dp))
+                Spacer(modifier = Modifier.height(16.dp))
 
                 // EKRANIN ORTASINDA: BÜYÜK RENKSİZ TUŞ (+1)
                 BigCountButton(
-                    size = buttonSize,
+                    size = COUNT_BUTTON_SIZE,
                     onClick = {
                         // Görevdeyken adet her zaman kayıttan okunur: gün/hafta değişince kendiliğinden sıfırlanır
                         val task = TaskRepository.get(context, activeTaskId)?.takeIf { it.isActive() }
@@ -581,6 +582,9 @@ enum class DhikrTextTab(@StringRes val labelRes: Int) {
     ARABIC(R.string.tab_arabic),
     MEANING(R.string.tab_meaning)
 }
+
+/** +1 butonunun sabit boyutu (her zikirde aynı). */
+private val COUNT_BUTTON_SIZE = 200.dp
 
 private const val PREFS_NAME = "counter_prefs"
 private const val KEY_LONG_DHIKR_TAB = "long_dhikr_tab"
