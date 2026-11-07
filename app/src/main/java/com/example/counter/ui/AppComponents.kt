@@ -85,6 +85,6 @@ fun AppPrimaryButton(text: String, onClick: () -> Unit, modifier: Modifier = Mod
         shape = RoundedCornerShape(AppStyle.ButtonRadius),
         colors = ButtonDefaults.buttonColors(containerColor = PrimaryNeon)
     ) {
-        Text(text = text, fontSize = 15.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
+        Text(text = text, fontSize = 15.sp, fontWeight = FontWeight.Bold, color = Color.White)
     }
 }

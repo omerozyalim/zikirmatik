@@ -34,16 +34,20 @@ private val LightColorScheme = lightColorScheme(
     tertiary = Pink40,
     background = DarkBackground,
     surface = CardBackground,
-    onPrimary = TextPrimary,
-    onSecondary = DarkBackground,
-    onTertiary = DarkBackground,
+    onPrimary = OnAccent,
+    onSecondary = OnAccent,
+    onTertiary = OnAccent,
     onBackground = TextPrimary,
-    onSurface = TextPrimary
+    onSurface = TextPrimary,
+    surfaceVariant = SoftFill,
+    onSurfaceVariant = TextSecondary,
+    outline = LineColor,
+    outlineVariant = LineColor
 )
 
 @Composable
 fun CounterTheme(
-    darkTheme: Boolean = true, // Varsayılan olarak şık koyu tema
+    darkTheme: Boolean = false, // Klasik açık tema
     dynamicColor: Boolean = false,
     content: @Composable () -> Unit
 ) {
@@ -61,6 +65,7 @@ fun CounterTheme(
             val window = (view.context as Activity).window
             window.statusBarColor = colorScheme.background.toArgb()
             WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = !darkTheme
+            WindowCompat.getInsetsController(window, view).isAppearanceLightNavigationBars = !darkTheme
         }
     }
 

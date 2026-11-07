@@ -84,9 +84,9 @@ fun AppRoot(openTaskRequest: String?, onOpenTaskHandled: () -> Unit) {
                         },
                         label = { Text(stringResource(item.labelRes), fontSize = 12.sp) },
                         colors = NavigationBarItemDefaults.colors(
-                            selectedIconColor = GoldYellow,
-                            selectedTextColor = GoldYellow,
-                            indicatorColor = PrimaryNeon.copy(alpha = 0.25f),
+                            selectedIconColor = PrimaryNeon,
+                            selectedTextColor = PrimaryNeon,
+                            indicatorColor = PrimaryNeon.copy(alpha = 0.12f),
                             unselectedIconColor = TextSecondary,
                             unselectedTextColor = TextSecondary
                         )

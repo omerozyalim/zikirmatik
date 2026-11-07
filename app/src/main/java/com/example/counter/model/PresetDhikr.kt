@@ -20,7 +20,7 @@ data class PresetDhikr(
     @StringRes val meaningRes: Int,        // Anlamı / meali
     @StringRes val descriptionRes: Int,    // Kısa fazilet / açıklama
     val targetCount: Int,                  // Otomatik atanacak hedef adet
-    val tagColorHex: Long = 0xFF6C5CE7
+    val tagColorHex: Long = 0xFF8C7351
 )
 
 object PresetDhikrRepository {
@@ -34,7 +34,7 @@ object PresetDhikrRepository {
             meaningRes = R.string.dhikr_tevhid_meaning,
             descriptionRes = R.string.dhikr_tevhid_desc,
             targetCount = 100,
-            tagColorHex = 0xFF74B9FF // Gök Mavisi
+            tagColorHex = 0xFF2F4A6B // Gök Mavisi
         ),
         PresetDhikr(
             id = "salavat",
@@ -45,7 +45,7 @@ object PresetDhikrRepository {
             meaningRes = R.string.dhikr_salavat_meaning,
             descriptionRes = R.string.dhikr_salavat_desc,
             targetCount = 100,
-            tagColorHex = 0xFF55EFC4 // Nane Yeşili
+            tagColorHex = 0xFF3F6B4E // Nane Yeşili
         ),
         PresetDhikr(
             id = "munciye",
@@ -63,7 +63,7 @@ object PresetDhikrRepository {
             meaningRes = R.string.dhikr_munciye_meaning,
             descriptionRes = R.string.dhikr_munciye_desc,
             targetCount = 11,
-            tagColorHex = 0xFF55EFC4 // Nane Yeşili
+            tagColorHex = 0xFF3F6B4E // Nane Yeşili
         ),
         PresetDhikr(
             id = "nariye",
@@ -77,7 +77,7 @@ object PresetDhikrRepository {
             meaningRes = R.string.dhikr_nariye_meaning,
             descriptionRes = R.string.dhikr_nariye_desc,
             targetCount = 4444,
-            tagColorHex = 0xFF55EFC4 // Nane Yeşili
+            tagColorHex = 0xFF3F6B4E // Nane Yeşili
         ),
         PresetDhikr(
             id = "zenginlik",
@@ -88,7 +88,7 @@ object PresetDhikrRepository {
             meaningRes = R.string.dhikr_rizik_meaning,
             descriptionRes = R.string.dhikr_rizik_desc,
             targetCount = 797,
-            tagColorHex = 0xFFFFD166 // Gold
+            tagColorHex = 0xFF9A7A3A // Gold
         ),
         PresetDhikr(
             id = "saglik",
@@ -99,7 +99,7 @@ object PresetDhikrRepository {
             meaningRes = R.string.dhikr_saglik_meaning,
             descriptionRes = R.string.dhikr_saglik_desc,
             targetCount = 391,
-            tagColorHex = 0xFF00CEC9 // Camgöbeği
+            tagColorHex = 0xFF2E6B6B // Camgöbeği
         ),
         PresetDhikr(
             id = "tovbe",
@@ -110,7 +110,7 @@ object PresetDhikrRepository {
             meaningRes = R.string.dhikr_tovbe_meaning,
             descriptionRes = R.string.dhikr_tovbe_desc,
             targetCount = 100,
-            tagColorHex = 0xFFA29BFE // Eflatun
+            tagColorHex = 0xFF6B4E7A // Eflatun
         ),
         PresetDhikr(
             id = "huzur",
@@ -121,7 +121,7 @@ object PresetDhikrRepository {
             meaningRes = R.string.dhikr_huzur_meaning,
             descriptionRes = R.string.dhikr_huzur_desc,
             targetCount = 100,
-            tagColorHex = 0xFF81ECEC // Su Yeşili
+            tagColorHex = 0xFF4E7A6B // Su Yeşili
         ),
         PresetDhikr(
             id = "dilek",
@@ -132,7 +132,7 @@ object PresetDhikrRepository {
             meaningRes = R.string.dhikr_dilek_meaning,
             descriptionRes = R.string.dhikr_dilek_desc,
             targetCount = 450,
-            tagColorHex = 0xFFFF7675 // Mercan
+            tagColorHex = 0xFF8E3B34 // Mercan
         ),
         PresetDhikr(
             id = "sukur",
@@ -143,7 +143,7 @@ object PresetDhikrRepository {
             meaningRes = R.string.dhikr_sukur_meaning,
             descriptionRes = R.string.dhikr_sukur_desc,
             targetCount = 33,
-            tagColorHex = 0xFFFDCB6E // Kehribar
+            tagColorHex = 0xFF9A6B2F // Kehribar
         )
     )
 }

@@ -111,6 +111,11 @@ import com.example.counter.ui.theme.DarkBackground
 import com.example.counter.ui.theme.GoldYellow
 import com.example.counter.ui.theme.TextPrimary
 import com.example.counter.ui.theme.TextSecondary
+import com.example.counter.ui.theme.LineColor
+import com.example.counter.ui.theme.SoftFill
+import com.example.counter.ui.theme.OnAccent
+import com.example.counter.ui.theme.PrimaryNeon
+import androidx.compose.ui.text.font.FontFamily
 import java.text.NumberFormat
 
 
@@ -252,7 +257,7 @@ fun CounterScreen(
                     onClick = { if (activeTask == null) showGoalDialog = true },
                     shape = RoundedCornerShape(10.dp),
                     color = CardBackground,
-                    border = BorderStroke(1.dp, Color.White.copy(alpha = 0.12f)),
+                    border = BorderStroke(1.dp, LineColor),
                     modifier = Modifier.padding(top = 4.dp)
                 ) {
                     Row(
@@ -325,9 +330,7 @@ fun CounterScreen(
                 color = CardBackground,
                 border = BorderStroke(
                     1.dp,
-                    Brush.horizontalGradient(
-                        listOf(Color(0xFF6C5CE7), GoldYellow.copy(alpha = 0.6f))
-                    )
+                    PrimaryNeon.copy(alpha = 0.45f)
                 ),
                 modifier = Modifier.fillMaxWidth()
             ) {
@@ -343,7 +346,7 @@ fun CounterScreen(
                             modifier = Modifier
                                 .size(36.dp)
                                 .clip(CircleShape)
-                                .background(Color(0xFF6C5CE7).copy(alpha = 0.25f)),
+                                .background(PrimaryNeon.copy(alpha = 0.12f)),
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(
@@ -451,7 +454,8 @@ fun CounterScreen(
                         count >= 10000 -> 60.sp
                         else -> 80.sp
                     },
-                    fontWeight = FontWeight.Black,
+                    fontWeight = FontWeight.Light,
+                    fontFamily = FontFamily.Default,
                     color = if (count == targetGoal && targetGoal > 0) GoldYellow else TextPrimary,
                     letterSpacing = (-2).sp,
                     textAlign = TextAlign.Center
@@ -618,7 +622,7 @@ private fun LongDhikrText(
                     Surface(
                         onClick = { onTabSelected(tab) },
                         shape = RoundedCornerShape(10.dp),
-                        color = if (isSelected) tagColor.copy(alpha = 0.18f) else Color.White.copy(alpha = 0.05f)
+                        color = if (isSelected) tagColor.copy(alpha = 0.18f) else SoftFill
                     ) {
                         Text(
                             text = stringResource(tab.labelRes),
@@ -839,7 +843,7 @@ fun SelectedDhikrCard(
                     .height(6.dp)
                     .clip(RoundedCornerShape(3.dp)),
                 color = tagColor,
-                trackColor = Color.White.copy(alpha = 0.1f)
+                trackColor = LineColor
             )
 
             Spacer(modifier = Modifier.height(6.dp))
@@ -944,10 +948,10 @@ fun GoalSettingsDialog(
                                 customGoalText = goal.toString()
                             },
                             shape = RoundedCornerShape(8.dp),
-                            color = if (isSelected) Color.White.copy(alpha = 0.2f) else CardBackground,
+                            color = if (isSelected) PrimaryNeon.copy(alpha = 0.12f) else CardBackground,
                             border = androidx.compose.foundation.BorderStroke(
                                 1.dp,
-                                if (isSelected) Color.White else Color.White.copy(alpha = 0.15f)
+                                if (isSelected) PrimaryNeon else LineColor
                             )
                         ) {
                             Text(
@@ -975,7 +979,7 @@ fun GoalSettingsDialog(
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = Color.White.copy(alpha = 0.8f),
+                        focusedBorderColor = PrimaryNeon,
                         unfocusedBorderColor = TextSecondary.copy(alpha = 0.4f),
                         focusedLabelColor = TextPrimary,
                         cursorColor = TextPrimary,
@@ -1041,12 +1045,7 @@ fun BigCountButton(
             .scale(scale)
             .size(size)
             .clip(CircleShape)
-            .background(Color.White.copy(alpha = 0.05f))
-            .border(
-                width = 2.dp,
-                color = if (isPressed) Color.White.copy(alpha = 0.35f) else Color.White.copy(alpha = 0.16f),
-                shape = CircleShape
-            )
+            .background(if (isPressed) PrimaryNeon.copy(alpha = 0.85f) else PrimaryNeon)
             .clickable(
                 interactionSource = interactionSource,
                 indication = null,
@@ -1059,12 +1058,9 @@ fun BigCountButton(
             modifier = Modifier
                 .size(size * 0.86f)
                 .clip(CircleShape)
-                .background(
-                    if (isPressed) Color.White.copy(alpha = 0.08f) else Color.White.copy(alpha = 0.02f)
-                )
                 .border(
                     width = 1.dp,
-                    color = Color.White.copy(alpha = 0.08f),
+                    color = OnAccent.copy(alpha = 0.45f),
                     shape = CircleShape
                 ),
             contentAlignment = Alignment.Center
@@ -1076,7 +1072,7 @@ fun BigCountButton(
                 Icon(
                     imageVector = Icons.Default.TouchApp,
                     contentDescription = stringResource(R.string.cd_increment),
-                    tint = TextPrimary.copy(alpha = 0.9f),
+                    tint = OnAccent,
                     modifier = Modifier.size(size * 0.25f)
                 )
                 Spacer(modifier = Modifier.height(6.dp))
@@ -1084,7 +1080,8 @@ fun BigCountButton(
                     text = "+1",
                     fontSize = 28.sp,
                     fontWeight = FontWeight.Bold,
-                    color = TextPrimary.copy(alpha = 0.9f)
+                    fontFamily = FontFamily.Default,
+                    color = OnAccent
                 )
             }
         }

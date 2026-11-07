@@ -95,6 +95,8 @@ import com.example.counter.ui.theme.GoldYellow
 import com.example.counter.ui.theme.PrimaryNeon
 import com.example.counter.ui.theme.TextPrimary
 import com.example.counter.ui.theme.TextSecondary
+import com.example.counter.ui.theme.LineColor
+import com.example.counter.ui.theme.OnAccent
 import java.text.NumberFormat
 import java.time.LocalDate
 
@@ -202,7 +204,7 @@ fun TasksScreen(
             icon = { Icon(Icons.Default.Add, contentDescription = null) },
             text = { Text(stringResource(R.string.task_new), fontWeight = FontWeight.Bold) },
             containerColor = PrimaryNeon,
-            contentColor = TextPrimary,
+            contentColor = OnAccent,
             modifier = Modifier
                 .align(Alignment.BottomEnd)
                 .padding(end = 20.dp, bottom = 20.dp)
@@ -422,7 +424,7 @@ private fun TaskCard(
                 LinearProgressIndicator(
                     progress = { (current.toFloat() / task.target).coerceIn(0f, 1f) },
                     color = if (done) GoldYellow else accent,
-                    trackColor = Color.White.copy(alpha = 0.08f),
+                    trackColor = LineColor,
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(6.dp)
@@ -624,7 +626,7 @@ private fun TaskEditorSheet(
         focusedTextColor = TextPrimary,
         unfocusedTextColor = TextPrimary,
         focusedBorderColor = PrimaryNeon,
-        unfocusedBorderColor = Color.White.copy(alpha = 0.2f),
+        unfocusedBorderColor = LineColor,
         cursorColor = PrimaryNeon,
         focusedPlaceholderColor = TextSecondary,
         unfocusedPlaceholderColor = TextSecondary
@@ -632,7 +634,7 @@ private fun TaskEditorSheet(
     val chipColors = FilterChipDefaults.filterChipColors(
         containerColor = Color.Transparent,
         labelColor = TextSecondary,
-        selectedContainerColor = PrimaryNeon.copy(alpha = 0.3f),
+        selectedContainerColor = PrimaryNeon.copy(alpha = 0.15f),
         selectedLabelColor = TextPrimary
     )
 
@@ -863,7 +865,7 @@ private fun TaskEditorSheet(
                     text = stringResource(if (isEditing) R.string.save else R.string.task_create),
                     fontSize = 15.sp,
                     fontWeight = FontWeight.Bold,
-                    color = TextPrimary
+                    color = OnAccent
                 )
             }
         }

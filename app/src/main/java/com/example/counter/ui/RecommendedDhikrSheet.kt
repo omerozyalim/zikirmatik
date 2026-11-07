@@ -58,6 +58,8 @@ import com.example.counter.ui.theme.GoldYellow
 import com.example.counter.ui.theme.PrimaryNeon
 import com.example.counter.ui.theme.TextPrimary
 import com.example.counter.ui.theme.TextSecondary
+import com.example.counter.ui.theme.LineColor
+import com.example.counter.ui.theme.SoftFill
 import java.text.NumberFormat
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -93,7 +95,7 @@ fun RecommendedDhikrSheet(
                     .width(44.dp)
                     .height(4.dp)
                     .clip(RoundedCornerShape(2.dp))
-                    .background(Color.White.copy(alpha = 0.25f))
+                    .background(LineColor)
             )
         },
         shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
@@ -121,7 +123,7 @@ fun RecommendedDhikrSheet(
                             .clip(CircleShape)
                             .background(
                                 Brush.linearGradient(
-                                    listOf(PrimaryNeon, GoldYellow.copy(alpha = 0.8f))
+                                    listOf(PrimaryNeon, PrimaryNeon)
                                 )
                             ),
                         contentAlignment = Alignment.Center
@@ -154,7 +156,7 @@ fun RecommendedDhikrSheet(
                     modifier = Modifier
                         .size(34.dp)
                         .clip(CircleShape)
-                        .background(Color.White.copy(alpha = 0.08f))
+                        .background(SoftFill)
                 ) {
                     Icon(
                         imageVector = Icons.Default.Close,
@@ -181,7 +183,7 @@ fun RecommendedDhikrSheet(
                         color = if (isSelected) PrimaryNeon else CardBackground,
                         border = BorderStroke(
                             1.dp,
-                            if (isSelected) PrimaryNeon else Color.White.copy(alpha = 0.12f)
+                            if (isSelected) PrimaryNeon else LineColor
                         )
                     ) {
                         Text(
@@ -240,7 +242,7 @@ private fun DhikrListCard(
         ),
         border = BorderStroke(
             width = if (isCurrentlyActive) 1.5.dp else 1.dp,
-            color = if (isCurrentlyActive) tagColor.copy(alpha = 0.7f) else Color.White.copy(alpha = 0.08f)
+            color = if (isCurrentlyActive) tagColor.copy(alpha = 0.7f) else SoftFill
         )
     ) {
         Column(
