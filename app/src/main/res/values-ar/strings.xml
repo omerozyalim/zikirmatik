@@ -112,4 +112,115 @@
     <string name="dhikr_nariye_translit"></string>
     <string name="dhikr_nariye_meaning"></string>
     <string name="dhikr_nariye_desc">لتفريج الكروب وقضاء الحوائج؛ تُقرأ عادةً ٤٤٤٤ مرة.</string>
+
+    <!-- Görevler (kişisel zikir görevleri) -->
+    <string name="nav_counter">الذكر</string>
+    <string name="nav_tasks">المهام</string>
+    <string name="tasks_title">مهامي</string>
+    <string name="tasks_subtitle">ضع أهداف ذكرك بنفسك وواظب عليها خطوة بخطوة.</string>
+    <string name="tasks_empty_title">لا توجد مهام بعد</string>
+    <string name="tasks_empty_text">أنشئ مهمة ذكر يومية أو أسبوعية أو شهرية.</string>
+    <string name="task_new">مهمة جديدة</string>
+    <string name="task_edit">تعديل المهمة</string>
+    <string name="task_create">إنشاء المهمة</string>
+    <string name="task_section_dhikr">الذكر</string>
+    <string name="task_dhikr_preset">من القائمة</string>
+    <string name="task_dhikr_custom">أكتبه بنفسي</string>
+    <string name="task_custom_hint">مثال: يا لطيف</string>
+    <string name="task_section_period">كم مرة؟</string>
+    <string name="period_daily">يومي</string>
+    <string name="period_weekly">أسبوعي</string>
+    <string name="period_monthly">شهري</string>
+    <string name="task_period_hint_weekly">مجموع أسبوعي: وزّعه على أي أيام من الأسبوع.</string>
+    <string name="task_period_hint_monthly">مجموع شهري: وزّعه على أي أيام من الشهر.</string>
+    <string name="task_section_target_daily">كم مرة كل يوم؟</string>
+    <string name="task_section_target_weekly">كم مرة في الأسبوع إجمالًا؟</string>
+    <string name="task_section_target_monthly">كم مرة في الشهر إجمالًا؟</string>
+    <string name="task_section_duration">إلى متى؟</string>
+    <string name="duration_unlimited">بلا نهاية</string>
+    <string name="duration_custom">مخصص</string>
+    <string name="duration_custom_hint">أدخل رقمًا</string>
+    <string name="task_section_reminder">تذكير</string>
+    <string name="task_reminder_desc">إن لم تُكمل هدفك نذكّرك في هذا الوقت.</string>
+    <string name="task_reminder_time">الوقت: %s</string>
+    <string name="task_pick_time">اختر الوقت</string>
+    <string name="task_ok">حسنًا</string>
+    <string name="task_start">ابدأ الذكر</string>
+    <string name="task_done_badge">اكتمل ✓</string>
+    <string name="task_progress_today">اليوم: %1$s / %2$s</string>
+    <string name="task_progress_week">هذا الأسبوع: %1$s / %2$s</string>
+    <string name="task_progress_month">هذا الشهر: %1$s / %2$s</string>
+    <string name="task_target_daily">%s كل يوم</string>
+    <string name="task_target_weekly">%s في الأسبوع</string>
+    <string name="task_target_monthly">%s في الشهر</string>
+    <string name="task_day_of">اليوم %1$d من %2$d</string>
+    <string name="task_week_of">الأسبوع %1$d من %2$d</string>
+    <string name="task_month_of">الشهر %1$d من %2$d</string>
+    <string name="task_menu_edit">تعديل</string>
+    <string name="task_menu_finish">إنهاء المهمة</string>
+    <string name="task_menu_delete">حذف</string>
+    <string name="task_delete_title">حذف المهمة؟</string>
+    <string name="task_delete_msg">ستُحذف هذه المهمة وسجلها.</string>
+    <string name="task_finished_section">المهام المنتهية</string>
+    <string name="task_finished_summary">المكتمل: %1$d من %2$d</string>
+    <string name="task_active_banner">مهمة: %s</string>
+    <string name="task_exit_cd">الخروج من المهمة</string>
+    <string name="reminder_channel">تذكيرات الذكر</string>
+    <string name="reminder_left_daily">تبقّى %s لهدف اليوم 🤲</string>
+    <string name="reminder_left_weekly">تبقّى %s لهدف هذا الأسبوع 🤲</string>
+    <string name="reminder_left_monthly">تبقّى %s لهدف هذا الشهر 🤲</string>
+    <plurals name="streak_days">
+        <item quantity="one">🔥 سلسلة يوم واحد</item>
+        <item quantity="two">🔥 سلسلة يومين</item>
+        <item quantity="few">🔥 سلسلة %d أيام</item>
+        <item quantity="many">🔥 سلسلة %d يومًا</item>
+        <item quantity="other">🔥 سلسلة %d يوم</item>
+    </plurals>
+    <plurals name="streak_weeks">
+        <item quantity="one">🔥 سلسلة أسبوع واحد</item>
+        <item quantity="two">🔥 سلسلة أسبوعين</item>
+        <item quantity="few">🔥 سلسلة %d أسابيع</item>
+        <item quantity="many">🔥 سلسلة %d أسبوعًا</item>
+        <item quantity="other">🔥 سلسلة %d أسبوع</item>
+    </plurals>
+    <plurals name="streak_months">
+        <item quantity="one">🔥 سلسلة شهر واحد</item>
+        <item quantity="two">🔥 سلسلة شهرين</item>
+        <item quantity="few">🔥 سلسلة %d أشهر</item>
+        <item quantity="many">🔥 سلسلة %d شهرًا</item>
+        <item quantity="other">🔥 سلسلة %d شهر</item>
+    </plurals>
+    <plurals name="n_days">
+        <item quantity="one">يوم واحد</item>
+        <item quantity="two">يومان</item>
+        <item quantity="few">%d أيام</item>
+        <item quantity="many">%d يومًا</item>
+        <item quantity="other">%d يوم</item>
+    </plurals>
+    <plurals name="n_weeks">
+        <item quantity="one">أسبوع واحد</item>
+        <item quantity="two">أسبوعان</item>
+        <item quantity="few">%d أسابيع</item>
+        <item quantity="many">%d أسبوعًا</item>
+        <item quantity="other">%d أسبوع</item>
+    </plurals>
+    <plurals name="n_months">
+        <item quantity="one">شهر واحد</item>
+        <item quantity="two">شهران</item>
+        <item quantity="few">%d أشهر</item>
+        <item quantity="many">%d شهرًا</item>
+        <item quantity="other">%d شهر</item>
+    </plurals>
+    <plurals name="unit_days">
+        <item quantity="few">أيام</item>
+        <item quantity="other">يوم</item>
+    </plurals>
+    <plurals name="unit_weeks">
+        <item quantity="few">أسابيع</item>
+        <item quantity="other">أسبوع</item>
+    </plurals>
+    <plurals name="unit_months">
+        <item quantity="few">أشهر</item>
+        <item quantity="other">شهر</item>
+    </plurals>
 </resources>

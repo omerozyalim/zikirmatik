@@ -112,4 +112,88 @@
     <string name="dhikr_nariye_translit">Allahumma shalli shalatan kamilatan wa sallim salaman tamman \'ala Sayyidina Muhammadinilladzi tanhallu bihil \'uqadu, wa tanfariju bihil kurabu, wa tuqdha bihil hawa\'iju, wa tunalu bihir ragha\'ibu wa husnul khawatimi, wa yustasqal ghamamu bi wajhihil karim, wa \'ala alihi wa shahbihi fi kulli lamhatin wa nafasin bi \'adadi kulli ma\'lumin lak.</string>
     <string name="dhikr_nariye_meaning">Ya Allah, limpahkanlah shalawat yang sempurna dan salam yang penuh kepada junjungan kami Nabi Muhammad, yang dengannya terlepas segala ikatan, hilang segala kesusahan, terpenuhi segala hajat, tercapai segala keinginan dan akhir yang baik, dan diminta hujan dengan wajahnya yang mulia; juga kepada keluarga dan sahabatnya, di setiap kedipan mata dan hembusan napas, sebanyak bilangan segala yang Engkau ketahui.</string>
     <string name="dhikr_nariye_desc">Untuk dibukakan kesulitan dan dikabulkannya hajat besar; biasa dibaca 4444 kali.</string>
+
+    <!-- Görevler (kişisel zikir görevleri) -->
+    <string name="nav_counter">Zikir</string>
+    <string name="nav_tasks">Tugas</string>
+    <string name="tasks_title">Tugas saya</string>
+    <string name="tasks_subtitle">Tetapkan target zikirmu sendiri dan jaga konsistensinya.</string>
+    <string name="tasks_empty_title">Belum ada tugas</string>
+    <string name="tasks_empty_text">Buat tugas zikir harian, mingguan, atau bulanan.</string>
+    <string name="task_new">Tugas baru</string>
+    <string name="task_edit">Ubah tugas</string>
+    <string name="task_create">Buat tugas</string>
+    <string name="task_section_dhikr">Zikir</string>
+    <string name="task_dhikr_preset">Dari daftar</string>
+    <string name="task_dhikr_custom">Tulis sendiri</string>
+    <string name="task_custom_hint">Mis: Ya Latif</string>
+    <string name="task_section_period">Seberapa sering?</string>
+    <string name="period_daily">Harian</string>
+    <string name="period_weekly">Mingguan</string>
+    <string name="period_monthly">Bulanan</string>
+    <string name="task_period_hint_weekly">Total mingguan: boleh dicicil di hari mana saja.</string>
+    <string name="task_period_hint_monthly">Total bulanan: boleh dicicil di hari mana saja.</string>
+    <string name="task_section_target_daily">Berapa kali setiap hari?</string>
+    <string name="task_section_target_weekly">Berapa total setiap minggu?</string>
+    <string name="task_section_target_monthly">Berapa total setiap bulan?</string>
+    <string name="task_section_duration">Berapa lama?</string>
+    <string name="duration_unlimited">Tanpa batas</string>
+    <string name="duration_custom">Kustom</string>
+    <string name="duration_custom_hint">Masukkan angka</string>
+    <string name="task_section_reminder">Pengingat</string>
+    <string name="task_reminder_desc">Jika targetmu belum tercapai, kami ingatkan di jam ini.</string>
+    <string name="task_reminder_time">Jam: %s</string>
+    <string name="task_pick_time">Pilih jam</string>
+    <string name="task_ok">OK</string>
+    <string name="task_start">Mulai zikir</string>
+    <string name="task_done_badge">Selesai ✓</string>
+    <string name="task_progress_today">Hari ini: %1$s / %2$s</string>
+    <string name="task_progress_week">Minggu ini: %1$s / %2$s</string>
+    <string name="task_progress_month">Bulan ini: %1$s / %2$s</string>
+    <string name="task_target_daily">%s setiap hari</string>
+    <string name="task_target_weekly">%s per minggu</string>
+    <string name="task_target_monthly">%s per bulan</string>
+    <string name="task_day_of">Hari %1$d dari %2$d</string>
+    <string name="task_week_of">Minggu %1$d dari %2$d</string>
+    <string name="task_month_of">Bulan %1$d dari %2$d</string>
+    <string name="task_menu_edit">Ubah</string>
+    <string name="task_menu_finish">Akhiri tugas</string>
+    <string name="task_menu_delete">Hapus</string>
+    <string name="task_delete_title">Hapus tugas?</string>
+    <string name="task_delete_msg">Tugas ini dan riwayatnya akan dihapus.</string>
+    <string name="task_finished_section">Tugas selesai</string>
+    <string name="task_finished_summary">Tercapai: %1$d dari %2$d</string>
+    <string name="task_active_banner">Tugas: %s</string>
+    <string name="task_exit_cd">Keluar dari tugas</string>
+    <string name="reminder_channel">Pengingat zikir</string>
+    <string name="reminder_left_daily">Tinggal %s untuk hari ini 🤲</string>
+    <string name="reminder_left_weekly">Tinggal %s untuk minggu ini 🤲</string>
+    <string name="reminder_left_monthly">Tinggal %s untuk bulan ini 🤲</string>
+    <plurals name="streak_days">
+        <item quantity="other">🔥 %d hari beruntun</item>
+    </plurals>
+    <plurals name="streak_weeks">
+        <item quantity="other">🔥 %d minggu beruntun</item>
+    </plurals>
+    <plurals name="streak_months">
+        <item quantity="other">🔥 %d bulan beruntun</item>
+    </plurals>
+    <plurals name="n_days">
+        <item quantity="other">%d hari</item>
+    </plurals>
+    <plurals name="n_weeks">
+        <item quantity="other">%d minggu</item>
+    </plurals>
+    <plurals name="n_months">
+        <item quantity="other">%d bulan</item>
+    </plurals>
+    <plurals name="unit_days">
+        <item quantity="other">hari</item>
+    </plurals>
+    <plurals name="unit_weeks">
+        <item quantity="other">minggu</item>
+    </plurals>
+    <plurals name="unit_months">
+        <item quantity="other">bulan</item>
+    </plurals>
 </resources>

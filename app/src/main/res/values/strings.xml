@@ -112,4 +112,97 @@
     <string name="dhikr_nariye_translit">Allahumma salli salatan kamilatan wa sallim salaman tamman \'ala Sayyidina Muhammadinilladhi tanhallu bihil \'uqad, wa tanfariju bihil kurab, wa tuqda bihil hawa\'ij, wa tunalu bihir ragha\'ib wa husnul khawatim, wa yustasqal ghamamu bi wajhihil karim, wa \'ala alihi wa sahbihi fi kulli lamhatin wa nafasin bi \'adadi kulli ma\'lumin lak.</string>
     <string name="dhikr_nariye_meaning">O Allah, send perfect blessings and complete peace upon our master Muhammad, through whom knots are untied, distress is relieved, needs are fulfilled, wishes and good endings are attained, and rain is sought by his noble face; and upon his family and companions, in every glance and every breath, as many times as all that is known to You.</string>
     <string name="dhikr_nariye_desc">For relief from troubles and acceptance of great needs; traditionally recited 4444 times.</string>
+
+    <!-- Görevler (kişisel zikir görevleri) -->
+    <string name="nav_counter">Dhikr</string>
+    <string name="nav_tasks">Tasks</string>
+    <string name="tasks_title">My tasks</string>
+    <string name="tasks_subtitle">Set your own dhikr goals and keep them up step by step.</string>
+    <string name="tasks_empty_title">No tasks yet</string>
+    <string name="tasks_empty_text">Create a daily, weekly or monthly dhikr task.</string>
+    <string name="task_new">New task</string>
+    <string name="task_edit">Edit task</string>
+    <string name="task_create">Create task</string>
+    <string name="task_section_dhikr">Dhikr</string>
+    <string name="task_dhikr_preset">From the list</string>
+    <string name="task_dhikr_custom">Write my own</string>
+    <string name="task_custom_hint">e.g. Ya Latif</string>
+    <string name="task_section_period">How often?</string>
+    <string name="period_daily">Daily</string>
+    <string name="period_weekly">Weekly</string>
+    <string name="period_monthly">Monthly</string>
+    <string name="task_period_hint_weekly">Weekly total: spread it over any days of the week.</string>
+    <string name="task_period_hint_monthly">Monthly total: spread it over any days of the month.</string>
+    <string name="task_section_target_daily">How many each day?</string>
+    <string name="task_section_target_weekly">How many in total each week?</string>
+    <string name="task_section_target_monthly">How many in total each month?</string>
+    <string name="task_section_duration">For how long?</string>
+    <string name="duration_unlimited">No end date</string>
+    <string name="duration_custom">Custom</string>
+    <string name="duration_custom_hint">Enter a number</string>
+    <string name="task_section_reminder">Reminder</string>
+    <string name="task_reminder_desc">If you haven\'t reached your goal, we\'ll remind you at this time.</string>
+    <string name="task_reminder_time">Time: %s</string>
+    <string name="task_pick_time">Pick a time</string>
+    <string name="task_ok">OK</string>
+    <string name="task_start">Start</string>
+    <string name="task_done_badge">Done ✓</string>
+    <string name="task_progress_today">Today: %1$s / %2$s</string>
+    <string name="task_progress_week">This week: %1$s / %2$s</string>
+    <string name="task_progress_month">This month: %1$s / %2$s</string>
+    <string name="task_target_daily">%s every day</string>
+    <string name="task_target_weekly">%s per week</string>
+    <string name="task_target_monthly">%s per month</string>
+    <string name="task_day_of">Day %1$d of %2$d</string>
+    <string name="task_week_of">Week %1$d of %2$d</string>
+    <string name="task_month_of">Month %1$d of %2$d</string>
+    <string name="task_menu_edit">Edit</string>
+    <string name="task_menu_finish">End task</string>
+    <string name="task_menu_delete">Delete</string>
+    <string name="task_delete_title">Delete task?</string>
+    <string name="task_delete_msg">This task and its history will be removed.</string>
+    <string name="task_finished_section">Finished tasks</string>
+    <string name="task_finished_summary">Completed: %1$d of %2$d</string>
+    <string name="task_active_banner">Task: %s</string>
+    <string name="task_exit_cd">Leave task</string>
+    <string name="reminder_channel">Dhikr reminders</string>
+    <string name="reminder_left_daily">%s left for today 🤲</string>
+    <string name="reminder_left_weekly">%s left for this week 🤲</string>
+    <string name="reminder_left_monthly">%s left for this month 🤲</string>
+    <plurals name="streak_days">
+        <item quantity="one">🔥 %d-day streak</item>
+        <item quantity="other">🔥 %d-day streak</item>
+    </plurals>
+    <plurals name="streak_weeks">
+        <item quantity="one">🔥 %d-week streak</item>
+        <item quantity="other">🔥 %d-week streak</item>
+    </plurals>
+    <plurals name="streak_months">
+        <item quantity="one">🔥 %d-month streak</item>
+        <item quantity="other">🔥 %d-month streak</item>
+    </plurals>
+    <plurals name="n_days">
+        <item quantity="one">%d day</item>
+        <item quantity="other">%d days</item>
+    </plurals>
+    <plurals name="n_weeks">
+        <item quantity="one">%d week</item>
+        <item quantity="other">%d weeks</item>
+    </plurals>
+    <plurals name="n_months">
+        <item quantity="one">%d month</item>
+        <item quantity="other">%d months</item>
+    </plurals>
+    <plurals name="unit_days">
+        <item quantity="one">day</item>
+        <item quantity="other">days</item>
+    </plurals>
+    <plurals name="unit_weeks">
+        <item quantity="one">week</item>
+        <item quantity="other">weeks</item>
+    </plurals>
+    <plurals name="unit_months">
+        <item quantity="one">month</item>
+        <item quantity="other">months</item>
+    </plurals>
 </resources>

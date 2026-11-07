@@ -1,0 +1,113 @@
+package com.example.counter.ui
+
+import android.content.Context
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.TaskAlt
+import androidx.compose.material.icons.filled.TouchApp
+import androidx.compose.material3.Icon
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.sp
+import com.example.counter.CounterScreen
+import com.example.counter.R
+import com.example.counter.ui.theme.CardBackground
+import com.example.counter.ui.theme.DarkBackground
+import com.example.counter.ui.theme.GoldYellow
+import com.example.counter.ui.theme.PrimaryNeon
+import com.example.counter.ui.theme.TextSecondary
+
+/** Alt menü: Zikir (sayaç, açılışta seçili) ve Görevler. İleride Gruplar da buraya gelecek. */
+enum class AppTab(val labelRes: Int) {
+    COUNTER(R.string.nav_counter),
+    TASKS(R.string.nav_tasks)
+}
+
+private const val PREFS_NAME = "counter_prefs"
+private const val KEY_ACTIVE_TASK = "active_task_id"
+
+/**
+ * Uygulamanın iskeleti.
+ * [openTaskRequest]: bildirime dokunulunca gelen görev kimliği; sayaç o görevle açılır.
+ */
+@Composable
+fun AppRoot(openTaskRequest: String?, onOpenTaskHandled: () -> Unit) {
+    val context = LocalContext.current
+    val prefs = remember { context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE) }
+
+    var tab by rememberSaveable { mutableStateOf(AppTab.COUNTER) }
+    // Şu an hangi görev için zikir çekiliyor (uygulama kapanınca da hatırlanır)
+    var activeTaskId by rememberSaveable { mutableStateOf(prefs.getString(KEY_ACTIVE_TASK, null)) }
+
+    fun setActiveTask(id: String?) {
+        activeTaskId = id
+        prefs.edit().putString(KEY_ACTIVE_TASK, id).apply()
+    }
+
+    LaunchedEffect(openTaskRequest) {
+        if (openTaskRequest != null) {
+            setActiveTask(openTaskRequest)
+            tab = AppTab.COUNTER
+            onOpenTaskHandled()
+        }
+    }
+
+    Scaffold(
+        containerColor = DarkBackground,
+        bottomBar = {
+            NavigationBar(containerColor = CardBackground) {
+                AppTab.entries.forEach { item ->
+                    NavigationBarItem(
+                        selected = item == tab,
+                        onClick = { tab = item },
+                        icon = {
+                            Icon(
+                                imageVector = when (item) {
+                                    AppTab.COUNTER -> Icons.Default.TouchApp
+                                    AppTab.TASKS -> Icons.Default.TaskAlt
+                                },
+                                contentDescription = null
+                            )
+                        },
+                        label = { Text(stringResource(item.labelRes), fontSize = 12.sp) },
+                        colors = NavigationBarItemDefaults.colors(
+                            selectedIconColor = GoldYellow,
+                            selectedTextColor = GoldYellow,
+                            indicatorColor = PrimaryNeon.copy(alpha = 0.25f),
+                            unselectedIconColor = TextSecondary,
+                            unselectedTextColor = TextSecondary
+                        )
+                    )
+                }
+            }
+        }
+    ) { innerPadding ->
+        when (tab) {
+            AppTab.COUNTER -> CounterScreen(
+                modifier = Modifier.padding(innerPadding),
+                activeTaskId = activeTaskId,
+                onActiveTaskChange = { setActiveTask(it) }
+            )
+            AppTab.TASKS -> TasksScreen(
+                modifier = Modifier.padding(innerPadding),
+                onStartTask = { task ->
+                    setActiveTask(task.id)
+                    tab = AppTab.COUNTER
+                }
+            )
+        }
+    }
+}

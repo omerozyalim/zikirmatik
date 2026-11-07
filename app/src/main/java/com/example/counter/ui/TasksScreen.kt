@@ -1,0 +1,925 @@
+package com.example.counter.ui
+
+import android.Manifest
+import android.content.Context
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Alarm
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Flag
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.TaskAlt
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExtendedFloatingActionButton
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TimePicker
+import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.material3.rememberTimePickerState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.core.content.ContextCompat
+import com.example.counter.R
+import com.example.counter.model.PresetDhikrRepository
+import com.example.counter.tasks.DhikrTask
+import com.example.counter.tasks.TaskPeriod
+import com.example.counter.tasks.TaskRepository
+import com.example.counter.tasks.taskTitle
+import com.example.counter.ui.theme.CardBackground
+import com.example.counter.ui.theme.DangerRed
+import com.example.counter.ui.theme.DarkBackground
+import com.example.counter.ui.theme.GoldYellow
+import com.example.counter.ui.theme.PrimaryNeon
+import com.example.counter.ui.theme.TextPrimary
+import com.example.counter.ui.theme.TextSecondary
+import java.text.NumberFormat
+import java.time.LocalDate
+
+/** Görevin rengi: hazır zikirse onun rengi, değilse ana mor. */
+private fun taskAccent(task: DhikrTask): Color =
+    PresetDhikrRepository.presets.find { it.id == task.presetId }?.let { Color(it.tagColorHex) } ?: PrimaryNeon
+
+private fun formatTime(minutes: Int): String = "%02d:%02d".format(minutes / 60, minutes % 60)
+
+private fun streakText(context: Context, task: DhikrTask, streak: Int): String {
+    val res = when (task.period) {
+        TaskPeriod.DAILY -> R.plurals.streak_days
+        TaskPeriod.WEEKLY -> R.plurals.streak_weeks
+        TaskPeriod.MONTHLY -> R.plurals.streak_months
+    }
+    return context.resources.getQuantityString(res, streak, streak)
+}
+
+/** "Görevler" sekmesi: aktif görevler, biten görevler ve yeni görev butonu. */
+@Composable
+fun TasksScreen(
+    modifier: Modifier = Modifier,
+    onStartTask: (DhikrTask) -> Unit
+) {
+    val context = LocalContext.current
+    val tasks by TaskRepository.tasks(context)
+    val today = LocalDate.now()
+    val activeTasks = tasks.filter { it.isActive(today) }
+    val finishedTasks = tasks.filterNot { it.isActive(today) }
+
+    var showEditor by remember { mutableStateOf(false) }
+    var editingTask by remember { mutableStateOf<DhikrTask?>(null) }
+    var deleteCandidate by remember { mutableStateOf<DhikrTask?>(null) }
+
+    // Android 13+ bildirim izni: hatırlatmalı bir görev kaydedilince istenir
+    val notificationPermission = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { }
+    fun askNotificationPermissionIfNeeded() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) !=
+            PackageManager.PERMISSION_GRANTED
+        ) {
+            notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
+    }
+
+    Box(modifier = modifier.fillMaxSize()) {
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(start = 24.dp, end = 24.dp, top = 4.dp, bottom = 104.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            item {
+                Column {
+                    Text(
+                        text = stringResource(R.string.tasks_title),
+                        fontSize = 24.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = TextPrimary
+                    )
+                    Text(
+                        text = stringResource(R.string.tasks_subtitle),
+                        fontSize = 13.sp,
+                        color = TextSecondary
+                    )
+                }
+            }
+
+            if (activeTasks.isEmpty()) {
+                item {
+                    EmptyTasksCard(onCreate = { editingTask = null; showEditor = true })
+                }
+            }
+
+            items(activeTasks, key = { it.id }) { task ->
+                TaskCard(
+                    task = task,
+                    today = today,
+                    onStart = { onStartTask(task) },
+                    onEdit = { editingTask = task; showEditor = true },
+                    onEnd = { TaskRepository.endTask(context, task.id) },
+                    onDelete = { deleteCandidate = task }
+                )
+            }
+
+            if (finishedTasks.isNotEmpty()) {
+                item {
+                    Text(
+                        text = stringResource(R.string.task_finished_section),
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = TextSecondary,
+                        modifier = Modifier.padding(top = 12.dp)
+                    )
+                }
+                items(finishedTasks, key = { it.id }) { task ->
+                    FinishedTaskCard(task = task, today = today, onDelete = { deleteCandidate = task })
+                }
+            }
+        }
+
+        ExtendedFloatingActionButton(
+            onClick = { editingTask = null; showEditor = true },
+            icon = { Icon(Icons.Default.Add, contentDescription = null) },
+            text = { Text(stringResource(R.string.task_new), fontWeight = FontWeight.Bold) },
+            containerColor = PrimaryNeon,
+            contentColor = TextPrimary,
+            modifier = Modifier
+                .align(Alignment.BottomEnd)
+                .padding(end = 20.dp, bottom = 20.dp)
+        )
+    }
+
+    if (showEditor) {
+        TaskEditorSheet(
+            initial = editingTask,
+            onDismiss = { showEditor = false },
+            onSave = { presetId, customName, target, period, duration, reminder ->
+                val existing = editingTask
+                if (existing == null) {
+                    TaskRepository.create(context, presetId, customName, target, period, duration, reminder)
+                } else {
+                    TaskRepository.update(
+                        context,
+                        existing.copy(
+                            presetId = presetId,
+                            customName = customName,
+                            target = target,
+                            durationPeriods = duration,
+                            reminderMinutes = reminder
+                        )
+                    )
+                }
+                if (reminder != null) askNotificationPermissionIfNeeded()
+                showEditor = false
+            }
+        )
+    }
+
+    deleteCandidate?.let { task ->
+        AlertDialog(
+            onDismissRequest = { deleteCandidate = null },
+            title = { Text(stringResource(R.string.task_delete_title), fontWeight = FontWeight.Bold, color = TextPrimary) },
+            text = { Text(stringResource(R.string.task_delete_msg), color = TextSecondary) },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        TaskRepository.delete(context, task.id)
+                        deleteCandidate = null
+                    },
+                    colors = ButtonDefaults.textButtonColors(contentColor = DangerRed)
+                ) { Text(stringResource(R.string.task_menu_delete), fontWeight = FontWeight.Bold) }
+            },
+            dismissButton = {
+                TextButton(
+                    onClick = { deleteCandidate = null },
+                    colors = ButtonDefaults.textButtonColors(contentColor = TextSecondary)
+                ) { Text(stringResource(R.string.cancel)) }
+            },
+            containerColor = CardBackground,
+            shape = RoundedCornerShape(24.dp)
+        )
+    }
+}
+
+@Composable
+private fun EmptyTasksCard(onCreate: () -> Unit) {
+    Surface(
+        shape = RoundedCornerShape(AppStyle.CardRadius),
+        color = CardBackground,
+        border = BorderStroke(1.dp, PrimaryNeon.copy(alpha = 0.25f)),
+        modifier = Modifier.fillMaxWidth().padding(top = 12.dp)
+    ) {
+        Column(
+            modifier = Modifier.padding(24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(56.dp)
+                    .clip(CircleShape)
+                    .background(PrimaryNeon.copy(alpha = 0.2f)),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(Icons.Default.TaskAlt, contentDescription = null, tint = GoldYellow, modifier = Modifier.size(28.dp))
+            }
+            Spacer(Modifier.height(12.dp))
+            Text(
+                text = stringResource(R.string.tasks_empty_title),
+                fontSize = 17.sp,
+                fontWeight = FontWeight.Bold,
+                color = TextPrimary
+            )
+            Spacer(Modifier.height(4.dp))
+            Text(
+                text = stringResource(R.string.tasks_empty_text),
+                fontSize = 14.sp,
+                color = TextSecondary,
+                textAlign = TextAlign.Center
+            )
+            Spacer(Modifier.height(16.dp))
+            AppPrimaryButton(text = stringResource(R.string.task_new), onClick = onCreate)
+        }
+    }
+}
+
+@Composable
+private fun TaskCard(
+    task: DhikrTask,
+    today: LocalDate,
+    onStart: () -> Unit,
+    onEdit: () -> Unit,
+    onEnd: () -> Unit,
+    onDelete: () -> Unit
+) {
+    val context = LocalContext.current
+    val accent = taskAccent(task)
+    val nf = remember { NumberFormat.getInstance() }
+    val current = task.currentCount(today)
+    val done = task.isCurrentCompleted(today)
+    val streak = task.streak(today)
+    var menuOpen by remember { mutableStateOf(false) }
+
+    val targetLabel = stringResource(
+        when (task.period) {
+            TaskPeriod.DAILY -> R.string.task_target_daily
+            TaskPeriod.WEEKLY -> R.string.task_target_weekly
+            TaskPeriod.MONTHLY -> R.string.task_target_monthly
+        },
+        nf.format(task.target)
+    )
+    val durationLabel = task.durationPeriods?.let { total ->
+        stringResource(
+            when (task.period) {
+                TaskPeriod.DAILY -> R.string.task_day_of
+                TaskPeriod.WEEKLY -> R.string.task_week_of
+                TaskPeriod.MONTHLY -> R.string.task_month_of
+            },
+            task.periodIndex(today) + 1,
+            total
+        )
+    } ?: stringResource(R.string.duration_unlimited)
+    val progressLabel = stringResource(
+        when (task.period) {
+            TaskPeriod.DAILY -> R.string.task_progress_today
+            TaskPeriod.WEEKLY -> R.string.task_progress_week
+            TaskPeriod.MONTHLY -> R.string.task_progress_month
+        },
+        nf.format(current),
+        nf.format(task.target)
+    )
+
+    Surface(
+        shape = RoundedCornerShape(AppStyle.CardRadius),
+        color = if (done) accent.copy(alpha = 0.10f) else CardBackground,
+        border = BorderStroke(1.dp, accent.copy(alpha = 0.3f)),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Column(modifier = Modifier.padding(start = 16.dp, end = 4.dp, top = 8.dp, bottom = 16.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(modifier = Modifier.weight(1f).padding(top = 8.dp)) {
+                    Text(
+                        text = taskTitle(context, task),
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = TextPrimary,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    Text(
+                        text = "$targetLabel · $durationLabel",
+                        fontSize = 13.sp,
+                        color = TextSecondary
+                    )
+                }
+                Box {
+                    IconButton(onClick = { menuOpen = true }) {
+                        Icon(Icons.Default.MoreVert, contentDescription = null, tint = TextSecondary)
+                    }
+                    DropdownMenu(
+                        expanded = menuOpen,
+                        onDismissRequest = { menuOpen = false },
+                        containerColor = CardBackground
+                    ) {
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.task_menu_edit), color = TextPrimary) },
+                            leadingIcon = { Icon(Icons.Default.Edit, null, tint = TextSecondary) },
+                            onClick = { menuOpen = false; onEdit() }
+                        )
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.task_menu_finish), color = TextPrimary) },
+                            leadingIcon = { Icon(Icons.Default.Flag, null, tint = TextSecondary) },
+                            onClick = { menuOpen = false; onEnd() }
+                        )
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.task_menu_delete), color = DangerRed) },
+                            leadingIcon = { Icon(Icons.Default.Delete, null, tint = DangerRed) },
+                            onClick = { menuOpen = false; onDelete() }
+                        )
+                    }
+                }
+            }
+
+            Column(modifier = Modifier.padding(end = 12.dp)) {
+                Spacer(Modifier.height(12.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        text = progressLabel,
+                        fontSize = 13.sp,
+                        color = TextPrimary,
+                        fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier.weight(1f)
+                    )
+                    if (done) {
+                        Text(
+                            text = stringResource(R.string.task_done_badge),
+                            fontSize = 13.sp,
+                            color = GoldYellow,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+                }
+                Spacer(Modifier.height(6.dp))
+                LinearProgressIndicator(
+                    progress = { (current.toFloat() / task.target).coerceIn(0f, 1f) },
+                    color = if (done) GoldYellow else accent,
+                    trackColor = Color.White.copy(alpha = 0.08f),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(6.dp)
+                        .clip(RoundedCornerShape(3.dp))
+                )
+
+                Spacer(Modifier.height(12.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        if (streak > 0) {
+                            Text(
+                                text = streakText(context, task, streak),
+                                fontSize = 12.sp,
+                                color = GoldYellow,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                        }
+                        task.reminderMinutes?.let { minutes ->
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Icon(Icons.Default.Alarm, null, tint = TextSecondary, modifier = Modifier.size(13.dp))
+                                Spacer(Modifier.width(4.dp))
+                                Text(text = formatTime(minutes), fontSize = 12.sp, color = TextSecondary)
+                            }
+                        }
+                    }
+                    Button(
+                        onClick = onStart,
+                        shape = RoundedCornerShape(AppStyle.ButtonRadius),
+                        colors = ButtonDefaults.buttonColors(containerColor = accent.copy(alpha = 0.9f)),
+                        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)
+                    ) {
+                        Icon(Icons.Default.PlayArrow, null, tint = DarkBackground, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(4.dp))
+                        Text(
+                            text = stringResource(R.string.task_start),
+                            color = DarkBackground,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 14.sp
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun FinishedTaskCard(task: DhikrTask, today: LocalDate, onDelete: () -> Unit) {
+    val context = LocalContext.current
+    Surface(
+        shape = RoundedCornerShape(AppStyle.CardRadius),
+        color = CardBackground.copy(alpha = 0.6f),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Row(
+            modifier = Modifier.padding(start = 16.dp, top = 6.dp, bottom = 6.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = taskTitle(context, task),
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = TextSecondary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Text(
+                    text = stringResource(
+                        R.string.task_finished_summary,
+                        task.completedPeriodCount(),
+                        task.elapsedPeriods(today)
+                    ),
+                    fontSize = 12.sp,
+                    color = TextSecondary
+                )
+            }
+            IconButton(onClick = onDelete) {
+                Icon(Icons.Default.Delete, contentDescription = stringResource(R.string.task_menu_delete), tint = TextSecondary)
+            }
+        }
+    }
+}
+
+/** Sayaç ekranının üstünde, bir görev için zikir çekilirken görünen şerit. */
+@Composable
+fun ActiveTaskBanner(task: DhikrTask, onExit: () -> Unit) {
+    val context = LocalContext.current
+    val accent = taskAccent(task)
+    val nf = remember { NumberFormat.getInstance() }
+    val streak = task.streak()
+    val progress = stringResource(
+        when (task.period) {
+            TaskPeriod.DAILY -> R.string.task_progress_today
+            TaskPeriod.WEEKLY -> R.string.task_progress_week
+            TaskPeriod.MONTHLY -> R.string.task_progress_month
+        },
+        nf.format(task.currentCount()),
+        nf.format(task.target)
+    )
+    Surface(
+        shape = RoundedCornerShape(14.dp),
+        color = accent.copy(alpha = 0.14f),
+        border = BorderStroke(1.dp, accent.copy(alpha = 0.35f)),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Row(
+            modifier = Modifier.padding(start = 12.dp, top = 2.dp, bottom = 2.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(Icons.Default.TaskAlt, null, tint = accent, modifier = Modifier.size(18.dp))
+            Spacer(Modifier.width(8.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = stringResource(R.string.task_active_banner, taskTitle(context, task)),
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = TextPrimary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Text(
+                    text = if (streak > 0) "$progress · ${streakText(context, task, streak)}" else progress,
+                    fontSize = 12.sp,
+                    color = TextSecondary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+            IconButton(onClick = onExit) {
+                Icon(Icons.Default.Close, contentDescription = stringResource(R.string.task_exit_cd), tint = TextSecondary)
+            }
+        }
+    }
+}
+
+private const val DURATION_UNLIMITED = "unlimited"
+private const val DURATION_CUSTOM = "custom"
+
+private fun durationOptions(period: TaskPeriod): List<Int> = when (period) {
+    TaskPeriod.DAILY -> listOf(7, 30, 40)
+    TaskPeriod.WEEKLY -> listOf(4, 12)
+    TaskPeriod.MONTHLY -> listOf(3, 6, 12)
+}
+
+private fun targetOptions(period: TaskPeriod): List<Int> = when (period) {
+    TaskPeriod.DAILY -> listOf(33, 99, 100, 500, 1000)
+    TaskPeriod.WEEKLY -> listOf(500, 1000, 3000, 7000)
+    TaskPeriod.MONTHLY -> listOf(1000, 3000, 10000, 40000)
+}
+
+/** Yeni görev oluşturma / düzenleme paneli. Düzenlemede periyot değiştirilemez (geçmiş bozulmasın). */
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+@Composable
+private fun TaskEditorSheet(
+    initial: DhikrTask?,
+    onDismiss: () -> Unit,
+    onSave: (presetId: String?, customName: String?, target: Int, period: TaskPeriod, duration: Int?, reminder: Int?) -> Unit
+) {
+    val context = LocalContext.current
+    val nf = remember { NumberFormat.getInstance() }
+    val presets = PresetDhikrRepository.presets
+    val isEditing = initial != null
+
+    var useCustom by rememberSaveable { mutableStateOf(initial != null && initial.presetId == null) }
+    var presetId by rememberSaveable { mutableStateOf(initial?.presetId ?: presets.first().id) }
+    var customName by rememberSaveable { mutableStateOf(initial?.customName.orEmpty()) }
+    var period by rememberSaveable { mutableStateOf(initial?.period ?: TaskPeriod.DAILY) }
+    var targetText by rememberSaveable {
+        mutableStateOf((initial?.target ?: presets.first().targetCount).toString())
+    }
+    var durationSel by rememberSaveable {
+        val d = initial?.durationPeriods
+        val options = initial?.let { durationOptions(it.period) }.orEmpty()
+        mutableStateOf(
+            when {
+                d == null -> DURATION_UNLIMITED
+                d in options -> d.toString()
+                else -> DURATION_CUSTOM
+            }
+        )
+    }
+    var customDurationText by rememberSaveable { mutableStateOf(initial?.durationPeriods?.toString().orEmpty()) }
+    var reminderOn by rememberSaveable { mutableStateOf(initial == null || initial.reminderMinutes != null) }
+    var reminderMinutes by rememberSaveable { mutableIntStateOf(initial?.reminderMinutes ?: (21 * 60)) }
+    var showTimePicker by remember { mutableStateOf(false) }
+
+    val target = targetText.toIntOrNull()?.takeIf { it > 0 }
+    val duration: Int? = when (durationSel) {
+        DURATION_UNLIMITED -> null
+        DURATION_CUSTOM -> customDurationText.toIntOrNull()?.takeIf { it > 0 }
+        else -> durationSel.toIntOrNull()
+    }
+    val isValid = target != null &&
+        (!useCustom || customName.isNotBlank()) &&
+        (durationSel != DURATION_CUSTOM || duration != null)
+
+    val fieldColors = OutlinedTextFieldDefaults.colors(
+        focusedTextColor = TextPrimary,
+        unfocusedTextColor = TextPrimary,
+        focusedBorderColor = PrimaryNeon,
+        unfocusedBorderColor = Color.White.copy(alpha = 0.2f),
+        cursorColor = PrimaryNeon,
+        focusedPlaceholderColor = TextSecondary,
+        unfocusedPlaceholderColor = TextSecondary
+    )
+    val chipColors = FilterChipDefaults.filterChipColors(
+        containerColor = Color.Transparent,
+        labelColor = TextSecondary,
+        selectedContainerColor = PrimaryNeon.copy(alpha = 0.3f),
+        selectedLabelColor = TextPrimary
+    )
+
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        containerColor = DarkBackground
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .padding(start = 24.dp, end = 24.dp, bottom = 32.dp)
+        ) {
+            Text(
+                text = stringResource(if (isEditing) R.string.task_edit else R.string.task_new),
+                fontSize = 22.sp,
+                fontWeight = FontWeight.Bold,
+                color = TextPrimary
+            )
+
+            // 1. Zikir
+            EditorLabel(stringResource(R.string.task_section_dhikr))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FilterChip(
+                    selected = !useCustom,
+                    onClick = { useCustom = false },
+                    label = { Text(stringResource(R.string.task_dhikr_preset)) },
+                    colors = chipColors
+                )
+                FilterChip(
+                    selected = useCustom,
+                    onClick = { useCustom = true },
+                    label = { Text(stringResource(R.string.task_dhikr_custom)) },
+                    colors = chipColors
+                )
+            }
+            Spacer(Modifier.height(8.dp))
+            if (useCustom) {
+                OutlinedTextField(
+                    value = customName,
+                    onValueChange = { customName = it.take(60) },
+                    placeholder = { Text(stringResource(R.string.task_custom_hint)) },
+                    singleLine = true,
+                    colors = fieldColors,
+                    modifier = Modifier.fillMaxWidth()
+                )
+            } else {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    presets.forEach { preset ->
+                        FilterChip(
+                            selected = preset.id == presetId,
+                            onClick = {
+                                presetId = preset.id
+                                if (!isEditing && period == TaskPeriod.DAILY) targetText = preset.targetCount.toString()
+                            },
+                            label = { Text(stringResource(preset.titleRes), maxLines = 1) },
+                            colors = FilterChipDefaults.filterChipColors(
+                                containerColor = Color.Transparent,
+                                labelColor = TextSecondary,
+                                selectedContainerColor = Color(preset.tagColorHex).copy(alpha = 0.3f),
+                                selectedLabelColor = TextPrimary
+                            )
+                        )
+                    }
+                }
+            }
+
+            // 2. Periyot (düzenlerken sabit)
+            EditorLabel(stringResource(R.string.task_section_period))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                TaskPeriod.entries.forEach { p ->
+                    FilterChip(
+                        selected = p == period,
+                        enabled = !isEditing || p == period,
+                        onClick = {
+                            if (p != period) {
+                                period = p
+                                targetText = targetOptions(p)[1].toString()
+                                if (durationSel != DURATION_UNLIMITED && durationSel != DURATION_CUSTOM) {
+                                    durationSel = DURATION_UNLIMITED
+                                }
+                            }
+                        },
+                        label = {
+                            Text(
+                                stringResource(
+                                    when (p) {
+                                        TaskPeriod.DAILY -> R.string.period_daily
+                                        TaskPeriod.WEEKLY -> R.string.period_weekly
+                                        TaskPeriod.MONTHLY -> R.string.period_monthly
+                                    }
+                                )
+                            )
+                        },
+                        colors = chipColors
+                    )
+                }
+            }
+            if (period != TaskPeriod.DAILY) {
+                Text(
+                    text = stringResource(
+                        if (period == TaskPeriod.WEEKLY) R.string.task_period_hint_weekly
+                        else R.string.task_period_hint_monthly
+                    ),
+                    fontSize = 12.sp,
+                    color = TextSecondary,
+                    modifier = Modifier.padding(top = 4.dp)
+                )
+            }
+
+            // 3. Hedef adet
+            EditorLabel(
+                stringResource(
+                    when (period) {
+                        TaskPeriod.DAILY -> R.string.task_section_target_daily
+                        TaskPeriod.WEEKLY -> R.string.task_section_target_weekly
+                        TaskPeriod.MONTHLY -> R.string.task_section_target_monthly
+                    }
+                )
+            )
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                targetOptions(period).forEach { value ->
+                    FilterChip(
+                        selected = targetText == value.toString(),
+                        onClick = { targetText = value.toString() },
+                        label = { Text(nf.format(value)) },
+                        colors = chipColors
+                    )
+                }
+            }
+            OutlinedTextField(
+                value = targetText,
+                onValueChange = { new -> targetText = new.filter { it.isDigit() }.take(6) },
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                colors = fieldColors,
+                modifier = Modifier.fillMaxWidth()
+            )
+
+            // 4. Süre
+            EditorLabel(stringResource(R.string.task_section_duration))
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FilterChip(
+                    selected = durationSel == DURATION_UNLIMITED,
+                    onClick = { durationSel = DURATION_UNLIMITED },
+                    label = { Text(stringResource(R.string.duration_unlimited)) },
+                    colors = chipColors
+                )
+                durationOptions(period).forEach { n ->
+                    FilterChip(
+                        selected = durationSel == n.toString(),
+                        onClick = { durationSel = n.toString() },
+                        label = { Text(durationText(context, period, n)) },
+                        colors = chipColors
+                    )
+                }
+                FilterChip(
+                    selected = durationSel == DURATION_CUSTOM,
+                    onClick = { durationSel = DURATION_CUSTOM },
+                    label = { Text(stringResource(R.string.duration_custom)) },
+                    colors = chipColors
+                )
+            }
+            if (durationSel == DURATION_CUSTOM) {
+                OutlinedTextField(
+                    value = customDurationText,
+                    onValueChange = { new -> customDurationText = new.filter { it.isDigit() }.take(4) },
+                    placeholder = { Text(stringResource(R.string.duration_custom_hint)) },
+                    suffix = {
+                        val n = customDurationText.toIntOrNull() ?: 0
+                        Text(durationUnit(context, period, n), color = TextSecondary)
+                    },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    colors = fieldColors,
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
+
+            // 5. Hatırlatma
+            EditorLabel(stringResource(R.string.task_section_reminder))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = stringResource(R.string.task_reminder_desc),
+                    fontSize = 13.sp,
+                    color = TextSecondary,
+                    modifier = Modifier.weight(1f).padding(end = 12.dp)
+                )
+                Switch(
+                    checked = reminderOn,
+                    onCheckedChange = { reminderOn = it },
+                    colors = SwitchDefaults.colors(checkedTrackColor = PrimaryNeon)
+                )
+            }
+            if (reminderOn) {
+                TextButton(onClick = { showTimePicker = true }) {
+                    Icon(Icons.Default.Alarm, null, tint = GoldYellow, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text(
+                        text = stringResource(R.string.task_reminder_time, formatTime(reminderMinutes)),
+                        color = GoldYellow,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+            }
+
+            Spacer(Modifier.height(20.dp))
+            Button(
+                onClick = {
+                    target?.let { t ->
+                        onSave(
+                            if (useCustom) null else presetId,
+                            if (useCustom) customName.trim() else null,
+                            t,
+                            period,
+                            duration,
+                            if (reminderOn) reminderMinutes else null
+                        )
+                    }
+                },
+                enabled = isValid,
+                shape = RoundedCornerShape(AppStyle.ButtonRadius),
+                colors = ButtonDefaults.buttonColors(containerColor = PrimaryNeon),
+                modifier = Modifier.fillMaxWidth().height(AppStyle.ButtonHeight)
+            ) {
+                Text(
+                    text = stringResource(if (isEditing) R.string.save else R.string.task_create),
+                    fontSize = 15.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = TextPrimary
+                )
+            }
+        }
+    }
+
+    if (showTimePicker) {
+        val timeState = rememberTimePickerState(
+            initialHour = reminderMinutes / 60,
+            initialMinute = reminderMinutes % 60,
+            is24Hour = true
+        )
+        AlertDialog(
+            onDismissRequest = { showTimePicker = false },
+            title = { Text(stringResource(R.string.task_pick_time), color = TextPrimary) },
+            text = { TimePicker(state = timeState) },
+            confirmButton = {
+                TextButton(onClick = {
+                    reminderMinutes = timeState.hour * 60 + timeState.minute
+                    showTimePicker = false
+                }) { Text(stringResource(R.string.task_ok), color = GoldYellow, fontWeight = FontWeight.Bold) }
+            },
+            dismissButton = {
+                TextButton(onClick = { showTimePicker = false }) {
+                    Text(stringResource(R.string.cancel), color = TextSecondary)
+                }
+            },
+            containerColor = CardBackground
+        )
+    }
+}
+
+@Composable
+private fun EditorLabel(text: String) {
+    Text(
+        text = text,
+        fontSize = 13.sp,
+        fontWeight = FontWeight.Bold,
+        color = TextPrimary,
+        modifier = Modifier.padding(top = 20.dp, bottom = 8.dp)
+    )
+}
+
+private fun durationText(context: Context, period: TaskPeriod, n: Int): String {
+    val res = when (period) {
+        TaskPeriod.DAILY -> R.plurals.n_days
+        TaskPeriod.WEEKLY -> R.plurals.n_weeks
+        TaskPeriod.MONTHLY -> R.plurals.n_months
+    }
+    return context.resources.getQuantityString(res, n, n)
+}
+
+private fun durationUnit(context: Context, period: TaskPeriod, n: Int): String {
+    val res = when (period) {
+        TaskPeriod.DAILY -> R.plurals.unit_days
+        TaskPeriod.WEEKLY -> R.plurals.unit_weeks
+        TaskPeriod.MONTHLY -> R.plurals.unit_months
+    }
+    return context.resources.getQuantityString(res, n)
+}

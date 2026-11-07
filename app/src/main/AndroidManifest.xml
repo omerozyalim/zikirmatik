@@ -4,6 +4,10 @@
     <!-- 1000'e ulaşıldığında telefonun titremesi için gerekli izin -->
     <uses-permission android:name="android.permission.VIBRATE" />
 
+    <!-- Görev hatırlatmaları: bildirim göstermek ve telefon açılınca alarmları yeniden kurmak için -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+
     <!-- Android 11+ cihazlarda metin okuma (sesli zikir) motorunu bulabilmek için gerekli -->
     <queries>
         <intent>
@@ -22,6 +26,7 @@
         <activity
             android:name=".MainActivity"
             android:screenOrientation="portrait"
+            android:launchMode="singleTop"
             android:exported="true"
             android:label="@string/app_name"
             android:theme="@style/Theme.Counter">
@@ -30,6 +35,18 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <receiver
+            android:name=".tasks.ReminderReceiver"
+            android:exported="false" />
+
+        <receiver
+            android:name=".tasks.BootReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
     </application>
 
 </manifest>

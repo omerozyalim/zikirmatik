@@ -111,4 +111,97 @@
     <string name="dhikr_nariye_translit">Allâhümme salli salâten kâmileten ve sellim selâmen tâmmen alâ seyyidinâ Muhammedinillezî tenhallü bihi\'l-ukadü ve tenfericü bihi\'l-kürabü ve tukdâ bihi\'l-havâicü ve tünâlü bihi\'r-rağâibü ve hüsnü\'l-havâtimi ve yüsteska\'l-ğamâmü bi-vechihi\'l-kerîm, ve alâ âlihî ve sahbihî fî külli lemhatin ve nefesin bi-adedi külli ma\'lûmin lek.</string>
     <string name="dhikr_nariye_meaning">Allah\'ım! Kendisiyle düğümlerin çözüldüğü, sıkıntıların giderildiği, ihtiyaçların karşılandığı, arzulara ve güzel sonlara erişildiği, yüzü suyu hürmetine bulutlardan rahmet istenen Efendimiz Muhammed\'e, âline ve ashabına her an ve her nefeste, bildiğin her şeyin sayısınca tam bir salât ve eksiksiz bir selâm eyle.</string>
     <string name="dhikr_nariye_desc">Dertlerin açılması ve büyük hacetlerin kabulü için; geleneksel olarak 4444 kez okunur.</string>
+
+    <!-- Görevler (kişisel zikir görevleri) -->
+    <string name="nav_counter">Zikir</string>
+    <string name="nav_tasks">Görevler</string>
+    <string name="tasks_title">Görevlerim</string>
+    <string name="tasks_subtitle">Kendi zikir hedeflerini koy, adım adım devam et.</string>
+    <string name="tasks_empty_title">Henüz görevin yok</string>
+    <string name="tasks_empty_text">Günlük, haftalık ya da aylık bir zikir görevi oluştur.</string>
+    <string name="task_new">Yeni görev</string>
+    <string name="task_edit">Görevi düzenle</string>
+    <string name="task_create">Görevi oluştur</string>
+    <string name="task_section_dhikr">Zikir</string>
+    <string name="task_dhikr_preset">Hazır listeden</string>
+    <string name="task_dhikr_custom">Kendim yazayım</string>
+    <string name="task_custom_hint">Örn: Ya Latif</string>
+    <string name="task_section_period">Ne sıklıkla?</string>
+    <string name="period_daily">Günlük</string>
+    <string name="period_weekly">Haftalık</string>
+    <string name="period_monthly">Aylık</string>
+    <string name="task_period_hint_weekly">Haftalık toplam: hafta içinde istediğin gün çekebilirsin.</string>
+    <string name="task_period_hint_monthly">Aylık toplam: ay içinde istediğin gün çekebilirsin.</string>
+    <string name="task_section_target_daily">Her gün kaç tane?</string>
+    <string name="task_section_target_weekly">Her hafta toplam kaç tane?</string>
+    <string name="task_section_target_monthly">Her ay toplam kaç tane?</string>
+    <string name="task_section_duration">Ne kadar sürsün?</string>
+    <string name="duration_unlimited">Süresiz</string>
+    <string name="duration_custom">Özel</string>
+    <string name="duration_custom_hint">Sayı gir</string>
+    <string name="task_section_reminder">Hatırlatma</string>
+    <string name="task_reminder_desc">Hedefini tamamlamadıysan seçtiğin saatte hatırlatırız.</string>
+    <string name="task_reminder_time">Saat: %s</string>
+    <string name="task_pick_time">Saat seç</string>
+    <string name="task_ok">Tamam</string>
+    <string name="task_start">Zikre başla</string>
+    <string name="task_done_badge">Tamamlandı ✓</string>
+    <string name="task_progress_today">Bugün: %1$s / %2$s</string>
+    <string name="task_progress_week">Bu hafta: %1$s / %2$s</string>
+    <string name="task_progress_month">Bu ay: %1$s / %2$s</string>
+    <string name="task_target_daily">Her gün %s</string>
+    <string name="task_target_weekly">Haftada %s</string>
+    <string name="task_target_monthly">Ayda %s</string>
+    <string name="task_day_of">Gün %1$d / %2$d</string>
+    <string name="task_week_of">Hafta %1$d / %2$d</string>
+    <string name="task_month_of">Ay %1$d / %2$d</string>
+    <string name="task_menu_edit">Düzenle</string>
+    <string name="task_menu_finish">Görevi bitir</string>
+    <string name="task_menu_delete">Sil</string>
+    <string name="task_delete_title">Görev silinsin mi?</string>
+    <string name="task_delete_msg">Bu görev ve geçmişi silinecek.</string>
+    <string name="task_finished_section">Biten görevler</string>
+    <string name="task_finished_summary">Tamamlanan: %1$d / %2$d</string>
+    <string name="task_active_banner">Görev: %s</string>
+    <string name="task_exit_cd">Görevden çık</string>
+    <string name="reminder_channel">Zikir hatırlatmaları</string>
+    <string name="reminder_left_daily">Bugünkü hedefine %s kaldı 🤲</string>
+    <string name="reminder_left_weekly">Bu haftaki hedefine %s kaldı 🤲</string>
+    <string name="reminder_left_monthly">Bu ayki hedefine %s kaldı 🤲</string>
+    <plurals name="streak_days">
+        <item quantity="one">🔥 %d gün seri</item>
+        <item quantity="other">🔥 %d gün seri</item>
+    </plurals>
+    <plurals name="streak_weeks">
+        <item quantity="one">🔥 %d hafta seri</item>
+        <item quantity="other">🔥 %d hafta seri</item>
+    </plurals>
+    <plurals name="streak_months">
+        <item quantity="one">🔥 %d ay seri</item>
+        <item quantity="other">🔥 %d ay seri</item>
+    </plurals>
+    <plurals name="n_days">
+        <item quantity="one">%d gün</item>
+        <item quantity="other">%d gün</item>
+    </plurals>
+    <plurals name="n_weeks">
+        <item quantity="one">%d hafta</item>
+        <item quantity="other">%d hafta</item>
+    </plurals>
+    <plurals name="n_months">
+        <item quantity="one">%d ay</item>
+        <item quantity="other">%d ay</item>
+    </plurals>
+    <plurals name="unit_days">
+        <item quantity="one">gün</item>
+        <item quantity="other">gün</item>
+    </plurals>
+    <plurals name="unit_weeks">
+        <item quantity="one">hafta</item>
+        <item quantity="other">hafta</item>
+    </plurals>
+    <plurals name="unit_months">
+        <item quantity="one">ay</item>
+        <item quantity="other">ay</item>
+    </plurals>
 </resources>

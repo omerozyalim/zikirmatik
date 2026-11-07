@@ -20,3 +20,10 @@ Kotlin + Jetpack Compose Android zikirmatik uygulaması. Odak: SADECE zikir (reh
 - Kişi bazında SADECE "tamamladı ✓ / henüz değil ○" görünür.
 - Kimin kaç tane çektiği HİÇ KİMSEYE gösterilmez (davet eden/hoca dahil).
 - Grubun TOPLAM çektiği sayı görünür (ör. "Grupça toplam 3.400 salavat çekildi").
+
+## Kod yerleşimi (kişisel görevler)
+- `tasks/DhikrTask.kt`: model + dönem hesabı (günlük/haftalık[Pzt başlar]/aylık), seri.
+- `tasks/TaskRepository.kt`: SharedPreferences + JSON kayıt.
+- `tasks/ReminderScheduler.kt`: AlarmManager hatırlatma, ReminderReceiver, BootReceiver.
+- `ui/TasksScreen.kt`: Görevler sekmesi, görev oluşturma/düzenleme paneli, sayaçtaki görev şeridi.
+- `ui/AppRoot.kt`: alt menü (Zikir / Görevler). Görev modunda sayaç, görevin bu dönemki adedini gösterir.

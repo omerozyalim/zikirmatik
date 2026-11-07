@@ -100,6 +100,10 @@ import com.example.counter.audio.rememberArabicSpeaker
 import com.example.counter.model.PresetDhikr
 import com.example.counter.model.PresetDhikrRepository
 import com.example.counter.ui.RecommendedDhikrSheet
+import com.example.counter.ui.ActiveTaskBanner
+import com.example.counter.ui.AppRoot
+import com.example.counter.tasks.ReminderScheduler
+import com.example.counter.tasks.TaskRepository
 import com.example.counter.ui.theme.CardBackground
 import com.example.counter.ui.theme.CounterTheme
 import com.example.counter.ui.theme.DangerRed
@@ -111,19 +115,30 @@ import java.text.NumberFormat
 
 
 class MainActivity : ComponentActivity() {
+    // Bildirimden açılınca hangi görevle başlanacağı
+    private val openTaskRequest = mutableStateOf<String?>(null)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        ReminderScheduler.ensureChannel(this)
+        ReminderScheduler.rescheduleAll(this)
+        if (savedInstanceState == null) {
+            openTaskRequest.value = intent?.getStringExtra(ReminderScheduler.EXTRA_TASK_ID)
+        }
         setContent {
             CounterTheme {
-                Scaffold(
-                    modifier = Modifier.fillMaxSize(),
-                    containerColor = DarkBackground
-                ) { innerPadding ->
-                    CounterScreen(modifier = Modifier.padding(innerPadding))
-                }
+                AppRoot(
+                    openTaskRequest = openTaskRequest.value,
+                    onOpenTaskHandled = { openTaskRequest.value = null }
+                )
             }
         }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        intent.getStringExtra(ReminderScheduler.EXTRA_TASK_ID)?.let { openTaskRequest.value = it }
     }
 }
 
@@ -157,7 +172,11 @@ fun triggerMilestoneVibration(context: Context) {
 
 @OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
 @Composable
-fun CounterScreen(modifier: Modifier = Modifier) {
+fun CounterScreen(
+    modifier: Modifier = Modifier,
+    activeTaskId: String? = null,
+    onActiveTaskChange: (String?) -> Unit = {}
+) {
     val context = LocalContext.current
 
     // Sayaç değeri, hedef sayısı ve seçili tavsiye edilen tesbih.
@@ -173,6 +192,20 @@ fun CounterScreen(modifier: Modifier = Modifier) {
             .putInt(KEY_TARGET, targetGoal)
             .putString(KEY_DHIKR_ID, selectedDhikrId)
             .apply()
+    }
+
+    // Görev modu: bir görev için çekiliyorsa sayaç o görevin bu dönemki adedini gösterir
+    val allTasks by TaskRepository.tasks(context)
+    val activeTask = allTasks.find { it.id == activeTaskId }?.takeIf { it.isActive() }
+    LaunchedEffect(activeTaskId) {
+        val task = TaskRepository.get(context, activeTaskId)
+        if (task != null && task.isActive()) {
+            selectedDhikrId = task.presetId
+            targetGoal = task.target
+            count = task.currentCount()
+        } else if (activeTaskId != null) {
+            onActiveTaskChange(null)
+        }
     }
 
     val selectedDhikr = remember(selectedDhikrId) {
@@ -216,7 +249,7 @@ fun CounterScreen(modifier: Modifier = Modifier) {
 
                 // Hedef Ayarı Açılır Popup Butonu
                 Surface(
-                    onClick = { showGoalDialog = true },
+                    onClick = { if (activeTask == null) showGoalDialog = true },
                     shape = RoundedCornerShape(10.dp),
                     color = CardBackground,
                     border = BorderStroke(1.dp, Color.White.copy(alpha = 0.12f)),
@@ -268,6 +301,12 @@ fun CounterScreen(modifier: Modifier = Modifier) {
         }
 
         Spacer(modifier = Modifier.height(16.dp))
+
+        // Görev şeridi: hangi görev için çekildiği ve bu dönemki ilerleme
+        if (activeTask != null) {
+            ActiveTaskBanner(task = activeTask, onExit = { onActiveTaskChange(null) })
+            Spacer(modifier = Modifier.height(10.dp))
+        }
 
         // 2. Tavsiye Edilen Tesbihler Butonu veya Seçili Tesbih Kartı (Ekranın Üstü)
         if (selectedDhikr == null) {
@@ -343,7 +382,10 @@ fun CounterScreen(modifier: Modifier = Modifier) {
                     }
                 },
                 onChangeClick = { showRecommendedSheet = true },
-                onCloseClick = { selectedDhikrId = null },
+                onCloseClick = {
+                    selectedDhikrId = null
+                    onActiveTaskChange(null)
+                },
                 onShareClick = {
                     shareDhikrProgress(
                         context = context,
@@ -433,8 +475,11 @@ fun CounterScreen(modifier: Modifier = Modifier) {
                 BigCountButton(
                     size = buttonSize,
                     onClick = {
-                        val nextCount = count + 1
+                        // Görevdeyken adet her zaman kayıttan okunur: gün/hafta değişince kendiliğinden sıfırlanır
+                        val task = TaskRepository.get(context, activeTaskId)?.takeIf { it.isActive() }
+                        val nextCount = (task?.currentCount() ?: count) + 1
                         count = nextCount
+                        if (task != null) TaskRepository.setCurrentCount(context, task.id, nextCount)
 
                         // Normal basışlarda titreşim yok, sadece hedefte titrer
                         if (targetGoal > 0 && nextCount == targetGoal) {
@@ -451,6 +496,7 @@ fun CounterScreen(modifier: Modifier = Modifier) {
         RecommendedDhikrSheet(
             selectedDhikrId = selectedDhikrId,
             onDhikrSelected = { dhikr ->
+                onActiveTaskChange(null)
                 selectedDhikrId = dhikr.id
                 targetGoal = dhikr.targetCount
                 count = 0
@@ -504,6 +550,7 @@ fun CounterScreen(modifier: Modifier = Modifier) {
                 TextButton(
                     onClick = {
                         count = 0
+                        activeTask?.let { TaskRepository.setCurrentCount(context, it.id, 0) }
                         showResetDialog = false
                     },
                     colors = ButtonDefaults.textButtonColors(contentColor = DangerRed)
