@@ -127,6 +127,12 @@ import java.text.NumberFormat
 class MainActivity : ComponentActivity() {
     // Bildirimden açılınca hangi görevle başlanacağı
     private val openTaskRequest = mutableStateOf<String?>(null)
+    // Davet linkiyle açılınca gelen grup kodu
+    private val joinCodeRequest = mutableStateOf<String?>(null)
+
+    private fun readJoinCode(intent: Intent?): String? =
+        intent?.data?.takeIf { it.scheme == "zikirmatik" && it.host == "join" }
+            ?.lastPathSegment?.uppercase()?.takeIf { it.length == 6 }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -136,12 +142,15 @@ class MainActivity : ComponentActivity() {
         ReminderScheduler.rescheduleAll(this)
         if (savedInstanceState == null) {
             openTaskRequest.value = intent?.getStringExtra(ReminderScheduler.EXTRA_TASK_ID)
+            joinCodeRequest.value = readJoinCode(intent)
         }
         setContent {
             CounterTheme {
                 AppRoot(
                     openTaskRequest = openTaskRequest.value,
-                    onOpenTaskHandled = { openTaskRequest.value = null }
+                    onOpenTaskHandled = { openTaskRequest.value = null },
+                    joinCodeRequest = joinCodeRequest.value,
+                    onJoinCodeHandled = { joinCodeRequest.value = null }
                 )
             }
         }
@@ -156,6 +165,7 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         intent.getStringExtra(ReminderScheduler.EXTRA_TASK_ID)?.let { openTaskRequest.value = it }
+        readJoinCode(intent)?.let { joinCodeRequest.value = it }
     }
 }
 

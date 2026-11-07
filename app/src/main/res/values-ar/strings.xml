@@ -242,7 +242,7 @@
     <string name="group_you">(أنت)</string>
     <string name="group_code_label">رمز الدعوة</string>
     <string name="group_invite">دعوة</string>
-    <string name="group_share_text">انضم إلى مجموعة "%1$s" في ذكرماتيك! افتح المجموعات ← الانضمام برمز وأدخل: %2$s</string>
+    <string name="group_share_text">انضم إلى مجموعة \"%1$s\" في ذكرماتيك! اضغط على الرابط: %3$s\n(أو افتح المجموعات ← الانضمام برمز وأدخل: %2$s)</string>
     <string name="group_leave">مغادرة المجموعة</string>
     <string name="group_delete">حذف المجموعة</string>
     <string name="group_leave_confirm">هل تريد مغادرة هذه المجموعة؟</string>

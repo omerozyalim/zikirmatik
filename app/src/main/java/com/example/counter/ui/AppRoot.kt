@@ -62,7 +62,12 @@ private const val KEY_ACTIVE_TASK = "active_task_id"
  * [openTaskRequest]: bildirime dokunulunca gelen görev kimliği; sayaç o görevle açılır.
  */
 @Composable
-fun AppRoot(openTaskRequest: String?, onOpenTaskHandled: () -> Unit) {
+fun AppRoot(
+    openTaskRequest: String?,
+    onOpenTaskHandled: () -> Unit,
+    joinCodeRequest: String? = null,
+    onJoinCodeHandled: () -> Unit = {}
+) {
     val context = LocalContext.current
     val prefs = remember { context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE) }
 
@@ -73,6 +78,16 @@ fun AppRoot(openTaskRequest: String?, onOpenTaskHandled: () -> Unit) {
     fun setActiveTask(id: String?) {
         activeTaskId = id
         prefs.edit().putString(KEY_ACTIVE_TASK, id).apply()
+    }
+
+    // Davet linkinden gelen kod: Gruplar sekmesini aç, katılma penceresi kodla gelsin
+    var pendingJoinCode by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(joinCodeRequest) {
+        if (joinCodeRequest != null) {
+            pendingJoinCode = joinCodeRequest
+            tab = AppTab.GROUPS
+            onJoinCodeHandled()
+        }
     }
 
     LaunchedEffect(openTaskRequest) {
@@ -142,6 +157,8 @@ fun AppRoot(openTaskRequest: String?, onOpenTaskHandled: () -> Unit) {
             )
             AppTab.GROUPS -> GroupsScreen(
                 modifier = Modifier.padding(innerPadding),
+                incomingCode = pendingJoinCode,
+                onIncomingHandled = { pendingJoinCode = null },
                 onStartTask = { task ->
                     setActiveTask(task.id)
                     tab = AppTab.COUNTER

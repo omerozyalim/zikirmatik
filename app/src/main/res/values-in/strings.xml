@@ -215,7 +215,7 @@
     <string name="group_you">(kamu)</string>
     <string name="group_code_label">Kode undangan</string>
     <string name="group_invite">Undang</string>
-    <string name="group_share_text">Gabung ke grup "%1$s" di Zikirmatik! Buka Grup → Gabung dengan kode, lalu masukkan: %2$s</string>
+    <string name="group_share_text">Gabung ke grup \"%1$s\" di Zikirmatik! Ketuk tautan: %3$s\n(Atau buka Grup → Gabung dengan kode, masukkan: %2$s)</string>
     <string name="group_leave">Keluar grup</string>
     <string name="group_delete">Hapus grup</string>
     <string name="group_leave_confirm">Keluar dari grup ini?</string>

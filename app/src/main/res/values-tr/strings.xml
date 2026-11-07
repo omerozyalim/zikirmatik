@@ -223,7 +223,7 @@
     <string name="group_you">(sen)</string>
     <string name="group_code_label">Davet kodu</string>
     <string name="group_invite">Davet et</string>
-    <string name="group_share_text">Zikirmatik\'te "%1$s" grubuna katıl! Gruplar → Koda katıl\'a bas ve bu kodu yaz: %2$s</string>
+    <string name="group_share_text">Zikirmatik\'te \"%1$s\" grubuna katıl! Linke dokun: %3$s\n(Açılmazsa Gruplar → Koda katıl\'a bas ve bu kodu yaz: %2$s)</string>
     <string name="group_leave">Gruptan ayrıl</string>
     <string name="group_delete">Grubu sil</string>
     <string name="group_leave_confirm">Gruptan ayrılmak istiyor musun?</string>

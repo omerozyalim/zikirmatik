@@ -111,6 +111,8 @@ private fun toast(context: Context, res: Int) = Toast.makeText(context, res, Toa
 @Composable
 fun GroupsScreen(
     modifier: Modifier = Modifier,
+    incomingCode: String? = null,
+    onIncomingHandled: () -> Unit = {},
     onStartTask: (DhikrTask) -> Unit
 ) {
     val context = LocalContext.current
@@ -130,6 +132,16 @@ fun GroupsScreen(
     var pendingAction by remember { mutableStateOf<String?>(null) } // isim girilince açılacak: "create" / "join"
 
     LaunchedEffect(Unit) { runCatching { GroupRepository.ensureSignedIn() } }
+
+    // Davet linkiyle gelindiyse: kod hazır, katılma penceresi açılır (isim yoksa önce isim)
+    var prefillCode by remember { mutableStateOf("") }
+    LaunchedEffect(incomingCode) {
+        if (incomingCode != null) {
+            prefillCode = incomingCode
+            if (userName.isNullOrBlank()) pendingAction = "join" else showJoin = true
+            onIncomingHandled()
+        }
+    }
 
     // Her grubu canlı dinle; hoca ayar değiştirirse telefondaki görev de güncellenir
     DisposableEffect(groupIds.toList()) {
@@ -286,9 +298,11 @@ fun GroupsScreen(
 
     if (showJoin) {
         JoinDialog(
-            onDismiss = { showJoin = false },
+            initialCode = prefillCode,
+            onDismiss = { showJoin = false; prefillCode = "" },
             onJoin = { code ->
                 showJoin = false
+                prefillCode = ""
                 busy = true
                 scope.launch {
                     runCatching { GroupRepository.joinByCode(context, code) }
@@ -507,7 +521,7 @@ private fun GroupDetailSheet(
                 )
                 OutlinedButton(
                     onClick = {
-                        val text = context.getString(R.string.group_share_text, info.name, info.code)
+                        val text = context.getString(R.string.group_share_text, info.name, info.code, "https://zikirmatik-f05b2.web.app/j/" + info.code)
                         val intent = Intent(Intent.ACTION_SEND).apply {
                             type = "text/plain"
                             putExtra(Intent.EXTRA_TEXT, text)
@@ -593,8 +607,8 @@ private fun NameDialog(onDismiss: () -> Unit, onSave: (String) -> Unit) {
 }
 
 @Composable
-private fun JoinDialog(onDismiss: () -> Unit, onJoin: (String) -> Unit) {
-    var code by remember { mutableStateOf("") }
+private fun JoinDialog(initialCode: String = "", onDismiss: () -> Unit, onJoin: (String) -> Unit) {
+    var code by remember { mutableStateOf(initialCode) }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.join_title), color = TextPrimary, fontWeight = FontWeight.Bold) },

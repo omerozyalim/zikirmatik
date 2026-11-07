@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zikirmatik · Gruba katıl</title>
+<meta name="description" content="Zikirmatik'te birlikte zikir çekmek için gruba katıl.">
+<style>
+  :root { --paper:#FBF9F5; --ink:#1C1A17; --muted:#6E675E; --line:#E6E0D6; --brown:#8C7351; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--paper); color:var(--ink); font-family: Georgia, "Times New Roman", serif;
+         min-height:100vh; display:flex; align-items:center; justify-content:center; padding:24px 16px; }
+  .card { width:100%; max-width:420px; background:#fff; border:1px solid var(--line); border-radius:20px; padding:32px 24px; text-align:center; }
+  h1 { font-size:24px; margin:0 0 6px; font-weight:normal; }
+  p { color:var(--muted); font-size:15px; line-height:1.5; margin:0 0 20px; }
+  .code { font-family: ui-monospace, "Courier New", monospace; font-size:34px; letter-spacing:6px; padding:14px 0;
+          border-top:1px solid var(--line); border-bottom:1px solid var(--line); margin:0 0 24px; }
+  .btn { display:block; width:100%; background:var(--brown); color:#fff; text-decoration:none; font-family: system-ui, sans-serif;
+         font-weight:600; font-size:16px; padding:15px; border-radius:14px; border:0; }
+  .steps { text-align:left; font-size:14px; color:var(--muted); margin-top:24px; border-top:1px solid var(--line); padding-top:16px; }
+  .steps b { color:var(--ink); }
+</style>
+</head>
+<body>
+  <div class="card">
+    <h1>Gruba davet edildin</h1>
+    <p>Zikirmatik'te birlikte zikir çekmek için gruba katıl.</p>
+    <div class="code" id="code">······</div>
+    <a class="btn" id="open" href="#">Uygulamada aç ve katıl</a>
+    <div class="steps">
+      Uygulama açılmazsa: Zikirmatik'i aç, <b>Gruplar</b> → <b>Koda katıl</b>'a bas ve yukarıdaki kodu yaz.
+    </div>
+  </div>
+<script>
+  var m = location.pathname.match(/\/j\/([A-Za-z0-9]{6})/);
+  var code = m ? m[1].toUpperCase() : "";
+  document.getElementById("code").textContent = code || "······";
+  var intentUrl = "intent://join/" + code + "#Intent;scheme=zikirmatik;package=com.emre.zikirmatik;end";
+  var btn = document.getElementById("open");
+  btn.href = intentUrl;
+  if (code && /Android/i.test(navigator.userAgent)) { setTimeout(function(){ location.href = intentUrl; }, 300); }
+</script>
+</body>
+</html>

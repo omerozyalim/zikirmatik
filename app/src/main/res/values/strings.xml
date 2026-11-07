@@ -224,7 +224,7 @@
     <string name="group_you">(you)</string>
     <string name="group_code_label">Invite code</string>
     <string name="group_invite">Invite</string>
-    <string name="group_share_text">Join the "%1$s" group on Zikirmatik! Open Groups → Join with code and enter: %2$s</string>
+    <string name="group_share_text">Join the \"%1$s\" group on Zikirmatik! Tap the link: %3$s\n(Or open Groups → Join with code and enter: %2$s)</string>
     <string name="group_leave">Leave group</string>
     <string name="group_delete">Delete group</string>
     <string name="group_leave_confirm">Do you want to leave this group?</string>

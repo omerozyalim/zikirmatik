@@ -17,3 +17,5 @@ local.properties
 build/
 .idea/deploymentTargetSelector.xml
 build-log.txt
+link-log.txt
+hosting/.firebase/
