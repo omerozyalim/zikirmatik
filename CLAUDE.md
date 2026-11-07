@@ -8,8 +8,11 @@ Kotlin + Jetpack Compose Android zikirmatik uygulaması. Odak: SADECE zikir (reh
 - GitHub (meeminoglu/Counter): kullanıcı açıkça söylemeden push yok.
 
 ## Yol haritası
-1. Kişisel hedefler (yerel, sunucusuz): günlük zikir hedefi, süre (7 gün / 30 gün / özel / süresiz),
-   hatırlatma bildirimi, seri ve takvim.
+1. Kişisel görevler (yerel, sunucusuz), kullanıcı kendisi oluşturur:
+   - Zikir + hedef adet + periyot: GÜNLÜK / HAFTALIK / AYLIK
+     (haftalık/aylık = o hafta/ay içinde toplam, istediği gün çeker; ör. "bu hafta 1.000 salavat").
+   - Süre: belirli sayıda periyot (7 gün, 4 hafta, 3 ay, özel) ya da süresiz (kullanıcı bitirene dek).
+   - Hatırlatma bildirimi (saat seçilir), seri ve takvim görünümü.
 2. Gruplar (Firebase: giriş + Firestore + bildirim): hoca grup kurar, davet linki/kodu ile katılım,
    hoca zikri ve günlük hedefi belirler, herkesin listesine düşer ve hatırlatılır.
 
