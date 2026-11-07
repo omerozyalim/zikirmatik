@@ -634,8 +634,8 @@ private fun TaskEditorSheet(
     val chipColors = FilterChipDefaults.filterChipColors(
         containerColor = Color.Transparent,
         labelColor = TextSecondary,
-        selectedContainerColor = PrimaryNeon.copy(alpha = 0.15f),
-        selectedLabelColor = TextPrimary
+        selectedContainerColor = PrimaryNeon,
+        selectedLabelColor = OnAccent
     )
 
     ModalBottomSheet(
@@ -695,8 +695,8 @@ private fun TaskEditorSheet(
                             colors = FilterChipDefaults.filterChipColors(
                                 containerColor = Color.Transparent,
                                 labelColor = TextSecondary,
-                                selectedContainerColor = Color(preset.tagColorHex).copy(alpha = 0.3f),
-                                selectedLabelColor = TextPrimary
+                                selectedContainerColor = PrimaryNeon,
+                                selectedLabelColor = OnAccent
                             )
                         )
                     }

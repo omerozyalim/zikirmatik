@@ -22,6 +22,10 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.animateScrollBy
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -286,8 +290,8 @@ fun CounterScreen(
             FilledTonalButton(
                 onClick = { showResetDialog = true },
                 colors = ButtonDefaults.filledTonalButtonColors(
-                    containerColor = DangerRed.copy(alpha = 0.15f),
-                    contentColor = DangerRed
+                    containerColor = SoftFill,
+                    contentColor = TextSecondary
                 ),
                 shape = RoundedCornerShape(12.dp),
                 contentPadding = ButtonDefaults.ButtonWithIconContentPadding
@@ -310,11 +314,17 @@ fun CounterScreen(
 
         // Üst alan (görev şeridi + zikir kartı): kalan yeri kullanır, uzun dualarda kendi içinde kayar.
         // Böylece aşağıdaki sayaç ve +1 butonu her zaman aynı boyutta ve ekranda görünür kalır.
-        Column(
+        val topScroll = rememberScrollState()
+        val scrollScope = rememberCoroutineScope()
+        Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .weight(1f)
-                .verticalScroll(rememberScrollState())
+        ) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .verticalScroll(topScroll)
         ) {
         // Görev şeridi: hangi görev için çekildiği ve bu dönemki ilerleme
         if (activeTask != null) {
@@ -412,6 +422,30 @@ fun CounterScreen(
             )
         }
 
+        }
+            // Aşağıda devamı varsa belli olsun: alt kenarda solma + aşağı ok (dokununca kaydırır)
+            if (topScroll.canScrollForward) {
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .fillMaxWidth()
+                        .height(56.dp)
+                        .background(
+                            Brush.verticalGradient(listOf(DarkBackground.copy(alpha = 0f), DarkBackground))
+                        ),
+                    contentAlignment = Alignment.BottomCenter
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.KeyboardArrowDown,
+                        contentDescription = null,
+                        tint = PrimaryNeon,
+                        modifier = Modifier
+                            .size(32.dp)
+                            .clip(CircleShape)
+                            .clickable { scrollScope.launch { topScroll.animateScrollBy(400f) } }
+                    )
+                }
+            }
         }
 
         // 3 + 4. Sayaç ve +1 butonu: ekranın altında sabit. Buton her zikirde aynı boyuttadır.
@@ -612,13 +646,13 @@ private fun LongDhikrText(
                     Surface(
                         onClick = { onTabSelected(tab) },
                         shape = RoundedCornerShape(10.dp),
-                        color = if (isSelected) tagColor.copy(alpha = 0.18f) else SoftFill
+                        color = if (isSelected) tagColor else SoftFill
                     ) {
                         Text(
                             text = stringResource(tab.labelRes),
                             fontSize = 13.sp,
                             fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                            color = if (isSelected) tagColor else TextSecondary,
+                            color = if (isSelected) OnAccent else TextSecondary,
                             modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
                         )
                     }
@@ -939,7 +973,7 @@ fun GoalSettingsDialog(
                                 customGoalText = goal.toString()
                             },
                             shape = RoundedCornerShape(8.dp),
-                            color = if (isSelected) PrimaryNeon.copy(alpha = 0.12f) else CardBackground,
+                            color = if (isSelected) PrimaryNeon else CardBackground,
                             border = androidx.compose.foundation.BorderStroke(
                                 1.dp,
                                 if (isSelected) PrimaryNeon else LineColor
