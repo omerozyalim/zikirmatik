@@ -1,6 +1,20 @@
 package com.example.counter.ui
 
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -83,15 +97,63 @@ fun HomeSuggestions(
                 }
             }
         } else {
-            Text(
-                text = stringResource(R.string.home_hint),
-                fontSize = 14.sp,
-                lineHeight = 20.sp,
-                color = TextSecondary,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)
-            )
+            StartHereArrow()
         }
+    }
+}
+
+/**
+ * Yukarıdaki "Tavsiye edilen tesbihler" butonunu gösteren, elle çizilmiş gibi kıvrık ince ok
+ * ve "Buradan başla" yazısı. Ok yavaşça yukarı-aşağı süzülür.
+ */
+@Composable
+private fun StartHereArrow() {
+    val float = rememberInfiniteTransition(label = "arrow")
+    val dy by float.animateFloat(
+        initialValue = 0f,
+        targetValue = -6f,
+        animationSpec = infiniteRepeatable(tween(1400, easing = FastOutSlowInEasing), RepeatMode.Reverse),
+        label = "arrowFloat"
+    )
+    Column(
+        modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Canvas(
+            modifier = Modifier
+                .size(width = 90.dp, height = 84.dp)
+                .graphicsLayer { translationY = dy.dp.toPx() }
+        ) {
+            val w = size.width
+            val h = size.height
+            val stroke = 2.2.dp.toPx()
+            // aşağıdan başlayıp hafif S çizerek yukarı kıvrılan gövde
+            val body = Path().apply {
+                moveTo(w * 0.30f, h * 0.98f)
+                cubicTo(w * 0.05f, h * 0.70f, w * 0.85f, h * 0.55f, w * 0.55f, h * 0.10f)
+            }
+            drawPath(body, color = PrimaryNeon, style = Stroke(width = stroke, cap = StrokeCap.Round))
+            // ok ucu: iki kısa çizgi
+            val tip = Offset(w * 0.55f, h * 0.10f)
+            drawLine(PrimaryNeon, tip, Offset(w * 0.40f, h * 0.20f), strokeWidth = stroke, cap = StrokeCap.Round)
+            drawLine(PrimaryNeon, tip, Offset(w * 0.66f, h * 0.24f), strokeWidth = stroke, cap = StrokeCap.Round)
+        }
+        Spacer(Modifier.height(6.dp))
+        Text(
+            text = stringResource(R.string.home_start_here),
+            fontSize = 20.sp,
+            fontStyle = FontStyle.Italic,
+            color = PrimaryNeon
+        )
+        Spacer(Modifier.height(4.dp))
+        Text(
+            text = stringResource(R.string.home_hint),
+            fontSize = 13.sp,
+            lineHeight = 19.sp,
+            color = TextSecondary,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.padding(horizontal = 24.dp)
+        )
     }
 }
 

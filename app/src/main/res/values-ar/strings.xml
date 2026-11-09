@@ -280,6 +280,7 @@
     <string name="task_more_settings">المدة والتذكير</string>
     <string name="home_tasks">مهامك</string>
     <string name="home_quick">ابدأ الآن</string>
-    <string name="home_hint">اختر ذكرًا من الأعلى، أو اضغط الزر في الأسفل لتبدأ العدّ مباشرة.</string>
+    <string name="home_hint">اختر ذكرًا ليبدأ العدّاد به.</string>
     <string name="cd_undo">تراجع</string>
+    <string name="home_start_here">ابدأ من هنا</string>
 </resources>

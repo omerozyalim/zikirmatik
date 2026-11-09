@@ -261,6 +261,7 @@
     <string name="task_more_settings">Süre ve hatırlatma</string>
     <string name="home_tasks">Görevlerin</string>
     <string name="home_quick">Hemen başla</string>
-    <string name="home_hint">Yukarıdan bir zikir seç ya da doğrudan aşağıdaki butona basarak saymaya başla.</string>
+    <string name="home_hint">Bir zikir seç, sayaç onunla başlasın.</string>
     <string name="cd_undo">Geri al</string>
+    <string name="home_start_here">Buradan başla</string>
 </resources>

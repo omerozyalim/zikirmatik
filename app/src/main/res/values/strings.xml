@@ -262,6 +262,7 @@
     <string name="task_more_settings">Duration and reminder</string>
     <string name="home_tasks">Your tasks</string>
     <string name="home_quick">Start now</string>
-    <string name="home_hint">Select a dhikr above, or just tap the button below to start counting.</string>
+    <string name="home_hint">Choose a dhikr and the counter will start with it.</string>
     <string name="cd_undo">Undo</string>
+    <string name="home_start_here">Start here</string>
 </resources>
