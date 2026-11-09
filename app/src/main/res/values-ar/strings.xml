@@ -283,4 +283,7 @@
     <string name="home_hint">اختر ذكرًا ليبدأ العدّاد به.</string>
     <string name="cd_undo">تراجع</string>
     <string name="home_start_here">ابدأ من هنا</string>
+    <string name="home_welcome_title">ابدأ ذكرك</string>
+    <string name="home_welcome_text">اختر أحد الأذكار المقترحة، أو اضغط الزر في الأسفل لتبدأ العدّ مباشرة.</string>
+    <string name="home_welcome_button">عرض الأذكار</string>
 </resources>

@@ -30,6 +30,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -307,23 +308,31 @@ fun CounterScreen(
             }
 
             Row(verticalAlignment = Alignment.CenterVertically) {
-            // Yanlışlıkla basılanı geri al (−1): sade, küçük ikon
+            // Yanlışlıkla basılanı geri al (−1)
             if (count > 0) {
-                IconButton(
+                FilledTonalButton(
                     onClick = {
                         val task = TaskRepository.get(context, activeTaskId)?.takeIf { it.isActive() }
                         val next = ((task?.currentCount() ?: count) - 1).coerceAtLeast(0)
                         count = next
                         if (task != null) TaskRepository.setCurrentCount(context, task.id, next)
-                    }
+                    },
+                    colors = ButtonDefaults.filledTonalButtonColors(
+                        containerColor = SoftFill,
+                        contentColor = TextSecondary
+                    ),
+                    shape = RoundedCornerShape(12.dp),
+                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp)
                 ) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.Undo,
-                        contentDescription = stringResource(R.string.cd_undo),
-                        tint = TextSecondary,
-                        modifier = Modifier.size(20.dp)
+                        contentDescription = null,
+                        modifier = Modifier.size(16.dp)
                     )
+                    Spacer(modifier = Modifier.size(4.dp))
+                    Text(text = stringResource(R.string.cd_undo), fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                 }
+                Spacer(modifier = Modifier.size(6.dp))
             }
             // Küçük Sıfırlama Tuşu
             FilledTonalButton(
@@ -374,69 +383,14 @@ fun CounterScreen(
 
         // 2. Tavsiye Edilen Tesbihler Butonu veya Seçili Tesbih Kartı (Ekranın Üstü)
         if (selectedDhikr == null) {
-            // Tavsiye Edilen Tesbihler Seçim Butonu
-            Surface(
-                onClick = { showRecommendedSheet = true },
-                shape = RoundedCornerShape(16.dp),
-                color = CardBackground,
-                border = BorderStroke(
-                    1.dp,
-                    PrimaryNeon.copy(alpha = 0.45f)
-                ),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 12.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Box(
-                            modifier = Modifier
-                                .size(36.dp)
-                                .clip(CircleShape)
-                                .background(PrimaryNeon.copy(alpha = 0.12f)),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.AutoAwesome,
-                                contentDescription = null,
-                                tint = GoldYellow,
-                                modifier = Modifier.size(20.dp)
-                            )
-                        }
-                        Spacer(modifier = Modifier.width(12.dp))
-                        Column {
-                            Text(
-                                text = stringResource(R.string.recommended_title),
-                                fontSize = 15.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = TextPrimary
-                            )
-                            Text(
-                                text = stringResource(R.string.recommended_subtitle),
-                                fontSize = 12.sp,
-                                color = TextSecondary
-                            )
-                        }
-                    }
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                        contentDescription = stringResource(R.string.cd_open_list),
-                        tint = TextSecondary,
-                        modifier = Modifier.size(20.dp)
-                    )
-                }
-            }
-            // Ana sayfa boş kalmasın: bitmemiş görevler + hızlı başlangıç
-            if (activeTask == null) {
-                HomeSuggestions(
-                    pendingTasks = allTasks.filter { it.isActive() && !it.isCurrentCompleted() }.take(2),
-                    onStartTask = { onActiveTaskChange(it.id) }
-                )
-            }
+            // Karşılama kartı (Tesbihleri gör) + varsa bitmemiş görevler
+            HomeSuggestions(
+                showWelcome = activeTask == null,
+                pendingTasks = if (activeTask == null)
+                    allTasks.filter { it.isActive() && !it.isCurrentCompleted() }.take(2) else emptyList(),
+                onStartTask = { onActiveTaskChange(it.id) },
+                onOpenList = { showRecommendedSheet = true }
+            )
         } else {
             SelectedDhikrCard(
                 dhikr = selectedDhikr,

@@ -265,4 +265,7 @@
     <string name="home_hint">Choose a dhikr and the counter will start with it.</string>
     <string name="cd_undo">Undo</string>
     <string name="home_start_here">Start here</string>
+    <string name="home_welcome_title">Start your dhikr</string>
+    <string name="home_welcome_text">Choose one of the recommended dhikrs, or just tap the button below to start counting.</string>
+    <string name="home_welcome_button">See dhikrs</string>
 </resources>

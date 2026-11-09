@@ -264,4 +264,7 @@
     <string name="home_hint">Bir zikir seç, sayaç onunla başlasın.</string>
     <string name="cd_undo">Geri al</string>
     <string name="home_start_here">Buradan başla</string>
+    <string name="home_welcome_title">Zikre başla</string>
+    <string name="home_welcome_text">Tavsiye edilen tesbihlerden birini seç ya da doğrudan aşağıdaki butona basarak saymaya başla.</string>
+    <string name="home_welcome_button">Tesbihleri gör</string>
 </resources>

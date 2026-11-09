@@ -27,6 +27,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.Icon
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.foundation.layout.PaddingValues
+import com.example.counter.ui.theme.OnAccent
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -54,17 +58,25 @@ import com.example.counter.ui.theme.TextPrimary
 import com.example.counter.ui.theme.TextSecondary
 import java.text.NumberFormat
 
-/** Ana sayfa boşken: bugün bitmemiş görevler; görev yoksa tek satırlık sade yönlendirme. */
+/**
+ * Ana sayfa, zikir seçilmemişken: klasik bir karşılama kartı (Tesbihleri gör)
+ * ve altında varsa bugün bitmemiş görevler.
+ */
 @Composable
 fun HomeSuggestions(
+    showWelcome: Boolean,
     pendingTasks: List<DhikrTask>,
-    onStartTask: (DhikrTask) -> Unit
+    onStartTask: (DhikrTask) -> Unit,
+    onOpenList: () -> Unit
 ) {
     val context = LocalContext.current
     val nf = remember { NumberFormat.getInstance() }
 
-    Column(Modifier.fillMaxWidth().padding(top = 20.dp)) {
+    Column(Modifier.fillMaxWidth()) {
+        if (showWelcome) WelcomeCard(onOpenList)
+
         if (pendingTasks.isNotEmpty()) {
+            Spacer(Modifier.height(16.dp))
             SectionTitle(stringResource(R.string.home_tasks))
             pendingTasks.forEach { task ->
                 Surface(
@@ -96,64 +108,74 @@ fun HomeSuggestions(
                     }
                 }
             }
-        } else {
-            StartHereArrow()
         }
     }
 }
 
-/**
- * Yukarıdaki "Tavsiye edilen tesbihler" butonunu gösteren, elle çizilmiş gibi kıvrık ince ok
- * ve "Buradan başla" yazısı. Ok yavaşça yukarı-aşağı süzülür.
- */
+/** Büyük Arapça yazı, ince süs çizgisi, başlık ve "Tesbihleri gör" butonu. */
 @Composable
-private fun StartHereArrow() {
-    val float = rememberInfiniteTransition(label = "arrow")
-    val dy by float.animateFloat(
-        initialValue = 0f,
-        targetValue = -6f,
-        animationSpec = infiniteRepeatable(tween(1400, easing = FastOutSlowInEasing), RepeatMode.Reverse),
-        label = "arrowFloat"
-    )
-    Column(
-        modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
+private fun WelcomeCard(onOpenList: () -> Unit) {
+    Surface(
+        shape = RoundedCornerShape(20.dp),
+        color = CardBackground,
+        border = BorderStroke(1.dp, LineColor),
+        modifier = Modifier.fillMaxWidth()
     ) {
-        Canvas(
-            modifier = Modifier
-                .size(width = 90.dp, height = 84.dp)
-                .graphicsLayer { translationY = dy.dp.toPx() }
+        Column(
+            modifier = Modifier.padding(horizontal = 24.dp, vertical = 28.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            val w = size.width
-            val h = size.height
-            val stroke = 2.2.dp.toPx()
-            // aşağıdan başlayıp hafif S çizerek yukarı kıvrılan gövde
-            val body = Path().apply {
-                moveTo(w * 0.30f, h * 0.98f)
-                cubicTo(w * 0.05f, h * 0.70f, w * 0.85f, h * 0.55f, w * 0.55f, h * 0.10f)
+            Text(
+                text = "سُبْحَانَ اللّٰهِ",
+                style = TextStyle(textDirection = TextDirection.Rtl),
+                fontSize = 34.sp,
+                lineHeight = 54.sp,
+                color = TextPrimary,
+                textAlign = TextAlign.Center
+            )
+            Spacer(Modifier.height(10.dp))
+            Ornament()
+            Spacer(Modifier.height(14.dp))
+            Text(
+                text = stringResource(R.string.home_welcome_title),
+                fontSize = 21.sp,
+                color = TextPrimary
+            )
+            Spacer(Modifier.height(6.dp))
+            Text(
+                text = stringResource(R.string.home_welcome_text),
+                fontSize = 13.sp,
+                lineHeight = 19.sp,
+                color = TextSecondary,
+                textAlign = TextAlign.Center
+            )
+            Spacer(Modifier.height(18.dp))
+            Button(
+                onClick = onOpenList,
+                shape = RoundedCornerShape(AppStyle.ButtonRadius),
+                colors = ButtonDefaults.buttonColors(containerColor = PrimaryNeon, contentColor = OnAccent),
+                contentPadding = PaddingValues(horizontal = 28.dp, vertical = 12.dp)
+            ) {
+                Text(stringResource(R.string.home_welcome_button), fontSize = 15.sp, fontWeight = FontWeight.Bold)
             }
-            drawPath(body, color = PrimaryNeon, style = Stroke(width = stroke, cap = StrokeCap.Round))
-            // ok ucu: iki kısa çizgi
-            val tip = Offset(w * 0.55f, h * 0.10f)
-            drawLine(PrimaryNeon, tip, Offset(w * 0.40f, h * 0.20f), strokeWidth = stroke, cap = StrokeCap.Round)
-            drawLine(PrimaryNeon, tip, Offset(w * 0.66f, h * 0.24f), strokeWidth = stroke, cap = StrokeCap.Round)
         }
-        Spacer(Modifier.height(6.dp))
-        Text(
-            text = stringResource(R.string.home_start_here),
-            fontSize = 20.sp,
-            fontStyle = FontStyle.Italic,
-            color = PrimaryNeon
-        )
-        Spacer(Modifier.height(4.dp))
-        Text(
-            text = stringResource(R.string.home_hint),
-            fontSize = 13.sp,
-            lineHeight = 19.sp,
-            color = TextSecondary,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.padding(horizontal = 24.dp)
-        )
+    }
+}
+
+/** ─── ◆ ─── süs çizgisi */
+@Composable
+private fun Ornament() {
+    Canvas(Modifier.size(width = 140.dp, height = 12.dp)) {
+        val y = size.height / 2
+        val cx = size.width / 2
+        val d = 5.dp.toPx()
+        val gap = 10.dp.toPx()
+        drawLine(LineColor, Offset(0f, y), Offset(cx - gap, y), strokeWidth = 1.5.dp.toPx())
+        drawLine(LineColor, Offset(cx + gap, y), Offset(size.width, y), strokeWidth = 1.5.dp.toPx())
+        val diamond = Path().apply {
+            moveTo(cx, y - d); lineTo(cx + d, y); lineTo(cx, y + d); lineTo(cx - d, y); close()
+        }
+        drawPath(diamond, PrimaryNeon)
     }
 }
 
