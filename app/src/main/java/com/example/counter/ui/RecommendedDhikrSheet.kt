@@ -131,7 +131,7 @@ fun RecommendedDhikrSheet(
                         Icon(
                             imageVector = Icons.Default.AutoAwesome,
                             contentDescription = null,
-                            tint = Color.White,
+                            tint = com.example.counter.ui.theme.OnAccent,
                             modifier = Modifier.size(20.dp)
                         )
                     }
@@ -190,7 +190,7 @@ fun RecommendedDhikrSheet(
                             text = stringResource(cat ?: R.string.category_all),
                             fontSize = 13.sp,
                             fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                            color = if (isSelected) Color.White else TextSecondary,
+                            color = if (isSelected) com.example.counter.ui.theme.OnAccent else TextSecondary,
                             modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp)
                         )
                     }

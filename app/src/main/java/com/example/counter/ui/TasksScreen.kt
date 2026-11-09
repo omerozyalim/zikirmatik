@@ -122,6 +122,7 @@ private fun streakText(context: Context, task: DhikrTask, streak: Int): String {
 @Composable
 fun TasksScreen(
     modifier: Modifier = Modifier,
+    onOpenMenu: () -> Unit = {},
     onStartTask: (DhikrTask) -> Unit
 ) {
     val context = LocalContext.current
@@ -154,6 +155,8 @@ fun TasksScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             item {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                MenuButton(onOpenMenu)
                 Column {
                     Text(
                         text = stringResource(R.string.tasks_title),
@@ -166,6 +169,7 @@ fun TasksScreen(
                         fontSize = 13.sp,
                         color = TextSecondary
                     )
+                }
                 }
             }
 
@@ -676,7 +680,7 @@ internal fun TaskEditorSheet(
                     onClick = { pickerOpen = true },
                     shape = RoundedCornerShape(12.dp),
                     color = CardBackground,
-                    border = BorderStroke(1.dp, Color(0xFFE6E0D6)),
+                    border = BorderStroke(1.dp, LineColor),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Row(

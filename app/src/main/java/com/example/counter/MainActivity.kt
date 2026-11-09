@@ -143,6 +143,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         ReminderScheduler.ensureChannel(this)
+        com.example.counter.settings.AppSettings.applyTheme(this)
         com.example.counter.group.GroupRepository.init(this)
         ReminderScheduler.rescheduleAll(this)
         if (savedInstanceState == null) {
@@ -207,7 +208,8 @@ fun triggerMilestoneVibration(context: Context) {
 fun CounterScreen(
     modifier: Modifier = Modifier,
     activeTaskId: String? = null,
-    onActiveTaskChange: (String?) -> Unit = {}
+    onActiveTaskChange: (String?) -> Unit = {},
+    onOpenMenu: () -> Unit = {}
 ) {
     val context = LocalContext.current
 
@@ -294,6 +296,8 @@ fun CounterScreen(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+            com.example.counter.ui.MenuButton(onOpenMenu)
             Column {
                 Text(
                     text = stringResource(R.string.title_counter),
@@ -329,6 +333,8 @@ fun CounterScreen(
                         )
                     }
                 }
+            }
+
             }
 
             Row(verticalAlignment = Alignment.CenterVertically) {

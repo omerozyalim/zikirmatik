@@ -277,4 +277,40 @@
     <string name="task_completed_title">Task completed ✓</string>
     <string name="task_next">Moving to the next task: %s</string>
     <string name="task_all_done">Today\'s tasks are done 🤲</string>
+
+    <!-- Menü -->
+    <string name="menu_title">Menu</string>
+    <string name="menu_section_profile">PROFILE</string>
+    <string name="menu_profile">Your name</string>
+    <string name="menu_profile_empty">Not set yet</string>
+    <string name="menu_section_app">APP</string>
+    <string name="menu_theme">Appearance</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="theme_system">Same as phone</string>
+    <string name="menu_language">Language</string>
+    <string name="menu_language_desc">Change the language of this app only</string>
+    <string name="menu_howto">How to use</string>
+    <string name="menu_section_support">SUPPORT</string>
+    <string name="menu_feedback">Send feedback</string>
+    <string name="menu_feedback_desc">Report a problem, suggest an idea or make a request</string>
+    <string name="menu_privacy">Privacy policy</string>
+    <string name="menu_section_account">ACCOUNT</string>
+    <string name="menu_version">Version %s</string>
+    <string name="feedback_type_bug">Problem</string>
+    <string name="feedback_type_idea">Idea</string>
+    <string name="feedback_type_request">Request</string>
+    <string name="feedback_hint">Write it here…</string>
+    <string name="feedback_send">Send</string>
+    <string name="feedback_sent">Thank you! Your message has reached us.</string>
+    <string name="howto_1_t">Counting dhikr</string>
+    <string name="howto_1_b">Every tap on the big button counts one. With “See dhikrs” you can pick a recommended dhikr and see its Arabic, reading and meaning; tap 🔊 to listen.</string>
+    <string name="howto_2_t">Goal, undo and reset</string>
+    <string name="howto_2_b">Tap “Goal” to set a number; your phone vibrates when you reach it. Tapped by mistake? “Undo” removes one, “Reset” starts over.</string>
+    <string name="howto_3_t">Tasks</string>
+    <string name="howto_3_b">In Tasks, set a daily, weekly or monthly goal. If it isn\'t done at the reminder time, you get a notification. When you reach the goal, the counter stops and moves to your next task.</string>
+    <string name="howto_4_t">Groups</string>
+    <string name="howto_4_b">Create a group and share its invite link. Admins add dhikrs, and they appear in everyone\'s tasks. Nobody sees how many times anyone recited; only “done” and the group total are shown.</string>
+    <string name="howto_5_t">Language and appearance</string>
+    <string name="howto_5_b">The app opens in your phone\'s language. From this menu you can change the language of this app only and switch between light and dark appearance.</string>
 </resources>

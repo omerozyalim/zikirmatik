@@ -27,6 +27,11 @@ import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.DrawerValue
+import androidx.compose.material3.ModalNavigationDrawer
+import androidx.compose.material3.rememberDrawerState
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -98,6 +103,15 @@ fun AppRoot(
         }
     }
 
+    val drawerState = rememberDrawerState(DrawerValue.Closed)
+    val menuScope = rememberCoroutineScope()
+    val openMenu: () -> Unit = { menuScope.launch { drawerState.open() } }
+
+    ModalNavigationDrawer(
+        drawerState = drawerState,
+        gesturesEnabled = drawerState.isOpen,
+        drawerContent = { AppMenuDrawer(onClose = { menuScope.launch { drawerState.close() } }) }
+    ) {
     Scaffold(
         containerColor = DarkBackground,
         bottomBar = {
@@ -145,11 +159,13 @@ fun AppRoot(
         when (tab) {
             AppTab.COUNTER -> CounterScreen(
                 modifier = Modifier.padding(innerPadding),
+                onOpenMenu = openMenu,
                 activeTaskId = activeTaskId,
                 onActiveTaskChange = { setActiveTask(it) }
             )
             AppTab.TASKS -> TasksScreen(
                 modifier = Modifier.padding(innerPadding),
+                onOpenMenu = openMenu,
                 onStartTask = { task ->
                     setActiveTask(task.id)
                     tab = AppTab.COUNTER
@@ -157,6 +173,7 @@ fun AppRoot(
             )
             AppTab.GROUPS -> GroupsScreen(
                 modifier = Modifier.padding(innerPadding),
+                onOpenMenu = openMenu,
                 incomingCode = pendingJoinCode,
                 onIncomingHandled = { pendingJoinCode = null },
                 onStartTask = { task ->
@@ -165,5 +182,6 @@ fun AppRoot(
                 }
             )
         }
+    }
     }
 }

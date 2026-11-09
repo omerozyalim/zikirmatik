@@ -1,0 +1,399 @@
+package com.example.counter.ui
+
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.os.Build
+import android.provider.Settings
+import android.widget.Toast
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.HelpOutline
+import androidx.compose.material.icons.filled.ChatBubbleOutline
+import androidx.compose.material.icons.filled.DeleteOutline
+import androidx.compose.material.icons.filled.Language
+import androidx.compose.material.icons.filled.Menu
+import androidx.compose.material.icons.filled.Palette
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.PrivacyTip
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.ModalDrawerSheet
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.RadioButtonDefaults
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.example.counter.R
+import com.example.counter.group.FeedbackRepository
+import com.example.counter.group.GroupRepository
+import com.example.counter.settings.AppSettings
+import com.example.counter.settings.ThemeMode
+import com.example.counter.ui.theme.CardBackground
+import com.example.counter.ui.theme.DarkBackground
+import com.example.counter.ui.theme.LineColor
+import com.example.counter.ui.theme.OnAccent
+import com.example.counter.ui.theme.PrimaryNeon
+import com.example.counter.ui.theme.TextPrimary
+import com.example.counter.ui.theme.TextSecondary
+import kotlinx.coroutines.launch
+
+const val PRIVACY_URL = "https://zikirmatik-f05b2.web.app/gizlilik.html"
+
+/** Ekran başlıklarının solundaki ☰ butonu. */
+@Composable
+fun MenuButton(onClick: () -> Unit) {
+    IconButton(onClick = onClick) {
+        Icon(Icons.Default.Menu, contentDescription = stringResource(R.string.menu_title), tint = TextPrimary)
+    }
+}
+
+private fun appVersion(context: Context): String =
+    runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull() ?: ""
+
+/** ☰ menünün içeriği: profil, görünüm, dil, nasıl kullanılır, geri bildirim, gizlilik, hesap. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun AppMenuDrawer(onClose: () -> Unit) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var userName by remember { mutableStateOf(GroupRepository.userName(context)) }
+    var themeMode by remember { mutableStateOf(AppSettings.themeMode(context)) }
+
+    var showName by remember { mutableStateOf(false) }
+    var showTheme by remember { mutableStateOf(false) }
+    var showHowTo by remember { mutableStateOf(false) }
+    var showFeedback by remember { mutableStateOf(false) }
+    var confirmDelete by remember { mutableStateOf(false) }
+
+    ModalDrawerSheet(drawerContainerColor = DarkBackground) {
+        Column(
+            modifier = Modifier
+                .verticalScroll(rememberScrollState())
+                .padding(vertical = 16.dp)
+        ) {
+            Text(
+                text = "Zikirmatik",
+                fontSize = 26.sp,
+                color = TextPrimary,
+                modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp)
+            )
+            HorizontalDivider(color = LineColor, modifier = Modifier.padding(vertical = 8.dp))
+
+            MenuSection(stringResource(R.string.menu_section_profile))
+            MenuItem(
+                Icons.Default.Person,
+                stringResource(R.string.menu_profile),
+                userName?.takeIf { it.isNotBlank() } ?: stringResource(R.string.menu_profile_empty)
+            ) { showName = true }
+
+            MenuSection(stringResource(R.string.menu_section_app))
+            MenuItem(
+                Icons.Default.Palette,
+                stringResource(R.string.menu_theme),
+                stringResource(themeLabel(themeMode))
+            ) { showTheme = true }
+            MenuItem(Icons.Default.Language, stringResource(R.string.menu_language), stringResource(R.string.menu_language_desc)) {
+                val intent = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                    Intent(Settings.ACTION_APP_LOCALE_SETTINGS, Uri.fromParts("package", context.packageName, null))
+                } else {
+                    Intent(Settings.ACTION_LOCALE_SETTINGS)
+                }
+                runCatching { context.startActivity(intent) }
+            }
+            MenuItem(Icons.AutoMirrored.Filled.HelpOutline, stringResource(R.string.menu_howto), null) { showHowTo = true }
+
+            MenuSection(stringResource(R.string.menu_section_support))
+            MenuItem(Icons.Default.ChatBubbleOutline, stringResource(R.string.menu_feedback), stringResource(R.string.menu_feedback_desc)) {
+                showFeedback = true
+            }
+            MenuItem(Icons.Default.PrivacyTip, stringResource(R.string.menu_privacy), null) {
+                runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(PRIVACY_URL))) }
+            }
+
+            MenuSection(stringResource(R.string.menu_section_account))
+            MenuItem(Icons.Default.DeleteOutline, stringResource(R.string.account_delete), null) { confirmDelete = true }
+
+            Spacer(Modifier.height(24.dp))
+            Text(
+                text = stringResource(R.string.menu_version, appVersion(context)),
+                fontSize = 12.sp,
+                color = TextSecondary,
+                modifier = Modifier.padding(horizontal = 24.dp)
+            )
+        }
+    }
+
+    if (showName) {
+        var name by remember { mutableStateOf(userName.orEmpty()) }
+        AlertDialog(
+            onDismissRequest = { showName = false },
+            title = { Text(stringResource(R.string.name_title), color = TextPrimary, fontWeight = FontWeight.Bold) },
+            text = {
+                Column {
+                    Text(stringResource(R.string.name_desc), color = TextSecondary, fontSize = 14.sp)
+                    Spacer(Modifier.height(12.dp))
+                    OutlinedTextField(
+                        value = name,
+                        onValueChange = { name = it.take(30) },
+                        placeholder = { Text(stringResource(R.string.name_hint)) },
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words),
+                        colors = menuFieldColors()
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    showName = false
+                    val newName = name.trim()
+                    userName = newName
+                    scope.launch { runCatching { GroupRepository.renameUser(context, newName) } }
+                }, enabled = name.isNotBlank()) {
+                    Text(stringResource(R.string.save), color = PrimaryNeon, fontWeight = FontWeight.Bold)
+                }
+            },
+            dismissButton = { TextButton(onClick = { showName = false }) { Text(stringResource(R.string.cancel), color = TextSecondary) } },
+            containerColor = CardBackground
+        )
+    }
+
+    if (showTheme) {
+        AlertDialog(
+            onDismissRequest = { showTheme = false },
+            title = { Text(stringResource(R.string.menu_theme), color = TextPrimary, fontWeight = FontWeight.Bold) },
+            text = {
+                Column {
+                    ThemeMode.entries.forEach { mode ->
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable {
+                                    themeMode = mode
+                                    AppSettings.setThemeMode(context, mode)
+                                    showTheme = false
+                                }
+                                .padding(vertical = 4.dp)
+                        ) {
+                            RadioButton(
+                                selected = mode == themeMode,
+                                onClick = {
+                                    themeMode = mode
+                                    AppSettings.setThemeMode(context, mode)
+                                    showTheme = false
+                                },
+                                colors = RadioButtonDefaults.colors(selectedColor = PrimaryNeon)
+                            )
+                            Text(stringResource(themeLabel(mode)), color = TextPrimary, fontSize = 16.sp)
+                        }
+                    }
+                }
+            },
+            confirmButton = {},
+            containerColor = CardBackground
+        )
+    }
+
+    if (showHowTo) HowToSheet(onDismiss = { showHowTo = false })
+
+    if (showFeedback) {
+        FeedbackDialog(
+            onDismiss = { showFeedback = false },
+            onSend = { type, text ->
+                showFeedback = false
+                scope.launch {
+                    runCatching { FeedbackRepository.send(type, text, userName, appVersion(context)) }
+                        .onSuccess { Toast.makeText(context, R.string.feedback_sent, Toast.LENGTH_LONG).show() }
+                        .onFailure { Toast.makeText(context, R.string.network_error, Toast.LENGTH_LONG).show() }
+                }
+            }
+        )
+    }
+
+    if (confirmDelete) {
+        AlertDialog(
+            onDismissRequest = { confirmDelete = false },
+            title = { Text(stringResource(R.string.account_delete), color = TextPrimary, fontWeight = FontWeight.Bold) },
+            text = { Text(stringResource(R.string.account_delete_confirm), color = TextSecondary) },
+            confirmButton = {
+                TextButton(onClick = {
+                    confirmDelete = false
+                    scope.launch {
+                        runCatching { GroupRepository.deleteAccount(context) }
+                            .onSuccess {
+                                userName = null
+                                Toast.makeText(context, R.string.account_deleted, Toast.LENGTH_LONG).show()
+                                onClose()
+                            }
+                            .onFailure { Toast.makeText(context, R.string.network_error, Toast.LENGTH_LONG).show() }
+                    }
+                }) { Text(stringResource(R.string.task_menu_delete), color = PrimaryNeon, fontWeight = FontWeight.Bold) }
+            },
+            dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text(stringResource(R.string.cancel), color = TextSecondary) } },
+            containerColor = CardBackground
+        )
+    }
+}
+
+private fun themeLabel(mode: ThemeMode): Int = when (mode) {
+    ThemeMode.LIGHT -> R.string.theme_light
+    ThemeMode.DARK -> R.string.theme_dark
+    ThemeMode.SYSTEM -> R.string.theme_system
+}
+
+@Composable
+private fun menuFieldColors() = OutlinedTextFieldDefaults.colors(
+    focusedTextColor = TextPrimary,
+    unfocusedTextColor = TextPrimary,
+    focusedBorderColor = PrimaryNeon,
+    unfocusedBorderColor = LineColor,
+    cursorColor = PrimaryNeon,
+    focusedPlaceholderColor = TextSecondary,
+    unfocusedPlaceholderColor = TextSecondary
+)
+
+@Composable
+private fun MenuSection(title: String) {
+    Text(
+        text = title,
+        fontSize = 12.sp,
+        fontWeight = FontWeight.Bold,
+        color = TextSecondary,
+        modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 16.dp, bottom = 4.dp)
+    )
+}
+
+@Composable
+private fun MenuItem(icon: ImageVector, title: String, subtitle: String?, onClick: () -> Unit) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .padding(horizontal = 24.dp, vertical = 12.dp)
+    ) {
+        Icon(icon, contentDescription = null, tint = PrimaryNeon, modifier = Modifier.size(22.dp))
+        Spacer(Modifier.width(16.dp))
+        Column {
+            Text(title, fontSize = 16.sp, color = TextPrimary)
+            if (subtitle != null) Text(subtitle, fontSize = 13.sp, color = TextSecondary)
+        }
+    }
+}
+
+/** Nasıl kullanılır: kısa bölümler. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun HowToSheet(onDismiss: () -> Unit) {
+    val sections = listOf(
+        R.string.howto_1_t to R.string.howto_1_b,
+        R.string.howto_2_t to R.string.howto_2_b,
+        R.string.howto_3_t to R.string.howto_3_b,
+        R.string.howto_4_t to R.string.howto_4_b,
+        R.string.howto_5_t to R.string.howto_5_b
+    )
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        containerColor = DarkBackground
+    ) {
+        Column(
+            modifier = Modifier
+                .verticalScroll(rememberScrollState())
+                .padding(start = 24.dp, end = 24.dp, bottom = 32.dp)
+        ) {
+            Text(stringResource(R.string.menu_howto), fontSize = 22.sp, color = TextPrimary)
+            sections.forEachIndexed { i, (t, b) ->
+                Spacer(Modifier.height(18.dp))
+                Text("${i + 1}. " + stringResource(t), fontSize = 16.sp, fontWeight = FontWeight.Bold, color = PrimaryNeon)
+                Spacer(Modifier.height(4.dp))
+                Text(stringResource(b), fontSize = 15.sp, lineHeight = 22.sp, color = TextPrimary)
+            }
+        }
+    }
+}
+
+/** Geri bildirim: tür seç (eksik / öneri / talep) ve yaz. */
+@Composable
+private fun FeedbackDialog(onDismiss: () -> Unit, onSend: (type: String, text: String) -> Unit) {
+    val types = listOf("bug" to R.string.feedback_type_bug, "idea" to R.string.feedback_type_idea, "request" to R.string.feedback_type_request)
+    var type by remember { mutableStateOf("bug") }
+    var text by remember { mutableStateOf("") }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.menu_feedback), color = TextPrimary, fontWeight = FontWeight.Bold) },
+        text = {
+            Column {
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    types.forEach { (key, label) ->
+                        FilterChip(
+                            selected = type == key,
+                            onClick = { type = key },
+                            label = { Text(stringResource(label), fontSize = 13.sp) },
+                            colors = FilterChipDefaults.filterChipColors(
+                                containerColor = Color.Transparent,
+                                labelColor = TextSecondary,
+                                selectedContainerColor = PrimaryNeon,
+                                selectedLabelColor = OnAccent
+                            )
+                        )
+                    }
+                }
+                Spacer(Modifier.height(10.dp))
+                OutlinedTextField(
+                    value = text,
+                    onValueChange = { text = it.take(2000) },
+                    placeholder = { Text(stringResource(R.string.feedback_hint)) },
+                    minLines = 4,
+                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
+                    colors = menuFieldColors(),
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = { onSend(type, text) }, enabled = text.isNotBlank()) {
+                Text(stringResource(R.string.feedback_send), color = PrimaryNeon, fontWeight = FontWeight.Bold)
+            }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel), color = TextSecondary) } },
+        containerColor = CardBackground
+    )
+}

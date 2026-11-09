@@ -133,6 +133,7 @@ fun shareGroupInvite(context: Context, name: String, code: String) {
 @Composable
 fun GroupsScreen(
     modifier: Modifier = Modifier,
+    onOpenMenu: () -> Unit = {},
     incomingCode: String? = null,
     onIncomingHandled: () -> Unit = {},
     onStartTask: (DhikrTask) -> Unit
@@ -180,6 +181,8 @@ fun GroupsScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             item {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                MenuButton(onOpenMenu)
                 Column {
                     Text(
                         text = stringResource(R.string.groups_title),
@@ -188,6 +191,7 @@ fun GroupsScreen(
                         color = TextPrimary
                     )
                     Text(text = stringResource(R.string.groups_subtitle), fontSize = 13.sp, color = TextSecondary)
+                }
                 }
             }
             item {
@@ -249,16 +253,6 @@ fun GroupsScreen(
                     textAlign = TextAlign.Center,
                     modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
                 )
-            }
-            if (!userName.isNullOrBlank() || groupIds.isNotEmpty()) {
-                item {
-                    TextButton(
-                        onClick = { confirmDeleteAccount = true },
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Text(stringResource(R.string.account_delete), fontSize = 13.sp, color = TextSecondary)
-                    }
-                }
             }
         }
     }

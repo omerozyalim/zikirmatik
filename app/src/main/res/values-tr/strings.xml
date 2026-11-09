@@ -276,4 +276,40 @@
     <string name="task_completed_title">Görev tamamlandı ✓</string>
     <string name="task_next">Sıradaki göreve geçiliyor: %s</string>
     <string name="task_all_done">Bugünkü görevlerin tamamlandı 🤲</string>
+
+    <!-- Menü -->
+    <string name="menu_title">Menü</string>
+    <string name="menu_section_profile">PROFİL</string>
+    <string name="menu_profile">Adın</string>
+    <string name="menu_profile_empty">Henüz belirlenmedi</string>
+    <string name="menu_section_app">UYGULAMA</string>
+    <string name="menu_theme">Görünüm</string>
+    <string name="theme_light">Açık</string>
+    <string name="theme_dark">Koyu</string>
+    <string name="theme_system">Telefonla aynı</string>
+    <string name="menu_language">Dil</string>
+    <string name="menu_language_desc">Sadece bu uygulamanın dilini değiştir</string>
+    <string name="menu_howto">Nasıl kullanılır</string>
+    <string name="menu_section_support">DESTEK</string>
+    <string name="menu_feedback">Geri bildirim gönder</string>
+    <string name="menu_feedback_desc">Eksik bildir, öneri yap ya da talepte bulun</string>
+    <string name="menu_privacy">Gizlilik politikası</string>
+    <string name="menu_section_account">HESAP</string>
+    <string name="menu_version">Sürüm %s</string>
+    <string name="feedback_type_bug">Eksik</string>
+    <string name="feedback_type_idea">Öneri</string>
+    <string name="feedback_type_request">Talep</string>
+    <string name="feedback_hint">Buraya yaz…</string>
+    <string name="feedback_send">Gönder</string>
+    <string name="feedback_sent">Teşekkürler! Mesajın bize ulaştı.</string>
+    <string name="howto_1_t">Zikir çekmek</string>
+    <string name="howto_1_b">Büyük butona her basışın bir sayılır. “Tesbihleri gör” ile tavsiye edilen bir zikir seçebilirsin; Arapçası, okunuşu ve anlamı görünür, 🔊 ile dinleyebilirsin.</string>
+    <string name="howto_2_t">Hedef, geri al ve sıfırla</string>
+    <string name="howto_2_b">“Hedef”e dokunup bir sayı belirle; hedefe gelince telefon titrer. Yanlış mı bastın? “Geri al” bir tane azaltır, “Sıfırla” baştan başlatır.</string>
+    <string name="howto_3_t">Görevler</string>
+    <string name="howto_3_b">Görevler sekmesinde günlük, haftalık ya da aylık hedef koy. Hatırlatma saatinde bitmemişse bildirim gelir. Hedefe gelince sayaç durur ve sıradaki göreve geçer.</string>
+    <string name="howto_4_t">Gruplar</string>
+    <string name="howto_4_b">Grup kur ve davet linkini paylaş. Yöneticiler zikir ekler, herkesin görevlerine düşer. Kimin kaç tane çektiği görünmez; sadece “tamamladı” bilgisi ve grubun toplamı görünür.</string>
+    <string name="howto_5_t">Dil ve görünüm</string>
+    <string name="howto_5_b">Uygulama telefonunun dilinde açılır. Bu menüden sadece bu uygulamanın dilini değiştirebilir, açık ve koyu görünüm arasında geçiş yapabilirsin.</string>
 </resources>

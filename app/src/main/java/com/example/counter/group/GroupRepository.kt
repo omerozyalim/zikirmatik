@@ -106,6 +106,18 @@ object GroupRepository {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(KEY_NAME, name.trim()).apply()
     }
 
+    /** Adı değiştirir; üye olunan gruplardaki görünen ad da güncellenir. */
+    suspend fun renameUser(context: Context, name: String) {
+        setUserName(context, name)
+        val me = auth.currentUser?.uid ?: return
+        joinedIds.toList().forEach { gid ->
+            runCatching {
+                db.collection("groups").document(gid).collection("members").document(me)
+                    .update("name", name.trim()).await()
+            }
+        }
+    }
+
     val uid: String? get() = auth.currentUser?.uid
 
     suspend fun ensureSignedIn(): String {

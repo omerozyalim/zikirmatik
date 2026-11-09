@@ -28,7 +28,20 @@ private val DarkColorScheme = darkColorScheme(
     onSurface = TextPrimary
 )
 
-private val LightColorScheme = lightColorScheme(
+private fun appColorScheme(dark: Boolean) = (if (dark) darkColorScheme(
+    primary = PrimaryNeon,
+    secondary = AccentCyan,
+    background = DarkBackground,
+    surface = CardBackground,
+    onPrimary = OnAccent,
+    onSecondary = OnAccent,
+    onBackground = TextPrimary,
+    onSurface = TextPrimary,
+    surfaceVariant = SoftFill,
+    onSurfaceVariant = TextSecondary,
+    outline = LineColor,
+    outlineVariant = LineColor
+) else lightColorScheme(
     primary = PrimaryNeon,
     secondary = AccentCyan,
     tertiary = Pink40,
@@ -43,11 +56,11 @@ private val LightColorScheme = lightColorScheme(
     onSurfaceVariant = TextSecondary,
     outline = LineColor,
     outlineVariant = LineColor
-)
+))
 
 @Composable
 fun CounterTheme(
-    darkTheme: Boolean = false, // Klasik açık tema
+    darkTheme: Boolean = ThemeState.isDark.value, // Menüden seçilen tema
     dynamicColor: Boolean = false,
     content: @Composable () -> Unit
 ) {
@@ -56,8 +69,7 @@ fun CounterTheme(
             val context = LocalContext.current
             if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
         }
-        darkTheme -> DarkColorScheme
-        else -> LightColorScheme
+        else -> appColorScheme(darkTheme)
     }
     val view = LocalView.current
     if (!view.isInEditMode) {
