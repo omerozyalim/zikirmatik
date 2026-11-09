@@ -260,4 +260,6 @@
     <string name="group_create_button">Create</string>
     <string name="group_create_hint">Then add dhikrs and goals from the group page.</string>
     <string name="task_more_settings">Duration and reminder</string>
+    <string name="home_tasks">Your tasks</string>
+    <string name="home_quick">Start now</string>
 </resources>

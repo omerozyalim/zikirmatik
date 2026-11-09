@@ -278,4 +278,6 @@
     <string name="group_create_button">إنشاء</string>
     <string name="group_create_hint">بعد إنشاء المجموعة أضف الأذكار والأهداف من صفحة المجموعة.</string>
     <string name="task_more_settings">المدة والتذكير</string>
+    <string name="home_tasks">مهامك</string>
+    <string name="home_quick">ابدأ الآن</string>
 </resources>

@@ -251,4 +251,6 @@
     <string name="group_create_button">Buat</string>
     <string name="group_create_hint">Setelah grup dibuat, tambahkan zikir dan target dari halaman grup.</string>
     <string name="task_more_settings">Durasi dan pengingat</string>
+    <string name="home_tasks">Tugasmu</string>
+    <string name="home_quick">Mulai sekarang</string>
 </resources>

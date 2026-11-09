@@ -106,6 +106,7 @@ import com.example.counter.model.PresetDhikrRepository
 import com.example.counter.ui.RecommendedDhikrSheet
 import com.example.counter.ui.ActiveTaskBanner
 import com.example.counter.ui.AppRoot
+import com.example.counter.ui.HomeSuggestions
 import com.example.counter.tasks.ReminderScheduler
 import com.example.counter.tasks.TaskRepository
 import com.example.counter.ui.theme.CardBackground
@@ -407,6 +408,18 @@ fun CounterScreen(
                     )
                 }
             }
+            // Ana sayfa boş kalmasın: bitmemiş görevler + hızlı başlangıç
+            if (activeTask == null) {
+                HomeSuggestions(
+                    pendingTasks = allTasks.filter { it.isActive() && !it.isCurrentCompleted() }.take(3),
+                    onStartTask = { onActiveTaskChange(it.id) },
+                    onPickPreset = { preset ->
+                        selectedDhikrId = preset.id
+                        targetGoal = preset.targetCount
+                        count = 0
+                    }
+                )
+            }
         } else {
             SelectedDhikrCard(
                 dhikr = selectedDhikr,
@@ -498,7 +511,29 @@ fun CounterScreen(
                     }
                 }
 
-                // Sayı Ekranı
+                // Sayı + solda küçük, soluk "−1" (yanlışlıkla basılanları geri almak için)
+                Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                    if (count > 0) {
+                        Surface(
+                            onClick = {
+                                val task = TaskRepository.get(context, activeTaskId)?.takeIf { it.isActive() }
+                                val next = ((task?.currentCount() ?: count) - 1).coerceAtLeast(0)
+                                count = next
+                                if (task != null) TaskRepository.setCurrentCount(context, task.id, next)
+                            },
+                            shape = CircleShape,
+                            color = SoftFill,
+                            modifier = Modifier.align(Alignment.CenterStart).padding(start = 8.dp)
+                        ) {
+                            Text(
+                                text = "−1",
+                                fontSize = 13.sp,
+                                fontFamily = FontFamily.Default,
+                                color = TextSecondary,
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+                            )
+                        }
+                    }
                 Text(
                     text = numberFormatter.format(count),
                     fontSize = when {
@@ -513,6 +548,7 @@ fun CounterScreen(
                     lineHeight = 56.sp,
                     textAlign = TextAlign.Center
                 )
+                }
 
 
                 Spacer(modifier = Modifier.height(6.dp))

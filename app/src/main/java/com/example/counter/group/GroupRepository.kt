@@ -402,6 +402,10 @@ object GroupRepository {
     fun onLocalProgress(groupId: String, groupTaskId: String?, delta: Int, completedPeriod: Int?) {
         if (!::appContext.isInitialized) return
         val key = "$groupId|${groupTaskId ?: ""}"
+        if (delta < 0) {
+            // geri alma: henüz gönderilmemiş artıştan düş
+            pendingDelta[key]?.let { pendingDelta[key] = (it + delta).coerceAtLeast(0L) }
+        }
         if (delta > 0) {
             pendingDelta[key] = (pendingDelta[key] ?: 0L) + delta
             flushJobs[key]?.cancel()

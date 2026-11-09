@@ -259,4 +259,6 @@
     <string name="group_create_button">Kur</string>
     <string name="group_create_hint">Grubu kurduktan sonra zikirleri ve hedefleri grup sayfasından eklersin.</string>
     <string name="task_more_settings">Süre ve hatırlatma</string>
+    <string name="home_tasks">Görevlerin</string>
+    <string name="home_quick">Hemen başla</string>
 </resources>
