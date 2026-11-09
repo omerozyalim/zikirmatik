@@ -267,4 +267,12 @@
     <string name="group_add_dhikr">إضافة ذكر إلى المجموعة</string>
     <string name="group_dhikr_added">أُضيف الذكر. سيظهر في مهام جميع الأعضاء.</string>
     <string name="group_dhikrs">الأذكار</string>
+    <string name="group_edit_dhikr">تعديل الذكر</string>
+    <string name="group_delete_dhikr_confirm">سيُحذف هذا الذكر من المجموعة ومن مهام الجميع. هل أنت متأكد؟</string>
+    <string name="group_make_admin">تعيين مشرفًا</string>
+    <string name="group_remove_admin">إلغاء الإشراف</string>
+    <string name="group_role_owner">المؤسس</string>
+    <string name="group_role_admin">مشرف</string>
+    <string name="group_dhikr_updated">تم تحديث الذكر.</string>
+    <string name="group_no_dhikr">لا يوجد ذكر في هذه المجموعة بعد.</string>
 </resources>

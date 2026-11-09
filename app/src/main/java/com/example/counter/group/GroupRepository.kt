@@ -52,8 +52,12 @@ data class GroupInfo(
     val ownerName: String,
     val code: String,
     /** Eski gruplarda zikir grup belgesinin içindeydi. */
-    val legacyTask: GroupTask?
-)
+    val legacyTask: GroupTask?,
+    /** Kurucunun yönetici yaptığı üyeler (zikir ekler, düzenler, siler). */
+    val admins: List<String> = emptyList()
+) {
+    fun isAdmin(uid: String?): Boolean = uid != null && (uid == ownerId || uid in admins)
+}
 
 /** Grup üyesi: sadece isim ve hangi zikri bu dönem tamamladığı. Kaç tane çektiği hiç tutulmaz. */
 data class GroupMember(val uid: String, val name: String, val done: Map<String, Int>) {
@@ -178,9 +182,42 @@ object GroupRepository {
         db.collection("groups").document(groupId).collection("tasks").document().set(taskData(fields)).await()
     }
 
-    suspend fun removeGroupTask(groupId: String, taskId: String) {
+    private val legacyKeys = listOf(
+        "presetId", "customName", "target", "period", "durationPeriods", "startEpochDay", "reminderMinutes"
+    )
+
+    /** Zikri gruptan siler; herkesin görevlerinden de kalkar. */
+    suspend fun removeGroupTask(groupId: String, task: GroupTask) {
         ensureSignedIn()
-        db.collection("groups").document(groupId).collection("tasks").document(taskId).delete().await()
+        val groupRef = db.collection("groups").document(groupId)
+        if (task.id == null) {
+            // eski gruplarda zikir grup belgesinin içinde: o alanları sil
+            groupRef.update(legacyKeys.associateWith { FieldValue.delete() }).await()
+        } else {
+            groupRef.collection("tasks").document(task.id).delete().await()
+        }
+    }
+
+    /** Zikri düzenler (periyot değişmez, geçmiş bozulmasın). */
+    suspend fun updateGroupTask(groupId: String, task: GroupTask, f: TaskFields) {
+        ensureSignedIn()
+        val data = hashMapOf<String, Any?>(
+            "presetId" to f.presetId,
+            "customName" to f.customName,
+            "target" to f.target,
+            "durationPeriods" to f.durationPeriods,
+            "reminderMinutes" to f.reminderMinutes
+        )
+        val groupRef = db.collection("groups").document(groupId)
+        val ref = if (task.id == null) groupRef else groupRef.collection("tasks").document(task.id)
+        ref.update(data).await()
+    }
+
+    /** Kurucu bir üyeyi yönetici yapar ya da yöneticiliğini alır. */
+    suspend fun setAdmin(groupId: String, uid: String, admin: Boolean) {
+        ensureSignedIn()
+        db.collection("groups").document(groupId)
+            .update("admins", if (admin) FieldValue.arrayUnion(uid) else FieldValue.arrayRemove(uid)).await()
     }
 
     private suspend fun newUniqueCode(): String {
@@ -337,7 +374,8 @@ object GroupRepository {
             ownerId = getString("ownerId").orEmpty(),
             ownerName = getString("ownerName").orEmpty(),
             code = getString("code").orEmpty(),
-            legacyTask = legacy
+            legacyTask = legacy,
+            admins = (get("admins") as? List<*>)?.filterIsInstance<String>().orEmpty()
         )
     }
 

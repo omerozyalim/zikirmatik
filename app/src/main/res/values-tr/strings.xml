@@ -248,4 +248,12 @@
     <string name="group_add_dhikr">Gruba zikir ekle</string>
     <string name="group_dhikr_added">Zikir eklendi. Gruptaki herkesin görevlerine düşecek.</string>
     <string name="group_dhikrs">Zikirler</string>
+    <string name="group_edit_dhikr">Zikri düzenle</string>
+    <string name="group_delete_dhikr_confirm">Bu zikir gruptan ve herkesin görevlerinden silinecek. Emin misin?</string>
+    <string name="group_make_admin">Yönetici yap</string>
+    <string name="group_remove_admin">Yöneticiliği al</string>
+    <string name="group_role_owner">Kurucu</string>
+    <string name="group_role_admin">Yönetici</string>
+    <string name="group_dhikr_updated">Zikir güncellendi.</string>
+    <string name="group_no_dhikr">Bu grupta henüz zikir yok.</string>
 </resources>

@@ -27,6 +27,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.IconButton
 import androidx.compose.material.icons.filled.Groups
 import androidx.compose.material.icons.filled.RadioButtonUnchecked
@@ -150,6 +151,7 @@ fun GroupsScreen(
     var pendingAction by remember { mutableStateOf<String?>(null) } // isim girilince açılacak: "create" / "join"
     var shareAfterCreate by remember { mutableStateOf<String?>(null) }
     var addTaskToGroup by remember { mutableStateOf<String?>(null) }
+    var editingGroupTask by remember { mutableStateOf<GroupTask?>(null) }
 
     // Davet linkiyle gelindiyse: kod hazır, katılma penceresi açılır (isim yoksa önce isim)
     var prefillCode by remember { mutableStateOf("") }
@@ -329,6 +331,27 @@ fun GroupsScreen(
         )
     }
 
+    // Gruptaki zikri düzenle (yöneticiler)
+    editingGroupTask?.let { gt ->
+        TaskEditorSheet(
+            initial = gt.asTask(),
+            title = stringResource(R.string.group_edit_dhikr),
+            onDismiss = { editingGroupTask = null },
+            onSave = { presetId, customName, target, period, duration, reminder ->
+                editingGroupTask = null
+                scope.launch {
+                    runCatching {
+                        GroupRepository.updateGroupTask(
+                            gt.groupId, gt,
+                            GroupRepository.TaskFields(presetId, customName, target, period, duration, reminder)
+                        )
+                    }.onSuccess { toast(context, R.string.group_dhikr_updated) }
+                        .onFailure { toast(context, R.string.network_error) }
+                }
+            }
+        )
+    }
+
     if (showJoin) {
         JoinDialog(
             initialCode = prefillCode,
@@ -367,7 +390,7 @@ fun GroupsScreen(
 
     openGroupId?.let { id ->
         val info = infos[id]
-        if (info != null && addTaskToGroup == null) {
+        if (info != null && addTaskToGroup == null && editingGroupTask == null) {
             GroupDetailSheet(
                 info = info,
                 tasks = allTasks[id].orEmpty(),
@@ -379,12 +402,17 @@ fun GroupsScreen(
                     }
                 },
                 onAddDhikr = { addTaskToGroup = id },
+                onEditDhikr = { gt -> editingGroupTask = gt },
                 onRemoveDhikr = { gt ->
-                    gt.id?.let { tid ->
-                        scope.launch {
-                            runCatching { GroupRepository.removeGroupTask(id, tid) }
-                                .onFailure { toast(context, R.string.network_error) }
-                        }
+                    scope.launch {
+                        runCatching { GroupRepository.removeGroupTask(id, gt) }
+                            .onFailure { toast(context, R.string.network_error) }
+                    }
+                },
+                onSetAdmin = { uid, admin ->
+                    scope.launch {
+                        runCatching { GroupRepository.setAdmin(id, uid, admin) }
+                            .onFailure { toast(context, R.string.network_error) }
                     }
                 },
                 onLeaveOrDelete = { isOwner ->
@@ -457,7 +485,9 @@ private fun GroupDetailSheet(
     onDismiss: () -> Unit,
     onStart: (GroupTask) -> Unit,
     onAddDhikr: () -> Unit,
+    onEditDhikr: (GroupTask) -> Unit,
     onRemoveDhikr: (GroupTask) -> Unit,
+    onSetAdmin: (uid: String, admin: Boolean) -> Unit,
     onLeaveOrDelete: (isOwner: Boolean) -> Unit
 ) {
     val context = LocalContext.current
@@ -465,12 +495,17 @@ private fun GroupDetailSheet(
     val members = remember { mutableStateListOf<GroupMember>() }
     val me = GroupRepository.uid
     val isOwner = info.ownerId == me
+    // Üyeleri ve kimin tamamladığını sadece kurucu ve yöneticiler görür
+    val isAdmin = info.isAdmin(me)
     var confirm by remember { mutableStateOf(false) }
+    var deleteTask by remember { mutableStateOf<GroupTask?>(null) }
     val clipboard = LocalClipboardManager.current
 
-    DisposableEffect(info.id) {
-        val reg = GroupRepository.listenMembers(info.id) { list -> members.clear(); members.addAll(list) }
-        onDispose { reg.remove() }
+    DisposableEffect(info.id, isAdmin) {
+        val reg = if (isAdmin) {
+            GroupRepository.listenMembers(info.id) { list -> members.clear(); members.addAll(list) }
+        } else null
+        onDispose { reg?.remove() }
     }
 
     ModalBottomSheet(
@@ -517,9 +552,12 @@ private fun GroupDetailSheet(
                                     color = TextSecondary
                                 )
                             }
-                            if (isOwner && gt.id != null && tasks.size > 1) {
-                                IconButton(onClick = { onRemoveDhikr(gt) }) {
-                                    Icon(Icons.Default.Delete, contentDescription = null, tint = TextSecondary)
+                            if (isAdmin) {
+                                IconButton(onClick = { onEditDhikr(gt) }) {
+                                    Icon(Icons.Default.Edit, contentDescription = stringResource(R.string.group_edit_dhikr), tint = TextSecondary)
+                                }
+                                IconButton(onClick = { deleteTask = gt }) {
+                                    Icon(Icons.Default.Delete, contentDescription = stringResource(R.string.task_menu_delete), tint = TextSecondary)
                                 }
                             }
                         }
@@ -530,11 +568,13 @@ private fun GroupDetailSheet(
                             fontWeight = FontWeight.SemiBold,
                             color = PrimaryNeon
                         )
-                        Text(
-                            text = stringResource(R.string.group_done_count, done, members.size),
-                            fontSize = 13.sp,
-                            color = TextSecondary
-                        )
+                        if (isAdmin) {
+                            Text(
+                                text = stringResource(R.string.group_done_count, done, members.size),
+                                fontSize = 13.sp,
+                                color = TextSecondary
+                            )
+                        }
                         Spacer(Modifier.height(10.dp))
                         Button(
                             onClick = { onStart(gt) },
@@ -545,7 +585,11 @@ private fun GroupDetailSheet(
                     }
                 }
             }
-            if (isOwner) {
+            if (tasks.isEmpty()) {
+                Text(stringResource(R.string.group_no_dhikr), fontSize = 14.sp, color = TextSecondary,
+                    modifier = Modifier.padding(bottom = 10.dp))
+            }
+            if (isAdmin) {
                 OutlinedButton(
                     onClick = onAddDhikr,
                     shape = RoundedCornerShape(AppStyle.ButtonRadius),
@@ -559,7 +603,8 @@ private fun GroupDetailSheet(
                 }
             }
 
-            // Üyeler: sadece tamamladı (bu dönemin bütün zikirleri) / henüz değil
+            // Üyeler: sadece kurucu ve yöneticiler görür. Herkes için yalnızca tamamladı ✓ / henüz değil ○
+            if (isAdmin) {
             EditorLabel(stringResource(R.string.group_members))
             Surface(
                 shape = RoundedCornerShape(AppStyle.CardRadius),
@@ -571,16 +616,36 @@ private fun GroupDetailSheet(
                     members.forEachIndexed { i, m ->
                         if (i > 0) HorizontalDivider(color = LineColor)
                         val allDone = tasks.isNotEmpty() && tasks.all { m.completed(it) }
+                        val memberIsOwner = m.uid == info.ownerId
+                        val memberIsAdmin = m.uid in info.admins
                         Row(
-                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+                            modifier = Modifier.padding(start = 16.dp, end = 12.dp, top = 8.dp, bottom = 8.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text(
-                                text = m.name + if (m.uid == me) " " + stringResource(R.string.group_you) else "",
-                                fontSize = 15.sp,
-                                color = TextPrimary,
-                                modifier = Modifier.weight(1f)
-                            )
+                            Column(Modifier.weight(1f)) {
+                                Text(
+                                    text = m.name + if (m.uid == me) " " + stringResource(R.string.group_you) else "",
+                                    fontSize = 15.sp,
+                                    color = TextPrimary
+                                )
+                                if (memberIsOwner || memberIsAdmin) {
+                                    Text(
+                                        text = stringResource(if (memberIsOwner) R.string.group_role_owner else R.string.group_role_admin),
+                                        fontSize = 12.sp,
+                                        color = PrimaryNeon
+                                    )
+                                }
+                            }
+                            // Kurucu: diğer üyeleri yönetici yapar / yöneticiliğini alır
+                            if (isOwner && !memberIsOwner) {
+                                TextButton(onClick = { onSetAdmin(m.uid, !memberIsAdmin) }) {
+                                    Text(
+                                        text = stringResource(if (memberIsAdmin) R.string.group_remove_admin else R.string.group_make_admin),
+                                        fontSize = 12.sp,
+                                        color = if (memberIsAdmin) TextSecondary else PrimaryNeon
+                                    )
+                                }
+                            }
                             Icon(
                                 imageVector = if (allDone) Icons.Default.CheckCircle else Icons.Default.RadioButtonUnchecked,
                                 contentDescription = null,
@@ -590,6 +655,7 @@ private fun GroupDetailSheet(
                         }
                     }
                 }
+            }
             }
 
             // Davet: bu gruba özel link + kod
@@ -652,6 +718,22 @@ private fun GroupDetailSheet(
                 )
             }
         }
+    }
+
+    deleteTask?.let { gt ->
+        AlertDialog(
+            onDismissRequest = { deleteTask = null },
+            text = { Text(stringResource(R.string.group_delete_dhikr_confirm), color = TextPrimary) },
+            confirmButton = {
+                TextButton(onClick = { deleteTask = null; onRemoveDhikr(gt) }) {
+                    Text(stringResource(R.string.task_menu_delete), color = PrimaryNeon, fontWeight = FontWeight.Bold)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { deleteTask = null }) { Text(stringResource(R.string.cancel), color = TextSecondary) }
+            },
+            containerColor = CardBackground
+        )
     }
 
     if (confirm) {

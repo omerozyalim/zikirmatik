@@ -249,4 +249,12 @@
     <string name="group_add_dhikr">Add dhikr to group</string>
     <string name="group_dhikr_added">Dhikr added. It will appear in everyone\'s tasks.</string>
     <string name="group_dhikrs">Dhikrs</string>
+    <string name="group_edit_dhikr">Edit dhikr</string>
+    <string name="group_delete_dhikr_confirm">This dhikr will be removed from the group and from everyone\'s tasks. Are you sure?</string>
+    <string name="group_make_admin">Make admin</string>
+    <string name="group_remove_admin">Remove admin</string>
+    <string name="group_role_owner">Founder</string>
+    <string name="group_role_admin">Admin</string>
+    <string name="group_dhikr_updated">Dhikr updated.</string>
+    <string name="group_no_dhikr">There is no dhikr in this group yet.</string>
 </resources>
