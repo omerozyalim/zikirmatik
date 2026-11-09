@@ -312,4 +312,5 @@
     <string name="howto_4_b">Grup kur ve davet linkini paylaş. Yöneticiler zikir ekler, herkesin görevlerine düşer. Kimin kaç tane çektiği görünmez; sadece “tamamladı” bilgisi ve grubun toplamı görünür.</string>
     <string name="howto_5_t">Dil ve görünüm</string>
     <string name="howto_5_b">Uygulama telefonunun dilinde açılır. Bu menüden sadece bu uygulamanın dilini değiştirebilir, açık ve koyu görünüm arasında geçiş yapabilirsin.</string>
+    <string name="coming_soon">Yakında</string>
 </resources>

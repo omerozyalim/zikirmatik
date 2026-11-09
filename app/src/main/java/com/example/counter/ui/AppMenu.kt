@@ -22,6 +22,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.HelpOutline
 import androidx.compose.material.icons.filled.ChatBubbleOutline
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.Menu
@@ -108,12 +109,20 @@ fun AppMenuDrawer(onClose: () -> Unit) {
                 .verticalScroll(rememberScrollState())
                 .padding(vertical = 16.dp)
         ) {
-            Text(
-                text = "Zikirmatik",
-                fontSize = 26.sp,
-                color = TextPrimary,
-                modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp)
-            )
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.fillMaxWidth().padding(start = 24.dp, end = 8.dp)
+            ) {
+                Text(
+                    text = "Zikirmatik",
+                    fontSize = 26.sp,
+                    color = TextPrimary,
+                    modifier = Modifier.weight(1f)
+                )
+                IconButton(onClick = onClose) {
+                    Icon(Icons.Default.Close, contentDescription = stringResource(R.string.cd_close), tint = TextSecondary)
+                }
+            }
             HorizontalDivider(color = LineColor, modifier = Modifier.padding(vertical = 8.dp))
 
             MenuSection(stringResource(R.string.menu_section_profile))
@@ -127,16 +136,8 @@ fun AppMenuDrawer(onClose: () -> Unit) {
             MenuItem(
                 Icons.Default.Palette,
                 stringResource(R.string.menu_theme),
-                stringResource(themeLabel(themeMode))
+                stringResource(R.string.theme_light)
             ) { showTheme = true }
-            MenuItem(Icons.Default.Language, stringResource(R.string.menu_language), stringResource(R.string.menu_language_desc)) {
-                val intent = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                    Intent(Settings.ACTION_APP_LOCALE_SETTINGS, Uri.fromParts("package", context.packageName, null))
-                } else {
-                    Intent(Settings.ACTION_LOCALE_SETTINGS)
-                }
-                runCatching { context.startActivity(intent) }
-            }
             MenuItem(Icons.AutoMirrored.Filled.HelpOutline, stringResource(R.string.menu_howto), null) { showHowTo = true }
 
             MenuSection(stringResource(R.string.menu_section_support))
@@ -200,29 +201,24 @@ fun AppMenuDrawer(onClose: () -> Unit) {
             title = { Text(stringResource(R.string.menu_theme), color = TextPrimary, fontWeight = FontWeight.Bold) },
             text = {
                 Column {
-                    ThemeMode.entries.forEach { mode ->
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clickable {
-                                    themeMode = mode
-                                    AppSettings.setThemeMode(context, mode)
-                                    showTheme = false
-                                }
-                                .padding(vertical = 4.dp)
-                        ) {
-                            RadioButton(
-                                selected = mode == themeMode,
-                                onClick = {
-                                    themeMode = mode
-                                    AppSettings.setThemeMode(context, mode)
-                                    showTheme = false
-                                },
-                                colors = RadioButtonDefaults.colors(selectedColor = PrimaryNeon)
-                            )
-                            Text(stringResource(themeLabel(mode)), color = TextPrimary, fontSize = 16.sp)
-                        }
+                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                        RadioButton(
+                            selected = true,
+                            onClick = { showTheme = false },
+                            colors = RadioButtonDefaults.colors(selectedColor = PrimaryNeon)
+                        )
+                        Text(stringResource(R.string.theme_light), color = TextPrimary, fontSize = 16.sp)
+                    }
+                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                        RadioButton(selected = false, onClick = null, enabled = false)
+                        Text(stringResource(R.string.theme_dark), color = TextSecondary, fontSize = 16.sp)
+                        Spacer(Modifier.width(8.dp))
+                        Text(
+                            stringResource(R.string.coming_soon),
+                            fontSize = 12.sp,
+                            color = PrimaryNeon,
+                            fontWeight = FontWeight.SemiBold
+                        )
                     }
                 }
             },

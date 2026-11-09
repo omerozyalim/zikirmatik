@@ -27,10 +27,8 @@ object AppSettings {
     fun applyTheme(context: Context) {
         val systemDark = (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
             Configuration.UI_MODE_NIGHT_YES
-        ThemeState.isDark.value = when (themeMode(context)) {
-            ThemeMode.LIGHT -> false
-            ThemeMode.DARK -> true
-            ThemeMode.SYSTEM -> systemDark
-        }
+        // Koyu tema şimdilik kapalı ("Yakında"); her zaman açık tema
+        @Suppress("UNUSED_VARIABLE") val unused = systemDark
+        ThemeState.isDark.value = false
     }
 }

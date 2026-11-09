@@ -109,6 +109,7 @@ import com.example.counter.ui.ActiveTaskBanner
 import com.example.counter.ui.AppRoot
 import com.example.counter.ui.HomeSuggestions
 import kotlinx.coroutines.delay
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.material.icons.automirrored.filled.Undo
 import androidx.compose.material3.IconButton
 import com.example.counter.tasks.ReminderScheduler
@@ -289,103 +290,47 @@ fun CounterScreen(
             .padding(start = 24.dp, end = 24.dp, top = 4.dp, bottom = 16.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        // 1. Üst Bar: Başlık, Hedef Seçim Butonu ve Küçük Sıfırlama Butonu
+        // 1. Üst Bar: ☰ + başlık solda, hedef sağda (geri al / sıfırla aşağıda, +1 butonunun yanında)
         Row(
-            modifier = Modifier
-                .fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-            com.example.counter.ui.MenuButton(onOpenMenu)
-            Column {
+                com.example.counter.ui.MenuButton(onOpenMenu)
                 Text(
                     text = stringResource(R.string.title_counter),
                     fontSize = 24.sp,
                     fontWeight = FontWeight.Bold,
                     color = TextPrimary
                 )
-
-                // Hedef Ayarı Açılır Popup Butonu
-                Surface(
-                    onClick = { if (activeTask == null) showGoalDialog = true },
-                    shape = RoundedCornerShape(10.dp),
-                    color = CardBackground,
-                    border = BorderStroke(1.dp, LineColor),
-                    modifier = Modifier.padding(top = 4.dp)
-                ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Tune,
-                            contentDescription = stringResource(R.string.cd_set_goal),
-                            tint = TextSecondary,
-                            modifier = Modifier.size(14.dp)
-                        )
-                        Spacer(modifier = Modifier.size(6.dp))
-                        Text(
-                            text = stringResource(R.string.goal_label, numberFormatter.format(targetGoal)),
-                            fontSize = 13.sp,
-                            fontWeight = FontWeight.Medium,
-                            color = TextPrimary
-                        )
-                    }
-                }
             }
 
-            }
-
-            Row(verticalAlignment = Alignment.CenterVertically) {
-            // Yanlışlıkla basılanı geri al (−1)
-            if (count > 0) {
-                FilledTonalButton(
-                    onClick = {
-                        val task = TaskRepository.get(context, activeTaskId)?.takeIf { it.isActive() }
-                        val next = ((task?.currentCount() ?: count) - 1).coerceAtLeast(0)
-                        count = next
-                        if (task != null) TaskRepository.setCurrentCount(context, task.id, next)
-                    },
-                    colors = ButtonDefaults.filledTonalButtonColors(
-                        containerColor = SoftFill,
-                        contentColor = TextSecondary
-                    ),
-                    shape = RoundedCornerShape(12.dp),
-                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp)
+            // Hedef Ayarı Açılır Popup Butonu
+            Surface(
+                onClick = { if (activeTask == null) showGoalDialog = true },
+                shape = RoundedCornerShape(10.dp),
+                color = CardBackground,
+                border = BorderStroke(1.dp, LineColor)
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
                 ) {
                     Icon(
-                        imageVector = Icons.AutoMirrored.Filled.Undo,
-                        contentDescription = null,
-                        modifier = Modifier.size(16.dp)
+                        imageVector = Icons.Default.Tune,
+                        contentDescription = stringResource(R.string.cd_set_goal),
+                        tint = TextSecondary,
+                        modifier = Modifier.size(14.dp)
                     )
-                    Spacer(modifier = Modifier.size(4.dp))
-                    Text(text = stringResource(R.string.cd_undo), fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                    Spacer(modifier = Modifier.size(6.dp))
+                    Text(
+                        text = stringResource(R.string.goal_label, numberFormatter.format(targetGoal)),
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.Medium,
+                        color = TextPrimary
+                    )
                 }
-                Spacer(modifier = Modifier.size(6.dp))
-            }
-            // Küçük Sıfırlama Tuşu
-            FilledTonalButton(
-                onClick = { showResetDialog = true },
-                colors = ButtonDefaults.filledTonalButtonColors(
-                    containerColor = SoftFill,
-                    contentColor = TextSecondary
-                ),
-                shape = RoundedCornerShape(12.dp),
-                contentPadding = ButtonDefaults.ButtonWithIconContentPadding
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Refresh,
-                    contentDescription = null,
-                    modifier = Modifier.size(16.dp)
-                )
-                Spacer(modifier = Modifier.size(6.dp))
-                Text(
-                    text = stringResource(R.string.reset),
-                    fontSize = 13.sp,
-                    fontWeight = FontWeight.SemiBold
-                )
-            }
             }
         }
 
@@ -563,26 +508,51 @@ fun CounterScreen(
                 Spacer(modifier = Modifier.height(6.dp))
 
                 // EKRANIN ORTASINDA: BÜYÜK RENKSİZ TUŞ (+1)
-                BigCountButton(
-                    size = COUNT_BUTTON_SIZE,
-                    onClick = {
-                        // Görevdeyken adet her zaman kayıttan okunur: gün/hafta değişince kendiliğinden sıfırlanır
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.Center,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    // Geri al (−1): yanlışlıkla basılanı geri almak için
+                    SideAction(
+                        icon = Icons.AutoMirrored.Filled.Undo,
+                        label = stringResource(R.string.cd_undo),
+                        enabled = count > 0
+                    ) {
                         val task = TaskRepository.get(context, activeTaskId)?.takeIf { it.isActive() }
-                        // Görev hedefi dolduysa fazlası sayılmaz
-                        val locked = task != null && task.currentCount() >= task.target
-                        if (!locked) {
-                            val nextCount = (task?.currentCount() ?: count) + 1
-                            count = nextCount
-                            if (task != null && nextCount >= task.target) completedTaskId = task.id
-                            if (task != null) TaskRepository.setCurrentCount(context, task.id, nextCount)
+                        val next = ((task?.currentCount() ?: count) - 1).coerceAtLeast(0)
+                        count = next
+                        if (task != null) TaskRepository.setCurrentCount(context, task.id, next)
+                    }
+                    Spacer(modifier = Modifier.width(20.dp))
+                    BigCountButton(
+                        size = COUNT_BUTTON_SIZE,
+                        onClick = {
+                            // Görevdeyken adet her zaman kayıttan okunur: gün/hafta değişince kendiliğinden sıfırlanır
+                            val task = TaskRepository.get(context, activeTaskId)?.takeIf { it.isActive() }
+                            // Görev hedefi dolduysa fazlası sayılmaz
+                            val locked = task != null && task.currentCount() >= task.target
+                            if (!locked) {
+                                val nextCount = (task?.currentCount() ?: count) + 1
+                                count = nextCount
+                                if (task != null && nextCount >= task.target) completedTaskId = task.id
+                                if (task != null) TaskRepository.setCurrentCount(context, task.id, nextCount)
 
-                            // Normal basışlarda titreşim yok, sadece hedefte titrer
-                            if (targetGoal > 0 && nextCount == targetGoal) {
-                                triggerMilestoneVibration(context)
+                                // Normal basışlarda titreşim yok, sadece hedefte titrer
+                                if (targetGoal > 0 && nextCount == targetGoal) {
+                                    triggerMilestoneVibration(context)
+                                }
                             }
                         }
-                    }
-                )
+                    )
+                    Spacer(modifier = Modifier.width(20.dp))
+                    // Sıfırla (onay sorar)
+                    SideAction(
+                        icon = Icons.Default.Refresh,
+                        label = stringResource(R.string.reset),
+                        enabled = count > 0
+                    ) { showResetDialog = true }
+                }
             }
         }
     }
@@ -676,6 +646,40 @@ enum class DhikrTextTab(@StringRes val labelRes: Int) {
     TRANSLITERATION(R.string.tab_transliteration),
     ARABIC(R.string.tab_arabic),
     MEANING(R.string.tab_meaning)
+}
+
+/** +1 butonunun yanındaki küçük yuvarlak işlem (Geri al / Sıfırla): ikon + altında yazı. */
+@Composable
+private fun SideAction(icon: ImageVector, label: String, enabled: Boolean, onClick: () -> Unit) {
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier = Modifier.width(64.dp)
+    ) {
+        Surface(
+            onClick = onClick,
+            enabled = enabled,
+            shape = CircleShape,
+            color = SoftFill,
+            border = BorderStroke(1.dp, LineColor),
+            modifier = Modifier.size(48.dp)
+        ) {
+            Box(contentAlignment = Alignment.Center) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = label,
+                    tint = if (enabled) TextSecondary else LineColor,
+                    modifier = Modifier.size(20.dp)
+                )
+            }
+        }
+        Spacer(modifier = Modifier.height(4.dp))
+        Text(
+            text = label,
+            fontSize = 11.sp,
+            color = if (enabled) TextSecondary else LineColor,
+            maxLines = 1
+        )
+    }
 }
 
 /** +1 butonunun sabit boyutu (her zikirde aynı). */

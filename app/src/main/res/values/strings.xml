@@ -313,4 +313,5 @@
     <string name="howto_4_b">Create a group and share its invite link. Admins add dhikrs, and they appear in everyone\'s tasks. Nobody sees how many times anyone recited; only “done” and the group total are shown.</string>
     <string name="howto_5_t">Language and appearance</string>
     <string name="howto_5_b">The app opens in your phone\'s language. From this menu you can change the language of this app only and switch between light and dark appearance.</string>
+    <string name="coming_soon">Coming soon</string>
 </resources>
