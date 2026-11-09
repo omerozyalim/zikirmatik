@@ -40,19 +40,14 @@ import com.example.counter.ui.theme.TextPrimary
 import com.example.counter.ui.theme.TextSecondary
 import java.text.NumberFormat
 
-/** Ana sayfa boşken: bugün bitmemiş görevler + sık çekilen zikirlerle hızlı başlangıç. */
+/** Ana sayfa boşken: bugün bitmemiş görevler; görev yoksa tek satırlık sade yönlendirme. */
 @Composable
 fun HomeSuggestions(
     pendingTasks: List<DhikrTask>,
-    onStartTask: (DhikrTask) -> Unit,
-    onPickPreset: (PresetDhikr) -> Unit
+    onStartTask: (DhikrTask) -> Unit
 ) {
     val context = LocalContext.current
     val nf = remember { NumberFormat.getInstance() }
-    val quick = remember {
-        listOf("tevhid", "salavat", "tovbe", "sukur", "huzur", "saglik")
-            .mapNotNull { id -> PresetDhikrRepository.presets.find { it.id == id } }
-    }
 
     Column(Modifier.fillMaxWidth().padding(top = 20.dp)) {
         if (pendingTasks.isNotEmpty()) {
@@ -87,50 +82,15 @@ fun HomeSuggestions(
                     }
                 }
             }
-            Spacer(Modifier.height(12.dp))
-        }
-
-        SectionTitle(stringResource(R.string.home_quick))
-        quick.chunked(2).forEach { row ->
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp)
-            ) {
-                row.forEach { preset ->
-                    Surface(
-                        onClick = { onPickPreset(preset) },
-                        shape = RoundedCornerShape(14.dp),
-                        color = CardBackground,
-                        border = BorderStroke(1.dp, LineColor),
-                        modifier = Modifier.weight(1f)
-                    ) {
-                        Column(
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 12.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally
-                        ) {
-                            Text(
-                                text = preset.arabic,
-                                style = TextStyle(textDirection = TextDirection.Rtl),
-                                fontSize = 17.sp,
-                                color = TextPrimary,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                                textAlign = TextAlign.Center
-                            )
-                            Spacer(Modifier.height(4.dp))
-                            Text(
-                                text = stringResource(preset.titleRes),
-                                fontSize = 12.sp,
-                                color = TextSecondary,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                                textAlign = TextAlign.Center
-                            )
-                        }
-                    }
-                }
-                if (row.size == 1) Spacer(Modifier.weight(1f))
-            }
+        } else {
+            Text(
+                text = stringResource(R.string.home_hint),
+                fontSize = 14.sp,
+                lineHeight = 20.sp,
+                color = TextSecondary,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)
+            )
         }
     }
 }

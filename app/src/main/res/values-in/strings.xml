@@ -253,4 +253,6 @@
     <string name="task_more_settings">Durasi dan pengingat</string>
     <string name="home_tasks">Tugasmu</string>
     <string name="home_quick">Mulai sekarang</string>
+    <string name="home_hint">Pilih zikir di atas, atau langsung tekan tombol di bawah untuk mulai menghitung.</string>
+    <string name="cd_undo">Urungkan</string>
 </resources>
