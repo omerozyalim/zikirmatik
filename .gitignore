@@ -19,3 +19,4 @@ build/
 build-log.txt
 link-log.txt
 hosting/.firebase/
+Claude outputs/
