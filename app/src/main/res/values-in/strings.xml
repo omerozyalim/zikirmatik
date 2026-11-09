@@ -265,4 +265,7 @@
     <string name="account_delete">Hapus akun dan data saya</string>
     <string name="account_delete_confirm">Namamu, grup yang kamu buat, dan keanggotaan grupmu akan dihapus dari server kami. Tugas pribadimu tetap di ponsel ini. Tindakan ini tidak dapat dibatalkan.</string>
     <string name="account_deleted">Akun dan datamu telah dihapus.</string>
+    <string name="task_completed_title">Tugas selesai ✓</string>
+    <string name="task_next">Beralih ke tugas berikutnya: %s</string>
+    <string name="task_all_done">Tugas hari ini sudah selesai 🤲</string>
 </resources>

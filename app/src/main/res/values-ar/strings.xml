@@ -292,4 +292,7 @@
     <string name="account_delete">حذف حسابي وبياناتي</string>
     <string name="account_delete_confirm">سيُحذف اسمك والمجموعات التي أنشأتها وعضوياتك في المجموعات من خادمنا. تبقى مهامك الشخصية على هذا الهاتف. لا يمكن التراجع عن ذلك.</string>
     <string name="account_deleted">تم حذف حسابك وبياناتك.</string>
+    <string name="task_completed_title">اكتملت المهمة ✓</string>
+    <string name="task_next">الانتقال إلى المهمة التالية: %s</string>
+    <string name="task_all_done">اكتملت مهام اليوم 🤲</string>
 </resources>

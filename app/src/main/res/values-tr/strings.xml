@@ -273,4 +273,7 @@
     <string name="account_delete">Hesabımı ve verilerimi sil</string>
     <string name="account_delete_confirm">Adın, kurduğun gruplar ve grup üyeliklerin sunucumuzdan silinecek. Kişisel görevlerin bu telefonda kalır. Bu işlem geri alınamaz.</string>
     <string name="account_deleted">Hesabın ve verilerin silindi.</string>
+    <string name="task_completed_title">Görev tamamlandı ✓</string>
+    <string name="task_next">Sıradaki göreve geçiliyor: %s</string>
+    <string name="task_all_done">Bugünkü görevlerin tamamlandı 🤲</string>
 </resources>

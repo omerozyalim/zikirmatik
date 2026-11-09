@@ -274,4 +274,7 @@
     <string name="account_delete">Delete my account and data</string>
     <string name="account_delete_confirm">Your name, the groups you created and your group memberships will be deleted from our server. Your personal tasks stay on this phone. This cannot be undone.</string>
     <string name="account_deleted">Your account and data have been deleted.</string>
+    <string name="task_completed_title">Task completed ✓</string>
+    <string name="task_next">Moving to the next task: %s</string>
+    <string name="task_all_done">Today\'s tasks are done 🤲</string>
 </resources>

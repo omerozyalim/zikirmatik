@@ -108,6 +108,7 @@ import com.example.counter.ui.RecommendedDhikrSheet
 import com.example.counter.ui.ActiveTaskBanner
 import com.example.counter.ui.AppRoot
 import com.example.counter.ui.HomeSuggestions
+import kotlinx.coroutines.delay
 import androidx.compose.material.icons.automirrored.filled.Undo
 import androidx.compose.material3.IconButton
 import com.example.counter.tasks.ReminderScheduler
@@ -236,6 +237,29 @@ fun CounterScreen(
             count = task.currentCount()
         } else if (activeTaskId != null) {
             onActiveTaskChange(null)
+        }
+    }
+
+    // Görev hedefi dolunca: sayaç kilitlenir, "tamamlandı" gösterilir, birkaç saniye sonra
+    // sıradaki bitmemiş göreve geçilir (yoksa ana sayfaya dönülür).
+    var completedTaskId by remember { mutableStateOf<String?>(null) }
+    val nextPendingTask = allTasks.firstOrNull {
+        it.id != completedTaskId && it.isActive() && !it.isCurrentCompleted()
+    }
+    LaunchedEffect(completedTaskId) {
+        if (completedTaskId != null) {
+            delay(2800)
+            val next = TaskRepository.all(context).firstOrNull {
+                it.id != completedTaskId && it.isActive() && !it.isCurrentCompleted()
+            }
+            completedTaskId = null
+            if (next != null) {
+                onActiveTaskChange(next.id)
+            } else {
+                onActiveTaskChange(null)
+                selectedDhikrId = null
+                count = 0
+            }
         }
     }
 
@@ -458,7 +482,38 @@ fun CounterScreen(
             run {
                 // Hedefe ulaşıldığında gösterilen tebrik rozeti
                 AnimatedVisibility(
-                    visible = count >= targetGoal && targetGoal > 0,
+                    visible = completedTaskId != null,
+                    enter = fadeIn() + scaleIn(),
+                    exit = fadeOut() + scaleOut()
+                ) {
+                    Surface(
+                        color = PrimaryNeon,
+                        shape = RoundedCornerShape(16.dp),
+                        modifier = Modifier.padding(bottom = 8.dp)
+                    ) {
+                        Column(
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            modifier = Modifier.padding(horizontal = 20.dp, vertical = 10.dp)
+                        ) {
+                            Text(
+                                text = stringResource(R.string.task_completed_title),
+                                color = OnAccent,
+                                fontSize = 16.sp,
+                                fontWeight = FontWeight.Bold
+                            )
+                            Text(
+                                text = nextPendingTask?.let {
+                                    stringResource(R.string.task_next, com.example.counter.tasks.taskTitle(context, it))
+                                } ?: stringResource(R.string.task_all_done),
+                                color = OnAccent.copy(alpha = 0.9f),
+                                fontSize = 13.sp,
+                                textAlign = TextAlign.Center
+                            )
+                        }
+                    }
+                }
+                AnimatedVisibility(
+                    visible = completedTaskId == null && count >= targetGoal && targetGoal > 0,
                     enter = fadeIn() + scaleIn(),
                     exit = fadeOut() + scaleOut()
                 ) {
@@ -507,13 +562,18 @@ fun CounterScreen(
                     onClick = {
                         // Görevdeyken adet her zaman kayıttan okunur: gün/hafta değişince kendiliğinden sıfırlanır
                         val task = TaskRepository.get(context, activeTaskId)?.takeIf { it.isActive() }
-                        val nextCount = (task?.currentCount() ?: count) + 1
-                        count = nextCount
-                        if (task != null) TaskRepository.setCurrentCount(context, task.id, nextCount)
+                        // Görev hedefi dolduysa fazlası sayılmaz
+                        val locked = task != null && task.currentCount() >= task.target
+                        if (!locked) {
+                            val nextCount = (task?.currentCount() ?: count) + 1
+                            count = nextCount
+                            if (task != null && nextCount >= task.target) completedTaskId = task.id
+                            if (task != null) TaskRepository.setCurrentCount(context, task.id, nextCount)
 
-                        // Normal basışlarda titreşim yok, sadece hedefte titrer
-                        if (targetGoal > 0 && nextCount == targetGoal) {
-                            triggerMilestoneVibration(context)
+                            // Normal basışlarda titreşim yok, sadece hedefte titrer
+                            if (targetGoal > 0 && nextCount == targetGoal) {
+                                triggerMilestoneVibration(context)
+                            }
                         }
                     }
                 )
