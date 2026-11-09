@@ -275,4 +275,7 @@
     <string name="group_role_admin">مشرف</string>
     <string name="group_dhikr_updated">تم تحديث الذكر.</string>
     <string name="group_no_dhikr">لا يوجد ذكر في هذه المجموعة بعد.</string>
+    <string name="group_create_button">إنشاء</string>
+    <string name="group_create_hint">بعد إنشاء المجموعة أضف الأذكار والأهداف من صفحة المجموعة.</string>
+    <string name="task_more_settings">المدة والتذكير</string>
 </resources>

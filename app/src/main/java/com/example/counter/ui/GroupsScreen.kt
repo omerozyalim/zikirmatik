@@ -264,46 +264,20 @@ fun GroupsScreen(
         )
     }
 
+    // Grup kur: sadece grup adı
     if (showCreate) {
-        var groupName by remember { mutableStateOf("") }
-        TaskEditorSheet(
-            initial = null,
-            title = stringResource(R.string.groups_create),
-            saveLabel = stringResource(R.string.groups_create),
-            extraValid = groupName.isNotBlank(),
-            headerContent = {
-                EditorLabel(stringResource(R.string.group_name_label))
-                OutlinedTextField(
-                    value = groupName,
-                    onValueChange = { groupName = it.take(40) },
-                    placeholder = { Text(stringResource(R.string.group_name_hint)) },
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
-                    colors = fieldColors(),
-                    modifier = Modifier.fillMaxWidth()
-                )
-                Text(
-                    text = stringResource(R.string.group_first_dhikr_hint),
-                    fontSize = 12.sp,
-                    color = TextSecondary,
-                    modifier = Modifier.padding(top = 6.dp)
-                )
-            },
+        CreateGroupDialog(
             onDismiss = { showCreate = false },
-            onSave = { presetId, customName, target, period, duration, reminder ->
+            onCreate = { groupName ->
                 showCreate = false
                 busy = true
                 scope.launch {
-                    runCatching {
-                        GroupRepository.createGroup(
-                            context, groupName,
-                            GroupRepository.TaskFields(presetId, customName, target, period, duration, reminder)
-                        )
-                    }.onSuccess { id ->
-                        openGroupId = id
-                        shareAfterCreate = id
-                        toast(context, R.string.group_created)
-                    }.onFailure { toast(context, R.string.network_error) }
+                    runCatching { GroupRepository.createGroup(context, groupName) }
+                        .onSuccess { id ->
+                            openGroupId = id
+                            shareAfterCreate = id
+                            toast(context, R.string.group_created)
+                        }.onFailure { toast(context, R.string.network_error) }
                     busy = false
                 }
             }
@@ -760,6 +734,39 @@ private fun GroupDetailSheet(
             containerColor = CardBackground
         )
     }
+}
+
+@Composable
+private fun CreateGroupDialog(onDismiss: () -> Unit, onCreate: (String) -> Unit) {
+    var name by remember { mutableStateOf("") }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.groups_create), color = TextPrimary, fontWeight = FontWeight.Bold) },
+        text = {
+            Column {
+                OutlinedTextField(
+                    value = name,
+                    onValueChange = { name = it.take(40) },
+                    label = { Text(stringResource(R.string.group_name_label)) },
+                    placeholder = { Text(stringResource(R.string.group_name_hint)) },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
+                    colors = fieldColors()
+                )
+                Spacer(Modifier.height(8.dp))
+                Text(stringResource(R.string.group_create_hint), fontSize = 13.sp, color = TextSecondary)
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = { onCreate(name.trim()) }, enabled = name.isNotBlank()) {
+                Text(stringResource(R.string.group_create_button), color = PrimaryNeon, fontWeight = FontWeight.Bold)
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel), color = TextSecondary) }
+        },
+        containerColor = CardBackground
+    )
 }
 
 @Composable

@@ -256,4 +256,7 @@
     <string name="group_role_admin">Yönetici</string>
     <string name="group_dhikr_updated">Zikir güncellendi.</string>
     <string name="group_no_dhikr">Bu grupta henüz zikir yok.</string>
+    <string name="group_create_button">Kur</string>
+    <string name="group_create_hint">Grubu kurduktan sonra zikirleri ve hedefleri grup sayfasından eklersin.</string>
+    <string name="task_more_settings">Süre ve hatırlatma</string>
 </resources>

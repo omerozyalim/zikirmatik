@@ -150,13 +150,12 @@ object GroupRepository {
         "createdAt" to FieldValue.serverTimestamp()
     )
 
-    // ---- Grup kur (ilk zikriyle) ----
-    suspend fun createGroup(context: Context, groupName: String, first: TaskFields): String {
+    // ---- Grup kur: sadece isim; zikirleri sonra yöneticiler ekler ----
+    suspend fun createGroup(context: Context, groupName: String): String {
         val me = ensureSignedIn()
         val myName = userName(context).orEmpty()
         val code = newUniqueCode()
         val groupRef = db.collection("groups").document()
-        val taskRef = groupRef.collection("tasks").document()
         db.runBatch { b ->
             b.set(
                 groupRef, hashMapOf(
@@ -168,7 +167,6 @@ object GroupRepository {
                     "createdAt" to FieldValue.serverTimestamp()
                 )
             )
-            b.set(taskRef, taskData(first))
             b.set(db.collection("codes").document(code), mapOf("groupId" to groupRef.id))
             b.set(groupRef.collection("members").document(me), memberData(myName))
         }.await()

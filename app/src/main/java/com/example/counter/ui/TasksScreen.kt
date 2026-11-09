@@ -31,6 +31,9 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.ArrowDropDown
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.Alarm
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
@@ -618,6 +621,8 @@ internal fun TaskEditorSheet(
     var reminderOn by rememberSaveable { mutableStateOf(initial == null || initial.reminderMinutes != null) }
     var reminderMinutes by rememberSaveable { mutableIntStateOf(initial?.reminderMinutes ?: (21 * 60)) }
     var showTimePicker by remember { mutableStateOf(false) }
+    var pickerOpen by remember { mutableStateOf(false) }
+    var showMore by rememberSaveable { mutableStateOf(initial != null) }
 
     val target = targetText.toIntOrNull()?.takeIf { it > 0 }
     val duration: Int? = when (durationSel) {
@@ -664,24 +669,57 @@ internal fun TaskEditorSheet(
             )
             headerContent?.invoke()
 
-            // 1. Zikir
+            // 1. Zikir: tek satır seçici (dokununca liste açılır, en altta "Kendim yazayım")
             EditorLabel(stringResource(R.string.task_section_dhikr))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FilterChip(
-                    selected = !useCustom,
-                    onClick = { useCustom = false },
-                    label = { Text(stringResource(R.string.task_dhikr_preset)) },
-                    colors = chipColors
-                )
-                FilterChip(
-                    selected = useCustom,
-                    onClick = { useCustom = true },
-                    label = { Text(stringResource(R.string.task_dhikr_custom)) },
-                    colors = chipColors
-                )
+            Box {
+                Surface(
+                    onClick = { pickerOpen = true },
+                    shape = RoundedCornerShape(12.dp),
+                    color = CardBackground,
+                    border = BorderStroke(1.dp, Color(0xFFE6E0D6)),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = if (useCustom) stringResource(R.string.task_dhikr_custom)
+                            else stringResource(presets.first { it.id == presetId }.titleRes),
+                            fontSize = 16.sp,
+                            color = TextPrimary,
+                            modifier = Modifier.weight(1f),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                        Icon(Icons.Default.ArrowDropDown, null, tint = TextSecondary)
+                    }
+                }
+                DropdownMenu(
+                    expanded = pickerOpen,
+                    onDismissRequest = { pickerOpen = false },
+                    containerColor = CardBackground
+                ) {
+                    presets.forEach { preset ->
+                        DropdownMenuItem(
+                            text = { Text(stringResource(preset.titleRes), color = TextPrimary) },
+                            onClick = {
+                                pickerOpen = false
+                                useCustom = false
+                                presetId = preset.id
+                                if (!isEditing && period == TaskPeriod.DAILY) targetText = preset.targetCount.toString()
+                            }
+                        )
+                    }
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.task_dhikr_custom), color = PrimaryNeon, fontWeight = FontWeight.SemiBold) },
+                        leadingIcon = { Icon(Icons.Default.Edit, null, tint = PrimaryNeon) },
+                        onClick = { pickerOpen = false; useCustom = true }
+                    )
+                }
             }
-            Spacer(Modifier.height(8.dp))
             if (useCustom) {
+                Spacer(Modifier.height(8.dp))
                 OutlinedTextField(
                     value = customName,
                     onValueChange = { customName = it.take(60) },
@@ -690,25 +728,6 @@ internal fun TaskEditorSheet(
                     colors = fieldColors,
                     modifier = Modifier.fillMaxWidth()
                 )
-            } else {
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    presets.forEach { preset ->
-                        FilterChip(
-                            selected = preset.id == presetId,
-                            onClick = {
-                                presetId = preset.id
-                                if (!isEditing && period == TaskPeriod.DAILY) targetText = preset.targetCount.toString()
-                            },
-                            label = { Text(stringResource(preset.titleRes), maxLines = 1) },
-                            colors = FilterChipDefaults.filterChipColors(
-                                containerColor = Color.Transparent,
-                                labelColor = TextSecondary,
-                                selectedContainerColor = PrimaryNeon,
-                                selectedLabelColor = OnAccent
-                            )
-                        )
-                    }
-                }
             }
 
             // 2. Periyot (düzenlerken sabit)
@@ -783,6 +802,20 @@ internal fun TaskEditorSheet(
                 modifier = Modifier.fillMaxWidth()
             )
 
+            // Süre ve hatırlatma: varsayılanlar yeterli (süresiz, 21:00); istersen aç
+            Spacer(Modifier.height(12.dp))
+            TextButton(onClick = { showMore = !showMore }) {
+                Text(
+                    text = stringResource(R.string.task_more_settings),
+                    color = PrimaryNeon,
+                    fontWeight = FontWeight.SemiBold
+                )
+                Icon(
+                    if (showMore) Icons.Default.KeyboardArrowUp else Icons.Default.KeyboardArrowDown,
+                    null, tint = PrimaryNeon
+                )
+            }
+            if (showMore) {
             // 4. Süre
             EditorLabel(stringResource(R.string.task_section_duration))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -848,6 +881,8 @@ internal fun TaskEditorSheet(
                         fontWeight = FontWeight.Bold
                     )
                 }
+            }
+
             }
 
             Spacer(Modifier.height(20.dp))
