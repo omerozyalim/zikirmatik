@@ -286,4 +286,7 @@
     <string name="home_welcome_title">ابدأ ذكرك</string>
     <string name="home_welcome_text">اختر أحد الأذكار المقترحة، أو اضغط الزر في الأسفل لتبدأ العدّ مباشرة.</string>
     <string name="home_welcome_button">عرض الأذكار</string>
+    <string name="group_rename">تغيير اسم المجموعة</string>
+    <string name="group_kick">إزالة من المجموعة</string>
+    <string name="group_kick_confirm">هل تريد إزالة %s من المجموعة؟</string>
 </resources>

@@ -268,4 +268,7 @@
     <string name="home_welcome_title">Start your dhikr</string>
     <string name="home_welcome_text">Choose one of the recommended dhikrs, or just tap the button below to start counting.</string>
     <string name="home_welcome_button">See dhikrs</string>
+    <string name="group_rename">Rename group</string>
+    <string name="group_kick">Remove from group</string>
+    <string name="group_kick_confirm">Remove %s from the group?</string>
 </resources>

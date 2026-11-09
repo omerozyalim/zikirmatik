@@ -211,7 +211,23 @@ object GroupRepository {
         ref.update(data).await()
     }
 
-    /** Kurucu bir üyeyi yönetici yapar ya da yöneticiliğini alır. */
+    /** Yönetici bir üyeyi gruptan çıkarır (kurucu çıkarılamaz). */
+    suspend fun removeMember(groupId: String, uid: String) {
+        ensureSignedIn()
+        db.collection("groups").document(groupId).collection("members").document(uid).delete().await()
+        // yöneticiyse yöneticilikten de düşsün
+        runCatching {
+            db.collection("groups").document(groupId).update("admins", FieldValue.arrayRemove(uid)).await()
+        }
+    }
+
+    /** Yönetici grubun adını değiştirir (grup kapanmadan). */
+    suspend fun renameGroup(groupId: String, name: String) {
+        ensureSignedIn()
+        db.collection("groups").document(groupId).update("name", name.trim()).await()
+    }
+
+    /** Kurucu ya da bir yönetici, bir üyeyi yönetici yapar ya da yöneticiliğini alır. */
     suspend fun setAdmin(groupId: String, uid: String, admin: Boolean) {
         ensureSignedIn()
         db.collection("groups").document(groupId)
@@ -305,7 +321,12 @@ object GroupRepository {
                 .sortedBy { it.startEpochDay }
             publish(groupId)
         }
-        listeners[groupId] = listOf(groupReg, tasksReg)
+        // Kendi üyelik kaydım: gruptan çıkarıldıysam grup ve görevleri telefonumdan kalksın
+        val me = auth.currentUser?.uid
+        val selfReg = if (me != null) ref.collection("members").document(me).addSnapshotListener { snap, err ->
+            if (err == null && snap != null && !snap.exists() && !snap.metadata.isFromCache) removeLocal(groupId)
+        } else null
+        listeners[groupId] = listOfNotNull(groupReg, tasksReg, selfReg)
     }
 
     private fun publish(groupId: String) {

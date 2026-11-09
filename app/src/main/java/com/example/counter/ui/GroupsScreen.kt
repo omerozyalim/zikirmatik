@@ -28,6 +28,7 @@ import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.PersonRemove
 import androidx.compose.material3.IconButton
 import androidx.compose.material.icons.filled.Groups
 import androidx.compose.material.icons.filled.RadioButtonUnchecked
@@ -383,6 +384,18 @@ fun GroupsScreen(
                             .onFailure { toast(context, R.string.network_error) }
                     }
                 },
+                onRemoveMember = { uid ->
+                    scope.launch {
+                        runCatching { GroupRepository.removeMember(id, uid) }
+                            .onFailure { toast(context, R.string.network_error) }
+                    }
+                },
+                onRename = { newName ->
+                    scope.launch {
+                        runCatching { GroupRepository.renameGroup(id, newName) }
+                            .onFailure { toast(context, R.string.network_error) }
+                    }
+                },
                 onSetAdmin = { uid, admin ->
                     scope.launch {
                         runCatching { GroupRepository.setAdmin(id, uid, admin) }
@@ -462,6 +475,8 @@ private fun GroupDetailSheet(
     onEditDhikr: (GroupTask) -> Unit,
     onRemoveDhikr: (GroupTask) -> Unit,
     onSetAdmin: (uid: String, admin: Boolean) -> Unit,
+    onRename: (String) -> Unit,
+    onRemoveMember: (uid: String) -> Unit,
     onLeaveOrDelete: (isOwner: Boolean) -> Unit
 ) {
     val context = LocalContext.current
@@ -473,6 +488,8 @@ private fun GroupDetailSheet(
     val isAdmin = info.isAdmin(me)
     var confirm by remember { mutableStateOf(false) }
     var deleteTask by remember { mutableStateOf<GroupTask?>(null) }
+    var renaming by remember { mutableStateOf(false) }
+    var kickMember by remember { mutableStateOf<GroupMember?>(null) }
     val clipboard = LocalClipboardManager.current
 
     DisposableEffect(info.id, isAdmin) {
@@ -493,7 +510,21 @@ private fun GroupDetailSheet(
                 .verticalScroll(rememberScrollState())
                 .padding(start = 24.dp, end = 24.dp, bottom = 32.dp)
         ) {
-            Text(info.name, fontSize = 22.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    info.name,
+                    fontSize = 22.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = TextPrimary,
+                    modifier = Modifier.weight(1f, fill = false)
+                )
+                // Yöneticiler grup adını değiştirebilir
+                if (isAdmin) {
+                    IconButton(onClick = { renaming = true }) {
+                        Icon(Icons.Default.Edit, contentDescription = stringResource(R.string.group_rename), tint = TextSecondary, modifier = Modifier.size(20.dp))
+                    }
+                }
+            }
             Text(
                 text = if (isOwner) stringResource(R.string.group_owner_me)
                 else stringResource(R.string.group_owner, info.ownerName),
@@ -610,13 +641,24 @@ private fun GroupDetailSheet(
                                     )
                                 }
                             }
-                            // Kurucu: diğer üyeleri yönetici yapar / yöneticiliğini alır
-                            if (isOwner && !memberIsOwner) {
+                            // Kurucu ve yöneticiler: diğer üyeleri yönetici yapar / yöneticiliğini alır
+                            if (isAdmin && !memberIsOwner && m.uid != me) {
                                 TextButton(onClick = { onSetAdmin(m.uid, !memberIsAdmin) }) {
                                     Text(
                                         text = stringResource(if (memberIsAdmin) R.string.group_remove_admin else R.string.group_make_admin),
                                         fontSize = 12.sp,
                                         color = if (memberIsAdmin) TextSecondary else PrimaryNeon
+                                    )
+                                }
+                            }
+                            // Yöneticiler kurucu dışındaki üyeleri gruptan çıkarabilir
+                            if (isAdmin && !memberIsOwner && m.uid != me) {
+                                IconButton(onClick = { kickMember = m }) {
+                                    Icon(
+                                        Icons.Default.PersonRemove,
+                                        contentDescription = stringResource(R.string.group_kick),
+                                        tint = TextSecondary,
+                                        modifier = Modifier.size(20.dp)
                                     )
                                 }
                             }
@@ -692,6 +734,50 @@ private fun GroupDetailSheet(
                 )
             }
         }
+    }
+
+    kickMember?.let { m ->
+        AlertDialog(
+            onDismissRequest = { kickMember = null },
+            text = { Text(stringResource(R.string.group_kick_confirm, m.name), color = TextPrimary) },
+            confirmButton = {
+                TextButton(onClick = { kickMember = null; onRemoveMember(m.uid) }) {
+                    Text(stringResource(R.string.group_kick), color = PrimaryNeon, fontWeight = FontWeight.Bold)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { kickMember = null }) { Text(stringResource(R.string.cancel), color = TextSecondary) }
+            },
+            containerColor = CardBackground
+        )
+    }
+
+    if (renaming) {
+        var newName by remember { mutableStateOf(info.name) }
+        AlertDialog(
+            onDismissRequest = { renaming = false },
+            title = { Text(stringResource(R.string.group_rename), color = TextPrimary, fontWeight = FontWeight.Bold) },
+            text = {
+                OutlinedTextField(
+                    value = newName,
+                    onValueChange = { newName = it.take(40) },
+                    label = { Text(stringResource(R.string.group_name_label)) },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
+                    colors = fieldColors()
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = { renaming = false; onRename(newName) },
+                    enabled = newName.isNotBlank() && newName.trim() != info.name
+                ) { Text(stringResource(R.string.save), color = PrimaryNeon, fontWeight = FontWeight.Bold) }
+            },
+            dismissButton = {
+                TextButton(onClick = { renaming = false }) { Text(stringResource(R.string.cancel), color = TextSecondary) }
+            },
+            containerColor = CardBackground
+        )
     }
 
     deleteTask?.let { gt ->

@@ -259,4 +259,7 @@
     <string name="home_welcome_title">Mulai berzikir</string>
     <string name="home_welcome_text">Pilih salah satu zikir yang dianjurkan, atau langsung tekan tombol di bawah untuk mulai menghitung.</string>
     <string name="home_welcome_button">Lihat zikir</string>
+    <string name="group_rename">Ubah nama grup</string>
+    <string name="group_kick">Keluarkan dari grup</string>
+    <string name="group_kick_confirm">Keluarkan %s dari grup?</string>
 </resources>
