@@ -262,4 +262,7 @@
     <string name="group_rename">Ubah nama grup</string>
     <string name="group_kick">Keluarkan dari grup</string>
     <string name="group_kick_confirm">Keluarkan %s dari grup?</string>
+    <string name="account_delete">Hapus akun dan data saya</string>
+    <string name="account_delete_confirm">Namamu, grup yang kamu buat, dan keanggotaan grupmu akan dihapus dari server kami. Tugas pribadimu tetap di ponsel ini. Tindakan ini tidak dapat dibatalkan.</string>
+    <string name="account_deleted">Akun dan datamu telah dihapus.</string>
 </resources>

@@ -261,4 +261,7 @@
         <item quantity="many">месяцев</item>
         <item quantity="other">месяцев</item>
     </plurals>
+    <string name="account_delete">Удалить мой аккаунт и данные</string>
+    <string name="account_delete_confirm">Ваше имя, созданные вами группы и участие в группах будут удалены с нашего сервера. Личные задачи останутся на этом телефоне. Это действие нельзя отменить.</string>
+    <string name="account_deleted">Ваш аккаунт и данные удалены.</string>
 </resources>

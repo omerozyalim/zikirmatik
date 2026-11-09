@@ -270,4 +270,7 @@
     <string name="group_rename">Grup adını değiştir</string>
     <string name="group_kick">Gruptan çıkar</string>
     <string name="group_kick_confirm">%s gruptan çıkarılsın mı?</string>
+    <string name="account_delete">Hesabımı ve verilerimi sil</string>
+    <string name="account_delete_confirm">Adın, kurduğun gruplar ve grup üyeliklerin sunucumuzdan silinecek. Kişisel görevlerin bu telefonda kalır. Bu işlem geri alınamaz.</string>
+    <string name="account_deleted">Hesabın ve verilerin silindi.</string>
 </resources>

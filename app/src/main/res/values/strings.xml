@@ -271,4 +271,7 @@
     <string name="group_rename">Rename group</string>
     <string name="group_kick">Remove from group</string>
     <string name="group_kick_confirm">Remove %s from the group?</string>
+    <string name="account_delete">Delete my account and data</string>
+    <string name="account_delete_confirm">Your name, the groups you created and your group memberships will be deleted from our server. Your personal tasks stay on this phone. This cannot be undone.</string>
+    <string name="account_deleted">Your account and data have been deleted.</string>
 </resources>

@@ -152,6 +152,7 @@ fun GroupsScreen(
     var pendingAction by remember { mutableStateOf<String?>(null) } // isim girilince açılacak: "create" / "join"
     var shareAfterCreate by remember { mutableStateOf<String?>(null) }
     var addTaskToGroup by remember { mutableStateOf<String?>(null) }
+    var confirmDeleteAccount by remember { mutableStateOf(false) }
     var editingGroupTask by remember { mutableStateOf<GroupTask?>(null) }
 
     // Davet linkiyle gelindiyse: kod hazır, katılma penceresi açılır (isim yoksa önce isim)
@@ -249,7 +250,45 @@ fun GroupsScreen(
                     modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
                 )
             }
+            if (!userName.isNullOrBlank() || groupIds.isNotEmpty()) {
+                item {
+                    TextButton(
+                        onClick = { confirmDeleteAccount = true },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(stringResource(R.string.account_delete), fontSize = 13.sp, color = TextSecondary)
+                    }
+                }
+            }
         }
+    }
+
+    // Hesabı ve verileri silme (Google Play şartı)
+    if (confirmDeleteAccount) {
+        AlertDialog(
+            onDismissRequest = { confirmDeleteAccount = false },
+            title = { Text(stringResource(R.string.account_delete), color = TextPrimary, fontWeight = FontWeight.Bold) },
+            text = { Text(stringResource(R.string.account_delete_confirm), color = TextSecondary) },
+            confirmButton = {
+                TextButton(onClick = {
+                    confirmDeleteAccount = false
+                    busy = true
+                    scope.launch {
+                        runCatching { GroupRepository.deleteAccount(context) }
+                            .onSuccess {
+                                userName = null
+                                toast(context, R.string.account_deleted)
+                            }
+                            .onFailure { toast(context, R.string.network_error) }
+                        busy = false
+                    }
+                }) { Text(stringResource(R.string.task_menu_delete), color = PrimaryNeon, fontWeight = FontWeight.Bold) }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmDeleteAccount = false }) { Text(stringResource(R.string.cancel), color = TextSecondary) }
+            },
+            containerColor = CardBackground
+        )
     }
 
     // İlk kez: isim sor

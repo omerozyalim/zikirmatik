@@ -211,6 +211,25 @@ object GroupRepository {
         ref.update(data).await()
     }
 
+    /**
+     * Hesabı ve sunucudaki tüm verileri siler: kurduğu grupları siler, üye olduklarından ayrılır,
+     * sonra hesabı kapatır. Telefondaki kişisel görevler (sunucuda değil) kalır.
+     */
+    suspend fun deleteAccount(context: Context) {
+        val me = ensureSignedIn()
+        joinedIds.toList().forEach { gid ->
+            val ownerId = runCatching {
+                db.collection("groups").document(gid).get().await().getString("ownerId")
+            }.getOrNull()
+            runCatching { if (ownerId == me) deleteGroup(gid) else leaveGroup(gid) }
+        }
+        auth.currentUser?.delete()?.await()
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().clear().apply()
+        joinedIds.clear()
+        groups.clear()
+        groupTasks.clear()
+    }
+
     /** Yönetici bir üyeyi gruptan çıkarır (kurucu çıkarılamaz). */
     suspend fun removeMember(groupId: String, uid: String) {
         ensureSignedIn()
