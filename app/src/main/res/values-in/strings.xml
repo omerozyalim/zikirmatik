@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Endonezce (Bahasa Indonesia). Android bu dil için "in" klasör kodunu kullanır. -->
 <resources>
-    <string name="app_name">Penghitung Tasbih</string>
+    <string name="app_name">Tasbih Digital</string>
 
     <!-- Layar utama -->
     <string name="title_counter">Penghitung</string>

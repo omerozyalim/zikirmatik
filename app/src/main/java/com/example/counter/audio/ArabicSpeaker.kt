@@ -82,6 +82,7 @@ class ArabicSpeaker(context: Context) : TextToSpeech.OnInitListener {
     /** Ayet sonu işaretleri (﴿١﴾), ayet numaraları ve vakıf işaretleri seslendirilmesin; yerine kısa durak. */
     private fun stripQuranMarks(text: String): String =
         text.replace(Regex("﴿[٠-٩0-9]*﴾"), "، ")
+            .replace(Regex("\u06DD[٠-٩0-9]*"), "، ")
             .replace(Regex("[\u06D6-\u06DD]"), "")
             .replace(Regex("\\s+"), " ")
             .trim()

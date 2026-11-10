@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Sayaç</string>
+    <string name="app_name">Zikirmatik</string>
 
     <!-- Ana ekran -->
     <string name="title_counter">Sayaç</string>

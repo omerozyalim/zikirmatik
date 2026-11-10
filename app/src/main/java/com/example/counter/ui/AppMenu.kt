@@ -118,7 +118,7 @@ fun AppMenuDrawer(onClose: () -> Unit) {
                 modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp)
             ) {
                 Text(
-                    text = "Zikirmatik",
+                    text = stringResource(R.string.app_name),
                     fontSize = 20.sp,
                     color = TextPrimary,
                     modifier = Modifier.weight(1f)

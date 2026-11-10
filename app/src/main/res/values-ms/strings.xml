@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Bahasa Melayu arayüz. Arapça zikir metinleri ve Latin okunuşlar çevrilmez (İngilizceden gelir). -->
 <resources>
-    <string name="app_name">Zikirmatik</string>
+    <string name="app_name">Tasbih Digital</string>
     <string name="title_counter">Pembilang</string>
     <string name="goal_label">Sasaran: %1$s</string>
     <string name="reset">Set semula</string>

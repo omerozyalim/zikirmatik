@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- বাংলা arayüz. Arapça zikir metinleri ve Latin okunuşlar çevrilmez (İngilizceden gelir). -->
 <resources>
-    <string name="app_name">জিকিরম্যাটিক</string>
+    <string name="app_name">তাসবিহ কাউন্টার</string>
     <string name="title_counter">গণনা</string>
     <string name="goal_label">লক্ষ্য: %1$s</string>
     <string name="reset">শূন্য করুন</string>

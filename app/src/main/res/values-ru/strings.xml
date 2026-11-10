@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Русский интерфейс. Арабский текст зикров не переводится. -->
 <resources>
-    <string name="app_name">Зикрматик</string>
+    <string name="app_name">Счётчик тасбиха</string>
     <string name="title_counter">Счётчик</string>
     <string name="goal_label">Цель: %1$s</string>
     <string name="reset">Сбросить</string>
