@@ -77,7 +77,14 @@ class ArabicSpeaker(context: Context) : TextToSpeech.OnInitListener {
     }
 
     /** Zikrin Arapça metnini erkek sesle, vakıf kuralına uygun okur. */
-    fun speak(arabicText: String) = speakInLocale(arabicText, ARABIC)
+    fun speak(arabicText: String) = speakInLocale(stripQuranMarks(arabicText), ARABIC)
+
+    /** Ayet sonu işaretleri (﴿١﴾), ayet numaraları ve vakıf işaretleri seslendirilmesin; yerine kısa durak. */
+    private fun stripQuranMarks(text: String): String =
+        text.replace(Regex("﴿[٠-٩0-9]*﴾"), "، ")
+            .replace(Regex("[\u06D6-\u06DD]"), "")
+            .replace(Regex("\\s+"), " ")
+            .trim()
 
     /**
      * Metni verilen dilde okur. Arapça için erkek ses ve vakıf kuralı uygulanır;

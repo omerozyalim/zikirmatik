@@ -103,7 +103,11 @@ fun AppMenuDrawer(onClose: () -> Unit) {
     var showFeedback by remember { mutableStateOf(false) }
     var confirmDelete by remember { mutableStateOf(false) }
 
-    ModalDrawerSheet(drawerContainerColor = DarkBackground) {
+    ModalDrawerSheet(
+        drawerContainerColor = DarkBackground,
+        // Ekranın yaklaşık %60'ı, solda
+        modifier = Modifier.fillMaxWidth(0.6f)
+    ) {
         Column(
             modifier = Modifier
                 .verticalScroll(rememberScrollState())
@@ -111,11 +115,11 @@ fun AppMenuDrawer(onClose: () -> Unit) {
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.fillMaxWidth().padding(start = 24.dp, end = 8.dp)
+                modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp)
             ) {
                 Text(
                     text = "Zikirmatik",
-                    fontSize = 26.sp,
+                    fontSize = 20.sp,
                     color = TextPrimary,
                     modifier = Modifier.weight(1f)
                 )
@@ -156,7 +160,7 @@ fun AppMenuDrawer(onClose: () -> Unit) {
                 text = stringResource(R.string.menu_version, appVersion(context)),
                 fontSize = 12.sp,
                 color = TextSecondary,
-                modifier = Modifier.padding(horizontal = 24.dp)
+                modifier = Modifier.padding(horizontal = 16.dp)
             )
         }
     }
@@ -289,10 +293,10 @@ private fun menuFieldColors() = OutlinedTextFieldDefaults.colors(
 private fun MenuSection(title: String) {
     Text(
         text = title,
-        fontSize = 12.sp,
+        fontSize = 11.sp,
         fontWeight = FontWeight.Bold,
         color = TextSecondary,
-        modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 16.dp, bottom = 4.dp)
+        modifier = Modifier.padding(start = 16.dp, end = 12.dp, top = 14.dp, bottom = 2.dp)
     )
 }
 
@@ -303,13 +307,13 @@ private fun MenuItem(icon: ImageVector, title: String, subtitle: String?, onClic
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick)
-            .padding(horizontal = 24.dp, vertical = 12.dp)
+            .padding(horizontal = 16.dp, vertical = 10.dp)
     ) {
-        Icon(icon, contentDescription = null, tint = PrimaryNeon, modifier = Modifier.size(22.dp))
-        Spacer(Modifier.width(16.dp))
+        Icon(icon, contentDescription = null, tint = PrimaryNeon, modifier = Modifier.size(20.dp))
+        Spacer(Modifier.width(12.dp))
         Column {
-            Text(title, fontSize = 16.sp, color = TextPrimary)
-            if (subtitle != null) Text(subtitle, fontSize = 13.sp, color = TextSecondary)
+            Text(title, fontSize = 14.sp, color = TextPrimary)
+            if (subtitle != null) Text(subtitle, fontSize = 12.sp, color = TextSecondary, lineHeight = 15.sp)
         }
     }
 }
