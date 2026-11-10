@@ -325,4 +325,6 @@
     <string name="dhikr_galib_translit"></string>
     <string name="dhikr_galib_meaning">و خداوند بر کار خود چیره است.</string>
     <string name="dhikr_galib_desc">از سوره یوسف (۱۲:۲۱)؛ برای توکل بر خدا و گذر از سختی‌ها، که فرمان او همیشه چیره است.</string>
+    <string name="task_switch">تغییر</string>
+    <string name="task_free_dhikr">ذکر آزاد</string>
 </resources>

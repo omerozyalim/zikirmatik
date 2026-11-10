@@ -371,4 +371,6 @@
     <string name="dhikr_galib_translit"></string>
     <string name="dhikr_galib_meaning"></string>
     <string name="dhikr_galib_desc">من سورة يوسف (١٢:٢١)؛ للتوكل على الله وتجاوز الشدائد، فأمره نافذ دائمًا.</string>
+    <string name="task_switch">تغيير</string>
+    <string name="task_free_dhikr">ذكر حر</string>
 </resources>

@@ -32,6 +32,9 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowDropDown
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.foundation.clickable
+import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.AutoStories
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
@@ -548,7 +551,15 @@ private fun FinishedTaskCard(task: DhikrTask, today: LocalDate, onDelete: () -> 
 
 /** Sayaç ekranının üstünde, bir görev için zikir çekilirken görünen şerit. */
 @Composable
-fun ActiveTaskBanner(task: DhikrTask, onExit: () -> Unit) {
+fun ActiveTaskBanner(
+    task: DhikrTask,
+    onExit: () -> Unit,
+    /** Bugünkü diğer görevler: şeride dokununca liste açılır, istenen göreve geçilir. */
+    tasks: List<DhikrTask> = emptyList(),
+    onSwitch: (DhikrTask) -> Unit = {}
+) {
+    var switcherOpen by remember { mutableStateOf(false) }
+    val canSwitch = tasks.any { it.id != task.id }
     val context = LocalContext.current
     val accent = taskAccent(task)
     val nf = remember { NumberFormat.getInstance() }
@@ -571,8 +582,11 @@ fun ActiveTaskBanner(task: DhikrTask, onExit: () -> Unit) {
         border = BorderStroke(1.dp, accent.copy(alpha = 0.35f)),
         modifier = Modifier.fillMaxWidth()
     ) {
+        Box {
         Row(
-            modifier = Modifier.padding(start = 12.dp, top = 2.dp, bottom = 2.dp),
+            modifier = Modifier
+                .clickable(enabled = canSwitch) { switcherOpen = true }
+                .padding(start = 12.dp, top = 2.dp, bottom = 2.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Icon(Icons.Default.TaskAlt, null, tint = accent, modifier = Modifier.size(18.dp))
@@ -594,9 +608,60 @@ fun ActiveTaskBanner(task: DhikrTask, onExit: () -> Unit) {
                     overflow = TextOverflow.Ellipsis
                 )
             }
+            if (canSwitch) {
+                Text(
+                    text = stringResource(R.string.task_switch),
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = accent
+                )
+                Icon(Icons.Default.ArrowDropDown, null, tint = accent)
+            }
             IconButton(onClick = onExit) {
                 Icon(Icons.Default.Close, contentDescription = stringResource(R.string.task_exit_cd), tint = TextSecondary)
             }
+        }
+        DropdownMenu(
+            expanded = switcherOpen,
+            onDismissRequest = { switcherOpen = false },
+            containerColor = CardBackground
+        ) {
+            val nf2 = NumberFormat.getInstance()
+            // Bitmemişler üstte, bitenler altta ✓ ile
+            tasks.sortedBy { it.isCurrentCompleted() }.forEach { t ->
+                val done = t.isCurrentCompleted()
+                val shown = t.currentCount() - t.hatimBase
+                val goal = t.target - t.hatimBase
+                DropdownMenuItem(
+                    text = {
+                        Column {
+                            Text(
+                                taskTitle(context, t),
+                                color = TextPrimary,
+                                fontWeight = if (t.id == task.id) FontWeight.Bold else FontWeight.Normal
+                            )
+                            Text(
+                                nf2.format(shown) + " / " + nf2.format(goal),
+                                fontSize = 12.sp,
+                                color = TextSecondary
+                            )
+                        }
+                    },
+                    trailingIcon = {
+                        if (done) Icon(Icons.Default.CheckCircle, null, tint = PrimaryNeon, modifier = Modifier.size(18.dp))
+                    },
+                    onClick = {
+                        switcherOpen = false
+                        if (t.id != task.id) onSwitch(t)
+                    }
+                )
+            }
+            HorizontalDivider(color = LineColor)
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.task_free_dhikr), color = PrimaryNeon, fontWeight = FontWeight.SemiBold) },
+                onClick = { switcherOpen = false; onExit() }
+            )
+        }
         }
     }
 }

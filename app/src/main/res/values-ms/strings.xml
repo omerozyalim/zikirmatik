@@ -303,4 +303,6 @@
     <string name="dhikr_galib_translit">Wallahu ghalibun \'ala amrih</string>
     <string name="dhikr_galib_meaning">Dan Allah berkuasa atas urusan-Nya.</string>
     <string name="dhikr_galib_desc">Daripada Surah Yusuf (12:21); untuk bertawakal kepada Allah dan melalui masa sukar, kerana ketetapan-Nya sentiasa berlaku.</string>
+    <string name="task_switch">Tukar</string>
+    <string name="task_free_dhikr">Zikir bebas</string>
 </resources>

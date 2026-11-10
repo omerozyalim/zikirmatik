@@ -358,4 +358,6 @@
     <string name="dhikr_galib_translit">Wallahu ghalibun \'ala amrih</string>
     <string name="dhikr_galib_meaning">And Allah prevails over His affair.</string>
     <string name="dhikr_galib_desc">From Surah Yusuf (12:21); for trust in Allah and getting through hard times, knowing His decree always prevails.</string>
+    <string name="task_switch">Change</string>
+    <string name="task_free_dhikr">Free dhikr</string>
 </resources>

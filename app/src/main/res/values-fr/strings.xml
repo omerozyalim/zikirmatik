@@ -320,4 +320,6 @@
     <string name="dhikr_galib_title">Wallahu ghalibun \'ala amrih</string>
     <string name="dhikr_galib_meaning">Et Allah est souverain dans Son commandement.</string>
     <string name="dhikr_galib_desc">De la sourate Yusuf (12:21) ; pour la confiance en Allah et traverser les épreuves, car Son décret s\'accomplit toujours.</string>
+    <string name="task_switch">Changer</string>
+    <string name="task_free_dhikr">Dhikr libre</string>
 </resources>

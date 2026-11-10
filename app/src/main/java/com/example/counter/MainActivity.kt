@@ -75,6 +75,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -243,6 +244,29 @@ fun CounterScreen(
         }
     }
 
+    // Açılışta (ve uygulamaya geri dönünce) bekleyen görev varsa sayaç direkt onunla açılır.
+    // Serbest zikir yarıdaysa ya da kişi az önce görevden çıktıysa (30 dk) dokunulmaz.
+    val lifecycleOwner = androidx.compose.ui.platform.LocalLifecycleOwner.current
+    val latestActiveId by androidx.compose.runtime.rememberUpdatedState(activeTaskId)
+    val latestDhikrId by androidx.compose.runtime.rememberUpdatedState(selectedDhikrId)
+    val latestCount by androidx.compose.runtime.rememberUpdatedState(count)
+    val latestOnChange by androidx.compose.runtime.rememberUpdatedState(onActiveTaskChange)
+    DisposableEffect(lifecycleOwner) {
+        val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
+            if (event == androidx.lifecycle.Lifecycle.Event.ON_RESUME) {
+                val current = TaskRepository.get(context, latestActiveId)?.takeIf { it.isActive() && !it.isCurrentCompleted() }
+                val recentlyExited = System.currentTimeMillis() - prefs.getLong(KEY_TASK_EXIT_AT, 0L) < 30 * 60 * 1000L
+                val freeInProgress = latestActiveId == null && latestDhikrId != null && latestCount > 0
+                if (current == null && !recentlyExited && !freeInProgress) {
+                    TaskRepository.all(context).firstOrNull { it.isActive() && !it.isCurrentCompleted() }
+                        ?.let { latestOnChange(it.id) }
+                }
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+
     // Görev hedefi dolunca: sayaç kilitlenir, "tamamlandı" gösterilir, birkaç saniye sonra
     // sıradaki bitmemiş göreve geçilir (yoksa ana sayfaya dönülür).
     var completedTaskId by remember { mutableStateOf<String?>(null) }
@@ -352,7 +376,15 @@ fun CounterScreen(
         ) {
         // Görev şeridi: hangi görev için çekildiği ve bu dönemki ilerleme
         if (activeTask != null) {
-            ActiveTaskBanner(task = activeTask, onExit = { onActiveTaskChange(null) })
+            ActiveTaskBanner(
+                task = activeTask,
+                onExit = {
+                    prefs.edit().putLong(KEY_TASK_EXIT_AT, System.currentTimeMillis()).apply()
+                    onActiveTaskChange(null)
+                },
+                tasks = allTasks.filter { it.isActive() },
+                onSwitch = { onActiveTaskChange(it.id) }
+            )
             Spacer(modifier = Modifier.height(10.dp))
         }
 
@@ -381,6 +413,7 @@ fun CounterScreen(
                 },
                 onChangeClick = { showRecommendedSheet = true },
                 onCloseClick = {
+                    if (activeTaskId != null) prefs.edit().putLong(KEY_TASK_EXIT_AT, System.currentTimeMillis()).apply()
                     selectedDhikrId = null
                     onActiveTaskChange(null)
                 },
@@ -690,6 +723,7 @@ private const val KEY_LONG_DHIKR_TAB = "long_dhikr_tab"
 private const val KEY_COUNT = "count"
 private const val KEY_TARGET = "target"
 private const val KEY_DHIKR_ID = "dhikr_id"
+private const val KEY_TASK_EXIT_AT = "task_exit_at"
 
 /**
  * Uzun dua metni: üstte sekmeler, altta seçili sekmenin metni (kaydırmasız, tamamı görünür).

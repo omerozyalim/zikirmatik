@@ -357,4 +357,6 @@
     <string name="dhikr_galib_translit">Vallâhü gâlibün alâ emrih</string>
     <string name="dhikr_galib_meaning">Allah, emrinde galiptir (dilediğini mutlaka gerçekleştirir).</string>
     <string name="dhikr_galib_desc">Yusuf suresi 21. ayetten; tevekkül, işleri Allah\'a bırakmak ve zorlukları aşmak için.</string>
+    <string name="task_switch">Değiştir</string>
+    <string name="task_free_dhikr">Serbest zikir</string>
 </resources>

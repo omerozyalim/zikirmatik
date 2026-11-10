@@ -343,4 +343,6 @@
     <string name="dhikr_galib_translit">Валлаху галибун \'аля амрих</string>
     <string name="dhikr_galib_meaning">Аллах властен над Своим делом.</string>
     <string name="dhikr_galib_desc">Из суры «Юсуф» (12:21); для упования на Аллаха и преодоления трудностей, ведь Его решение всегда исполняется.</string>
+    <string name="task_switch">Сменить</string>
+    <string name="task_free_dhikr">Свободный зикр</string>
 </resources>
