@@ -22,7 +22,10 @@ import java.util.Locale
  */
 class ArabicSpeaker(context: Context) : TextToSpeech.OnInitListener {
     private val appContext = context.applicationContext
-    private val tts = TextToSpeech(appContext, this)
+    // Ses motoru açılışı yavaşlatmasın: ilk 🔊 dokunuşunda başlatılır
+    private var ttsInstance: TextToSpeech? = null
+    private val tts: TextToSpeech
+        get() = ttsInstance ?: TextToSpeech(appContext, this).also { ttsInstance = it }
 
     private var initialized = false
     private var arabicAvailable = false
@@ -34,6 +37,11 @@ class ArabicSpeaker(context: Context) : TextToSpeech.OnInitListener {
         private set
 
     override fun onInit(status: Int) {
+        // Motor oluşturulduktan sonra çalışsın (ttsInstance atanmış olsun)
+        android.os.Handler(android.os.Looper.getMainLooper()).post { handleInit(status) }
+    }
+
+    private fun handleInit(status: Int) {
         initialized = true
         if (status != TextToSpeech.SUCCESS) return
 
@@ -95,6 +103,7 @@ class ArabicSpeaker(context: Context) : TextToSpeech.OnInitListener {
         if (!initialized) {
             // Motor henüz hazır değil; hazır olunca okunacak
             pending = text to locale
+            tts // motoru başlat
             return
         }
         val isArabic = locale.language == "ar"
@@ -124,13 +133,14 @@ class ArabicSpeaker(context: Context) : TextToSpeech.OnInitListener {
     }
     fun stop() {
         pending = null
-        tts.stop()
+        ttsInstance?.stop()
         isSpeaking = false
     }
 
     fun shutdown() {
-        tts.stop()
-        tts.shutdown()
+        ttsInstance?.stop()
+        ttsInstance?.shutdown()
+        ttsInstance = null
     }
 }
 

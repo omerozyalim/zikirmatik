@@ -26,6 +26,7 @@ import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.runtime.rememberCoroutineScope
 import kotlinx.coroutines.launch
+import androidx.lifecycle.lifecycleScope
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -146,8 +147,14 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         ReminderScheduler.ensureChannel(this)
         com.example.counter.settings.AppSettings.applyTheme(this)
-        com.example.counter.group.GroupRepository.init(this)
-        ReminderScheduler.rescheduleAll(this)
+        // Ağır işler ilk ekran çizildikten sonra: açılış (splash) kısa sürsün
+        lifecycleScope.launch {
+            delay(250)
+            com.example.counter.group.GroupRepository.init(this@MainActivity)
+            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+                ReminderScheduler.rescheduleAll(applicationContext)
+            }
+        }
         if (savedInstanceState == null) {
             openTaskRequest.value = intent?.getStringExtra(ReminderScheduler.EXTRA_TASK_ID)
             joinCodeRequest.value = readJoinCode(intent)
