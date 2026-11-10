@@ -89,7 +89,7 @@ object ReminderScheduler {
 
         ensureChannel(context)
         val remaining = NumberFormat.getInstance().format(task.currentRemaining())
-        val text = context.getString(
+        val text = if (task.hatim) context.getString(R.string.reminder_left_hatim, remaining) else context.getString(
             when (task.period) {
                 TaskPeriod.DAILY -> R.string.reminder_left_daily
                 TaskPeriod.WEEKLY -> R.string.reminder_left_weekly
@@ -114,6 +114,22 @@ object ReminderScheduler {
             .build()
         NotificationManagerCompat.from(context).notify(task.id.hashCode(), notification)
     }
+}
+
+/** Grup hatmi bitince (uygulama açıkken ya da sonraki açılışta) bir kere gösterilir. */
+fun ReminderScheduler.showHatimFinished(context: Context, task: DhikrTask, groupName: String) {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+        ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) !=
+        PackageManager.PERMISSION_GRANTED
+    ) return
+    ensureChannel(context)
+    val notification = NotificationCompat.Builder(context, ReminderScheduler.CHANNEL_ID)
+        .setSmallIcon(R.drawable.ic_notification)
+        .setContentTitle(context.getString(R.string.hatim_finished_title))
+        .setContentText(context.getString(R.string.hatim_finished_text, groupName, taskTitle(context, task)))
+        .setAutoCancel(true)
+        .build()
+    NotificationManagerCompat.from(context).notify(("hatim" + task.id).hashCode(), notification)
 }
 
 /** Hatırlatma saati gelince çalışır: hedef bitmediyse bildirir, sonra yarına yeniden kurar. */

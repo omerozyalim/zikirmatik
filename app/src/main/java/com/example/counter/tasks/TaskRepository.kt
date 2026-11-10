@@ -42,7 +42,9 @@ object TaskRepository {
         reminderMinutes: Int?,
         groupId: String? = null,
         startEpochDay: Long = LocalDate.now().toEpochDay(),
-        groupTaskId: String? = null
+        groupTaskId: String? = null,
+        hatim: Boolean = false,
+        hatimRound: Int? = null
     ): DhikrTask {
         val task = DhikrTask(
             id = UUID.randomUUID().toString(),
@@ -54,7 +56,9 @@ object TaskRepository {
             startEpochDay = startEpochDay,
             reminderMinutes = reminderMinutes,
             groupId = groupId,
-            groupTaskId = groupTaskId
+            groupTaskId = groupTaskId,
+            hatim = hatim,
+            hatimRound = hatimRound
         )
         save(context, all(context) + task)
         ReminderScheduler.schedule(context, task)
@@ -99,7 +103,9 @@ object TaskRepository {
                 groupId = task.groupId,
                 groupTaskId = task.groupTaskId,
                 delta = newCount - old,
-                completedPeriod = if (updated.isCompletedAt(index)) index else null
+                completedPeriod = if (updated.isCompletedAt(index)) {
+                    if (task.hatim) task.hatimRound ?: 0 else index
+                } else null
             )
         }
     }
@@ -141,6 +147,9 @@ object TaskRepository {
                     .put("progress", progress)
                     .put("groupId", t.groupId ?: JSONObject.NULL)
                     .put("groupTaskId", t.groupTaskId ?: JSONObject.NULL)
+                    .put("hatim", t.hatim)
+                    .put("hatimRound", t.hatimRound ?: JSONObject.NULL)
+                    .put("hatimBase", t.hatimBase)
             )
         }
         return array.toString()
@@ -164,7 +173,10 @@ object TaskRepository {
                 progress = progress,
                 endedManually = o.optBoolean("ended", false),
                 groupId = if (o.has("groupId")) o.optStringOrNull("groupId") else null,
-                groupTaskId = if (o.has("groupTaskId")) o.optStringOrNull("groupTaskId") else null
+                groupTaskId = if (o.has("groupTaskId")) o.optStringOrNull("groupTaskId") else null,
+                hatim = o.optBoolean("hatim", false),
+                hatimRound = if (!o.has("hatimRound") || o.isNull("hatimRound")) null else o.getInt("hatimRound"),
+                hatimBase = o.optInt("hatimBase", 0)
             )
         }
     }

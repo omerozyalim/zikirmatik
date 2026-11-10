@@ -32,6 +32,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowDropDown
+import androidx.compose.material.icons.filled.AutoStories
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.Alarm
@@ -240,6 +241,24 @@ fun TasksScreen(
                 }
                 if (reminder != null) askNotificationPermissionIfNeeded()
                 showEditor = false
+            },
+            onSaveHatim = { presetId, customName, total, days, reminder ->
+                val existing = editingTask
+                if (existing == null) {
+                    TaskRepository.create(
+                        context, presetId, customName, total, TaskPeriod.DAILY, days, reminder, hatim = true
+                    )
+                } else {
+                    TaskRepository.update(
+                        context,
+                        existing.copy(
+                            presetId = presetId, customName = customName, target = total,
+                            durationPeriods = days, reminderMinutes = reminder
+                        )
+                    )
+                }
+                if (reminder != null) askNotificationPermissionIfNeeded()
+                showEditor = false
             }
         )
     }
@@ -328,7 +347,9 @@ private fun TaskCard(
     val streak = task.streak(today)
     var menuOpen by remember { mutableStateOf(false) }
 
-    val targetLabel = stringResource(
+    val targetLabel = if (task.hatim && task.groupId == null) stringResource(R.string.hatim_title) + " · " + nf.format(task.target)
+    else if (task.hatim) stringResource(R.string.hatim_share_label, nf.format(task.target - task.hatimBase))
+    else stringResource(
         when (task.period) {
             TaskPeriod.DAILY -> R.string.task_target_daily
             TaskPeriod.WEEKLY -> R.string.task_target_weekly
@@ -336,7 +357,11 @@ private fun TaskCard(
         },
         nf.format(task.target)
     )
-    val durationLabel = task.durationPeriods?.let { total ->
+    val durationLabel = if (task.hatim) {
+        task.hatimDailyNeed(today)?.takeIf { !done }?.let { stringResource(R.string.hatim_daily_need, nf.format(it)) }
+            ?: task.durationPeriods?.let { context.resources.getQuantityString(R.plurals.n_days, it, it) }
+            ?: stringResource(R.string.duration_unlimited)
+    } else task.durationPeriods?.let { total ->
         stringResource(
             when (task.period) {
                 TaskPeriod.DAILY -> R.string.task_day_of
@@ -347,7 +372,9 @@ private fun TaskCard(
             total
         )
     } ?: stringResource(R.string.duration_unlimited)
-    val progressLabel = stringResource(
+    val progressLabel = if (task.hatim) stringResource(
+        R.string.hatim_progress, nf.format(current - task.hatimBase), nf.format(task.target - task.hatimBase)
+    ) else stringResource(
         when (task.period) {
             TaskPeriod.DAILY -> R.string.task_progress_today
             TaskPeriod.WEEKLY -> R.string.task_progress_week
@@ -526,7 +553,10 @@ fun ActiveTaskBanner(task: DhikrTask, onExit: () -> Unit) {
     val accent = taskAccent(task)
     val nf = remember { NumberFormat.getInstance() }
     val streak = task.streak()
-    val progress = stringResource(
+    val progress = if (task.hatim) stringResource(
+        R.string.hatim_progress,
+        nf.format(task.currentCount() - task.hatimBase), nf.format(task.target - task.hatimBase)
+    ) else stringResource(
         when (task.period) {
             TaskPeriod.DAILY -> R.string.task_progress_today
             TaskPeriod.WEEKLY -> R.string.task_progress_week
@@ -574,6 +604,8 @@ fun ActiveTaskBanner(task: DhikrTask, onExit: () -> Unit) {
 private const val DURATION_UNLIMITED = "unlimited"
 private const val DURATION_CUSTOM = "custom"
 
+private val HATIM_PERSONAL_DAYS = listOf(7, 10, 30, 40)
+
 private fun durationOptions(period: TaskPeriod): List<Int> = when (period) {
     TaskPeriod.DAILY -> listOf(7, 30, 40)
     TaskPeriod.WEEKLY -> listOf(4, 12)
@@ -596,7 +628,9 @@ internal fun TaskEditorSheet(
     title: String? = null,
     saveLabel: String? = null,
     extraValid: Boolean = true,
-    headerContent: (@Composable () -> Unit)? = null
+    headerContent: (@Composable () -> Unit)? = null,
+    /** Doluysa hedeflerde "Hatim" seçeneği çıkar: tek seferlik, sıfırlanmayan toplam (süre = gün). */
+    onSaveHatim: ((presetId: String?, customName: String?, total: Int, days: Int?, reminder: Int?) -> Unit)? = null
 ) {
     val context = LocalContext.current
     val nf = remember { NumberFormat.getInstance() }
@@ -627,6 +661,9 @@ internal fun TaskEditorSheet(
     var showTimePicker by remember { mutableStateOf(false) }
     var pickerOpen by remember { mutableStateOf(false) }
     var showMore by rememberSaveable { mutableStateOf(initial != null) }
+    // Hatim modu: hedef bir kere biriktirilen toplamdır (her gün sıfırlanmaz)
+    var hatimMode by rememberSaveable { mutableStateOf(initial?.hatim == true) }
+    val hatimAllowed = onSaveHatim != null && (!isEditing || initial?.hatim == true)
 
     val target = targetText.toIntOrNull()?.takeIf { it > 0 }
     val duration: Int? = when (durationSel) {
@@ -711,7 +748,8 @@ internal fun TaskEditorSheet(
                                 pickerOpen = false
                                 useCustom = false
                                 presetId = preset.id
-                                if (!isEditing && period == TaskPeriod.DAILY) targetText = preset.targetCount.toString()
+                                if (!isEditing && hatimMode) targetText = (preset.hatimCount ?: preset.targetCount).toString()
+                                else if (!isEditing && period == TaskPeriod.DAILY) targetText = preset.targetCount.toString()
                             }
                         )
                     }
@@ -734,7 +772,8 @@ internal fun TaskEditorSheet(
                 )
             }
 
-            // 2. Periyot (düzenlerken sabit)
+            // 2. Periyot (düzenlerken sabit; hatimde periyot yok)
+            if (!hatimMode) {
             EditorLabel(stringResource(R.string.task_section_period))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 TaskPeriod.entries.forEach { p ->
@@ -776,10 +815,11 @@ internal fun TaskEditorSheet(
                     modifier = Modifier.padding(top = 4.dp)
                 )
             }
+            }
 
             // 3. Hedef adet
             EditorLabel(
-                stringResource(
+                if (hatimMode) stringResource(R.string.hatim_total_label) else stringResource(
                     when (period) {
                         TaskPeriod.DAILY -> R.string.task_section_target_daily
                         TaskPeriod.WEEKLY -> R.string.task_section_target_weekly
@@ -787,19 +827,54 @@ internal fun TaskEditorSheet(
                     }
                 )
             )
+            val selectedPreset = presets.firstOrNull { it.id == presetId }?.takeIf { !useCustom }
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                // Hatim seçeneği: zikrin bilinen hatim sayısıyla, ayrı ve belirgin
+                if (hatimAllowed) {
+                    val known = selectedPreset?.hatimCount
+                    FilterChip(
+                        selected = hatimMode,
+                        onClick = {
+                            if (!isEditing) {
+                                hatimMode = true
+                                known?.let { targetText = it.toString() }
+                                if (durationSel != DURATION_UNLIMITED && durationSel != DURATION_CUSTOM) durationSel = DURATION_UNLIMITED
+                            }
+                        },
+                        leadingIcon = { Icon(Icons.Default.AutoStories, null, modifier = Modifier.size(16.dp)) },
+                        label = {
+                            Text(
+                                if (known != null) stringResource(R.string.hatim_title) + " · " + nf.format(known)
+                                else stringResource(R.string.hatim_title),
+                                fontWeight = FontWeight.SemiBold
+                            )
+                        },
+                        colors = chipColors
+                    )
+                }
                 targetOptions(period).forEach { value ->
                     FilterChip(
-                        selected = targetText == value.toString(),
-                        onClick = { targetText = value.toString() },
+                        selected = !hatimMode && targetText == value.toString(),
+                        onClick = {
+                            targetText = value.toString()
+                            if (!isEditing) hatimMode = false
+                        },
                         label = { Text(nf.format(value)) },
                         colors = chipColors
                     )
                 }
             }
+            if (hatimMode) {
+                Text(
+                    text = stringResource(R.string.hatim_personal_note),
+                    fontSize = 12.sp,
+                    color = TextSecondary,
+                    modifier = Modifier.padding(bottom = 4.dp)
+                )
+            }
             OutlinedTextField(
                 value = targetText,
-                onValueChange = { new -> targetText = new.filter { it.isDigit() }.take(6) },
+                onValueChange = { new -> targetText = new.filter { it.isDigit() }.take(7) },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 colors = fieldColors,
@@ -829,11 +904,11 @@ internal fun TaskEditorSheet(
                     label = { Text(stringResource(R.string.duration_unlimited)) },
                     colors = chipColors
                 )
-                durationOptions(period).forEach { n ->
+                (if (hatimMode) HATIM_PERSONAL_DAYS else durationOptions(period)).forEach { n ->
                     FilterChip(
                         selected = durationSel == n.toString(),
                         onClick = { durationSel = n.toString() },
-                        label = { Text(durationText(context, period, n)) },
+                        label = { Text(durationText(context, if (hatimMode) TaskPeriod.DAILY else period, n)) },
                         colors = chipColors
                     )
                 }
@@ -851,7 +926,7 @@ internal fun TaskEditorSheet(
                     placeholder = { Text(stringResource(R.string.duration_custom_hint)) },
                     suffix = {
                         val n = customDurationText.toIntOrNull() ?: 0
-                        Text(durationUnit(context, period, n), color = TextSecondary)
+                        Text(durationUnit(context, if (hatimMode) TaskPeriod.DAILY else period, n), color = TextSecondary)
                     },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
@@ -893,6 +968,14 @@ internal fun TaskEditorSheet(
             Button(
                 onClick = {
                     target?.let { t ->
+                        if (hatimMode && onSaveHatim != null) {
+                            onSaveHatim(
+                                if (useCustom) null else presetId,
+                                if (useCustom) customName.trim() else null,
+                                t, duration, if (reminderOn) reminderMinutes else null
+                            )
+                            return@let
+                        }
                         onSave(
                             if (useCustom) null else presetId,
                             if (useCustom) customName.trim() else null,

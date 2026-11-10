@@ -20,7 +20,9 @@ data class PresetDhikr(
     @StringRes val meaningRes: Int,        // Anlamı / meali
     @StringRes val descriptionRes: Int,    // Kısa fazilet / açıklama
     val targetCount: Int,                  // Otomatik atanacak hedef adet
-    val tagColorHex: Long = 0xFF8C7351
+    val tagColorHex: Long = 0xFF8C7351,
+    /** Bilinen hatim sayısı (grup hatminde toplam olarak önerilir); yerleşik bir sayı yoksa null. */
+    val hatimCount: Int? = null
 )
 
 object PresetDhikrRepository {
@@ -34,7 +36,33 @@ object PresetDhikrRepository {
             meaningRes = R.string.dhikr_tevhid_meaning,
             descriptionRes = R.string.dhikr_tevhid_desc,
             targetCount = 100,
-            tagColorHex = 0xFF8C7351
+            tagColorHex = 0xFF8C7351,
+            hatimCount = 70000
+        ),
+        PresetDhikr(
+            id = "ihlas",
+            titleRes = R.string.dhikr_ihlas_title,
+            categoryRes = R.string.cat_kuran,
+            arabic = "قُلْ هُوَ اللَّهُ أَحَدٌ ۝ اللَّهُ الصَّمَدُ ۝ لَمْ يَلِدْ وَلَمْ يُولَدْ ۝ وَلَمْ يَكُنْ لَهُ كُفُوًا أَحَدٌ",
+            transliterationRes = R.string.dhikr_ihlas_translit,
+            meaningRes = R.string.dhikr_ihlas_meaning,
+            descriptionRes = R.string.dhikr_ihlas_desc,
+            targetCount = 1000,
+            hatimCount = 1000
+        ),
+        PresetDhikr(
+            id = "ayetelkursi",
+            titleRes = R.string.dhikr_ayetelkursi_title,
+            categoryRes = R.string.cat_kuran,
+            arabic = "اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ ۚ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ ۚ " +
+                "لَهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ ۗ مَنْ ذَا الَّذِي يَشْفَعُ عِنْدَهُ إِلَّا بِإِذْنِهِ ۚ " +
+                "يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ ۖ وَلَا يُحِيطُونَ بِشَيْءٍ مِنْ عِلْمِهِ إِلَّا بِمَا شَاءَ ۚ " +
+                "وَسِعَ كُرْسِيُّهُ السَّمَاوَاتِ وَالْأَرْضَ ۖ وَلَا يَئُودُهُ حِفْظُهُمَا ۚ وَهُوَ الْعَلِيُّ الْعَظِيمُ",
+            transliterationRes = R.string.dhikr_ayetelkursi_translit,
+            meaningRes = R.string.dhikr_ayetelkursi_meaning,
+            descriptionRes = R.string.dhikr_ayetelkursi_desc,
+            targetCount = 313,
+            hatimCount = 313
         ),
         PresetDhikr(
             id = "salavat",
@@ -46,6 +74,18 @@ object PresetDhikrRepository {
             descriptionRes = R.string.dhikr_salavat_desc,
             targetCount = 100,
             tagColorHex = 0xFF8C7351
+        ),
+        PresetDhikr(
+            id = "fethiye",
+            titleRes = R.string.dhikr_fethiye_title,
+            categoryRes = R.string.cat_salavat,
+            arabic = "اللَّهُمَّ صَلِّ وَسَلِّمْ وَبَارِكْ عَلَى سَيِّدِنَا مُحَمَّدٍ الْفَاتِحِ لِمَا أُغْلِقَ، " +
+                "وَالْخَاتِمِ لِمَا سَبَقَ، نَاصِرِ الْحَقِّ بِالْحَقِّ، وَالْهَادِي إِلَى صِرَاطِكَ الْمُسْتَقِيمِ، " +
+                "وَعَلَى آلِهِ حَقَّ قَدْرِهِ وَمِقْدَارِهِ الْعَظِيمِ",
+            transliterationRes = R.string.dhikr_fethiye_translit,
+            meaningRes = R.string.dhikr_fethiye_meaning,
+            descriptionRes = R.string.dhikr_fethiye_desc,
+            targetCount = 100
         ),
         PresetDhikr(
             id = "munciye",
@@ -77,7 +117,8 @@ object PresetDhikrRepository {
             meaningRes = R.string.dhikr_nariye_meaning,
             descriptionRes = R.string.dhikr_nariye_desc,
             targetCount = 4444,
-            tagColorHex = 0xFF8C7351
+            tagColorHex = 0xFF8C7351,
+            hatimCount = 4444
         ),
         PresetDhikr(
             id = "zenginlik",
@@ -133,6 +174,16 @@ object PresetDhikrRepository {
             descriptionRes = R.string.dhikr_dilek_desc,
             targetCount = 450,
             tagColorHex = 0xFF8C7351
+        ),
+        PresetDhikr(
+            id = "galib",
+            titleRes = R.string.dhikr_galib_title,
+            categoryRes = R.string.cat_kuran,
+            arabic = "وَاللَّهُ غَالِبٌ عَلَىٰ أَمْرِهِ",
+            transliterationRes = R.string.dhikr_galib_translit,
+            meaningRes = R.string.dhikr_galib_meaning,
+            descriptionRes = R.string.dhikr_galib_desc,
+            targetCount = 100
         ),
         PresetDhikr(
             id = "sukur",

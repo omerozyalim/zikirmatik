@@ -29,6 +29,9 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.PersonRemove
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.AutoStories
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.IconButton
 import androidx.compose.material.icons.filled.Groups
 import androidx.compose.material.icons.filled.RadioButtonUnchecked
@@ -112,6 +115,14 @@ private fun periodTargetLabel(context: Context, period: TaskPeriod, target: Int)
         },
         nf.format(target)
     )
+}
+
+/** Gruptaki zikrin kısa açıklaması: normalde "her gün 100", hatimde "Hatim · 64.210 / 70.000". */
+private fun groupTaskLabel(context: Context, gt: GroupTask): String {
+    if (!gt.hatim) return periodTargetLabel(context, gt.period, gt.target)
+    val nf = NumberFormat.getInstance()
+    return context.getString(R.string.hatim_title) + " · " +
+        context.getString(R.string.hatim_progress, nf.format(gt.totalCount.coerceAtMost(gt.target.toLong())), nf.format(gt.target))
 }
 
 private fun toast(context: Context, res: Int) = Toast.makeText(context, res, Toast.LENGTH_LONG).show()
@@ -473,7 +484,7 @@ private fun GroupCard(info: GroupInfo, tasks: List<GroupTask>, onClick: () -> Un
             // Gruptaki zikirler alt alta
             tasks.forEach { gt ->
                 Text(
-                    text = "• " + taskTitle(context, gt.asTask()) + " — " + periodTargetLabel(context, gt.period, gt.target),
+                    text = "• " + taskTitle(context, gt.asTask()) + " — " + groupTaskLabel(context, gt),
                     fontSize = 13.sp,
                     color = TextSecondary,
                     maxLines = 1,
@@ -524,6 +535,10 @@ private fun GroupDetailSheet(
     var renaming by remember { mutableStateOf(false) }
     var kickMember by remember { mutableStateOf<GroupMember?>(null) }
     val clipboard = LocalClipboardManager.current
+    val scope = rememberCoroutineScope()
+    var showHatimStart by remember { mutableStateOf(false) }
+    var sharesTask by remember { mutableStateOf<GroupTask?>(null) }
+    var redistributeTask by remember { mutableStateOf<GroupTask?>(null) }
 
     DisposableEffect(info.id, isAdmin) {
         val reg = if (isAdmin) {
@@ -568,6 +583,18 @@ private fun GroupDetailSheet(
             // Gruptaki zikirler: her biri için grup toplamı, kaç kişi tamamladı ve Başla
             EditorLabel(stringResource(R.string.group_dhikrs))
             tasks.forEach { gt ->
+                if (gt.hatim) {
+                    HatimGroupCard(
+                        gt = gt,
+                        isAdmin = isAdmin,
+                        members = members,
+                        onStart = { onStart(gt) },
+                        onRedistribute = { redistributeTask = gt },
+                        onEditShares = { sharesTask = gt },
+                        onDelete = { deleteTask = gt }
+                    )
+                    return@forEach
+                }
                 val done = members.count { it.completed(gt) }
                 Surface(
                     shape = RoundedCornerShape(AppStyle.CardRadius),
@@ -638,6 +665,19 @@ private fun GroupDetailSheet(
                     Icon(Icons.Default.Add, null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(6.dp))
                     Text(stringResource(R.string.group_add_dhikr), fontWeight = FontWeight.Bold)
+                }
+                Spacer(Modifier.height(8.dp))
+                // Hatim: toplam sayı üyelere bölüştürülür
+                OutlinedButton(
+                    onClick = { showHatimStart = true },
+                    shape = RoundedCornerShape(AppStyle.ButtonRadius),
+                    border = BorderStroke(1.dp, PrimaryNeon),
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = PrimaryNeon),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Icon(Icons.Default.AutoStories, null, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text(stringResource(R.string.hatim_start), fontWeight = FontWeight.Bold)
                 }
             }
 
@@ -767,6 +807,73 @@ private fun GroupDetailSheet(
                 )
             }
         }
+    }
+
+    if (showHatimStart) {
+        HatimStartSheet(
+            memberCount = members.size,
+            onDismiss = { showHatimStart = false },
+            onStart = { presetId, customName, total, days ->
+                showHatimStart = false
+                val snapshot = members.toList()
+                scope.launch {
+                    runCatching {
+                        GroupRepository.startHatim(info.id, presetId, customName, total, days, 21 * 60, snapshot)
+                    }.onSuccess { toast(context, R.string.hatim_started) }
+                        .onFailure { toast(context, R.string.network_error) }
+                }
+            }
+        )
+    }
+
+    sharesTask?.let { gt ->
+        HatimSharesDialog(
+            task = gt,
+            members = members.toList(),
+            onDismiss = { sharesTask = null },
+            onSave = { shares ->
+                sharesTask = null
+                scope.launch {
+                    runCatching { GroupRepository.setHatimShares(gt, shares) }
+                        .onSuccess { toast(context, R.string.hatim_shares_saved) }
+                        .onFailure { toast(context, R.string.network_error) }
+                }
+            }
+        )
+    }
+
+    redistributeTask?.let { gt ->
+        val (remaining, people) = redistributePreview(gt, members.toList())
+        AlertDialog(
+            onDismissRequest = { redistributeTask = null },
+            title = { Text(stringResource(R.string.hatim_redistribute), color = TextPrimary, fontWeight = FontWeight.Bold) },
+            text = {
+                Column {
+                    Text(stringResource(R.string.hatim_redistribute_confirm, nf.format(remaining), people), color = TextSecondary)
+                    if (people > 0 && remaining > 0) {
+                        Spacer(Modifier.height(8.dp))
+                        Text(hatimSplitSummary(remaining, people), color = PrimaryNeon, fontWeight = FontWeight.SemiBold)
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    redistributeTask = null
+                    val snapshot = members.toList()
+                    scope.launch {
+                        runCatching { GroupRepository.redistributeHatim(gt, snapshot) }
+                            .onSuccess { toast(context, R.string.hatim_redistributed) }
+                            .onFailure { toast(context, R.string.network_error) }
+                    }
+                }, enabled = remaining > 0) {
+                    Text(stringResource(R.string.hatim_redistribute), color = PrimaryNeon, fontWeight = FontWeight.Bold)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { redistributeTask = null }) { Text(stringResource(R.string.cancel), color = TextSecondary) }
+            },
+            containerColor = CardBackground
+        )
     }
 
     kickMember?.let { m ->
@@ -949,4 +1056,102 @@ private fun JoinDialog(initialCode: String = "", onDismiss: () -> Unit, onJoin: 
         },
         containerColor = CardBackground
     )
+}
+
+
+/** Grup sayfasında bir hatim: toplam ilerleme, benim payım, yöneticiye dağıtım düğmeleri. */
+@Composable
+private fun HatimGroupCard(
+    gt: GroupTask,
+    isAdmin: Boolean,
+    members: List<GroupMember>,
+    onStart: () -> Unit,
+    onRedistribute: () -> Unit,
+    onEditShares: () -> Unit,
+    onDelete: () -> Unit
+) {
+    val context = LocalContext.current
+    val nf = remember { NumberFormat.getInstance() }
+    val me = GroupRepository.uid
+    val myShare = me?.let { gt.shares[it] }
+    val progress = if (gt.target > 0) (gt.totalCount.toFloat() / gt.target).coerceIn(0f, 1f) else 0f
+    Surface(
+        shape = RoundedCornerShape(AppStyle.CardRadius),
+        color = CardBackground,
+        border = BorderStroke(1.dp, PrimaryNeon.copy(alpha = 0.5f)),
+        modifier = Modifier.fillMaxWidth().padding(bottom = 10.dp)
+    ) {
+        Column(Modifier.padding(16.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        text = stringResource(R.string.hatim_title).uppercase(),
+                        fontSize = 11.sp, fontWeight = FontWeight.Bold, color = PrimaryNeon, letterSpacing = 1.sp
+                    )
+                    Text(taskTitle(context, gt.asTask()), fontSize = 16.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
+                    Text(
+                        text = stringResource(R.string.hatim_total_line, nf.format(gt.target)) +
+                            (gt.durationPeriods?.let { " · " + context.resources.getQuantityString(R.plurals.n_days, it, it) } ?: ""),
+                        fontSize = 13.sp, color = TextSecondary
+                    )
+                }
+                if (isAdmin) {
+                    IconButton(onClick = onDelete) {
+                        Icon(Icons.Default.Delete, contentDescription = stringResource(R.string.task_menu_delete), tint = TextSecondary)
+                    }
+                }
+            }
+            Spacer(Modifier.height(10.dp))
+            LinearProgressIndicator(
+                progress = { progress },
+                color = PrimaryNeon,
+                trackColor = LineColor,
+                modifier = Modifier.fillMaxWidth().height(6.dp)
+            )
+            Spacer(Modifier.height(6.dp))
+            Text(
+                text = if (gt.hatimFinished) stringResource(R.string.hatim_finished_title)
+                else stringResource(R.string.hatim_progress, nf.format(gt.totalCount), nf.format(gt.target)),
+                fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = PrimaryNeon
+            )
+            Text(
+                text = if (myShare != null) stringResource(R.string.hatim_my_share, nf.format(myShare))
+                else stringResource(R.string.hatim_no_share),
+                fontSize = 13.sp, color = TextSecondary
+            )
+            if (isAdmin) {
+                Text(
+                    text = stringResource(
+                        R.string.group_done_count,
+                        members.count { it.completed(gt) && it.hasShare(gt) },
+                        members.count { it.hasShare(gt) }
+                    ),
+                    fontSize = 13.sp, color = TextSecondary
+                )
+                if (!gt.hatimFinished) {
+                    Row {
+                        TextButton(onClick = onRedistribute) {
+                            Icon(Icons.Default.Refresh, null, tint = PrimaryNeon, modifier = Modifier.size(16.dp))
+                            Spacer(Modifier.width(4.dp))
+                            Text(stringResource(R.string.hatim_redistribute), color = PrimaryNeon, fontSize = 13.sp)
+                        }
+                        TextButton(onClick = onEditShares) {
+                            Icon(Icons.Default.Edit, null, tint = PrimaryNeon, modifier = Modifier.size(16.dp))
+                            Spacer(Modifier.width(4.dp))
+                            Text(stringResource(R.string.hatim_edit_shares), color = PrimaryNeon, fontSize = 13.sp)
+                        }
+                    }
+                }
+            }
+            if (myShare != null && !gt.hatimFinished) {
+                Spacer(Modifier.height(8.dp))
+                Button(
+                    onClick = onStart,
+                    shape = RoundedCornerShape(AppStyle.ButtonRadius),
+                    colors = ButtonDefaults.buttonColors(containerColor = PrimaryNeon, contentColor = OnAccent),
+                    modifier = Modifier.fillMaxWidth()
+                ) { Text(stringResource(R.string.task_start), fontWeight = FontWeight.Bold) }
+            }
+        }
+    }
 }

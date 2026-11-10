@@ -30,12 +30,22 @@ data class DhikrTask(
     /** Bir gruba bağlı görevse grubun kimliği (görev ayarlarını grup belirler). */
     val groupId: String? = null,
     /** Grubun içindeki zikrin kimliği (eski tek zikirli gruplarda null = ana zikir). */
-    val groupTaskId: String? = null
+    val groupTaskId: String? = null,
+    /**
+     * Grup hatmi: toplam sayı üyelere bölüştürülür, bu görevin hedefi kişinin payıdır.
+     * Dönem yoktur (tek sefer); [durationPeriods] burada gün cinsinden hedef süredir.
+     */
+    val hatim: Boolean = false,
+    /** Uygulanan dağıtım turu (yönetici yeniden dağıtınca artar). */
+    val hatimRound: Int? = null,
+    /** Bu tur başladığında okunmuş olan adet; hedef = hatimBase + pay. */
+    val hatimBase: Int = 0
 ) {
     val startDate: LocalDate get() = LocalDate.ofEpochDay(startEpochDay)
 
     /** Bugünün kaçıncı dönem olduğu (0'dan başlar). */
     fun periodIndex(date: LocalDate = LocalDate.now()): Int {
+        if (hatim) return 0
         val start = startDate
         return when (period) {
             TaskPeriod.DAILY -> ChronoUnit.DAYS.between(start, date).toInt()
@@ -46,7 +56,20 @@ data class DhikrTask(
 
     /** Süresi dolmuş mu? (Süresiz görevler hiç dolmaz.) */
     fun isExpired(date: LocalDate = LocalDate.now()): Boolean =
-        durationPeriods != null && periodIndex(date) >= durationPeriods
+        !hatim && durationPeriods != null && periodIndex(date) >= durationPeriods
+
+    /** Hatimde hedef süreye kalan gün (bugün dahil); süre yoksa null. */
+    fun hatimDaysLeft(date: LocalDate = LocalDate.now()): Int? {
+        val days = durationPeriods ?: return null
+        return (days - ChronoUnit.DAYS.between(startDate, date).toInt()).coerceAtLeast(1)
+    }
+
+    /** Hatimde süreye yetişmek için günde okunması gereken (yukarı yuvarlanır). */
+    fun hatimDailyNeed(date: LocalDate = LocalDate.now()): Int? {
+        val left = hatimDaysLeft(date) ?: return null
+        val remaining = currentRemaining(date)
+        return (remaining + left - 1) / left
+    }
 
     /** Hâlâ devam eden görev mi? */
     fun isActive(date: LocalDate = LocalDate.now()): Boolean = !endedManually && !isExpired(date)
@@ -68,6 +91,7 @@ data class DhikrTask(
      * Bu dönem henüz bitmediyse seri bozulmuş sayılmaz; bir önceki dönemden geriye sayılır.
      */
     fun streak(date: LocalDate = LocalDate.now()): Int {
+        if (hatim) return 0
         var i = periodIndex(date)
         if (durationPeriods != null) i = i.coerceAtMost(durationPeriods - 1)
         if (i < 0) return 0
@@ -85,6 +109,7 @@ data class DhikrTask(
 
     /** Bitmiş görevlerde toplam dönem sayısı (özet için). */
     fun elapsedPeriods(date: LocalDate = LocalDate.now()): Int {
+        if (hatim) return 1
         val elapsed = periodIndex(date) + 1
         return if (durationPeriods != null) elapsed.coerceAtMost(durationPeriods) else elapsed
     }

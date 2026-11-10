@@ -6,6 +6,8 @@ import androidx.compose.runtime.mutableStateMapOf
 import com.example.counter.tasks.DhikrTask
 import com.example.counter.tasks.TaskPeriod
 import com.example.counter.tasks.TaskRepository
+import com.example.counter.tasks.ReminderScheduler
+import com.example.counter.tasks.showHatimFinished
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FieldValue
@@ -32,16 +34,37 @@ data class GroupTask(
     val durationPeriods: Int?,
     val startEpochDay: Long,
     val reminderMinutes: Int?,
-    val totalCount: Long
+    val totalCount: Long,
+    /** Hatim: [target] toplam sayıdır ve üyelere [shares] ile bölüştürülür. */
+    val hatim: Boolean = false,
+    /** uid -> bu turdaki payı. */
+    val shares: Map<String, Int> = emptyMap(),
+    /** Dağıtım turu; yönetici "yeniden dağıt" dedikçe artar. */
+    val round: Int = 0
 ) {
     fun asTask(): DhikrTask = DhikrTask(
         id = "group-$groupId-${id ?: "main"}", presetId = presetId, customName = customName, target = target,
         period = period, durationPeriods = durationPeriods, startEpochDay = startEpochDay,
-        reminderMinutes = reminderMinutes, groupId = groupId, groupTaskId = id
+        reminderMinutes = reminderMinutes, groupId = groupId, groupTaskId = id, hatim = hatim, hatimRound = round
     )
 
-    fun currentPeriod(): Int = asTask().periodIndex(LocalDate.now())
+    fun currentPeriod(): Int = if (hatim) round else asTask().periodIndex(LocalDate.now())
     val doneKey: String get() = id ?: "main"
+
+    /** Hatimde okunmayı bekleyen kısım. */
+    val hatimRemaining: Long get() = (target - totalCount).coerceAtLeast(0L)
+    val hatimFinished: Boolean get() = hatim && totalCount >= target
+}
+
+/**
+ * Hatim bölüştürme: toplam kişi sayısına bölünür, artan kısım ilk katılanlara birer birer eklenir.
+ * Ör. 100 okuma / 3 kişi → 34, 33, 33. Kimseye yarım düşmez, paylar arasında en fazla 1 fark olur.
+ */
+fun splitShares(total: Int, uids: List<String>): Map<String, Int> {
+    if (uids.isEmpty() || total <= 0) return emptyMap()
+    val base = total / uids.size
+    val extra = total % uids.size
+    return uids.mapIndexed { i, uid -> uid to base + if (i < extra) 1 else 0 }.toMap()
 }
 
 /** Grubun kendisi: adı, kuran kişi, davet kodu. */
@@ -60,8 +83,18 @@ data class GroupInfo(
 }
 
 /** Grup üyesi: sadece isim ve hangi zikri bu dönem tamamladığı. Kaç tane çektiği hiç tutulmaz. */
-data class GroupMember(val uid: String, val name: String, val done: Map<String, Int>) {
-    fun completed(task: GroupTask): Boolean = done[task.doneKey] == task.currentPeriod()
+data class GroupMember(val uid: String, val name: String, val done: Map<String, Int>, val joinedAt: Long = 0L) {
+    fun completed(task: GroupTask): Boolean {
+        if (task.hatim) {
+            // Bu turda payı yoksa: daha önce payını bitirmişse tamamlamış sayılır
+            if (!task.shares.containsKey(uid)) return done.containsKey(task.doneKey)
+            return done[task.doneKey] == task.round
+        }
+        return done[task.doneKey] == task.currentPeriod()
+    }
+
+    /** Hatimde bu kişiye pay düşmüş mü (sonradan katılanlara yeniden dağıtılana dek düşmez). */
+    fun hasShare(task: GroupTask): Boolean = !task.hatim || task.shares.containsKey(uid) || done.containsKey(task.doneKey)
 }
 
 /**
@@ -195,6 +228,46 @@ object GroupRepository {
     private val legacyKeys = listOf(
         "presetId", "customName", "target", "period", "durationPeriods", "startEpochDay", "reminderMinutes"
     )
+
+    /**
+     * Hatim başlatır: toplam sayı şu anki üyelere bölüştürülür (ilk katılanlar artanı alır).
+     * [days] hedef süre (gün), null = süresiz.
+     */
+    suspend fun startHatim(
+        groupId: String, presetId: String?, customName: String?, total: Int, days: Int?,
+        reminderMinutes: Int?, members: List<GroupMember>
+    ) {
+        ensureSignedIn()
+        val order = members.sortedBy { it.joinedAt }.map { it.uid }
+        val data = taskData(TaskFields(presetId, customName, total, TaskPeriod.DAILY, days, reminderMinutes))
+        data["hatim"] = true
+        data["round"] = 0
+        data["shares"] = splitShares(total, order)
+        db.collection("groups").document(groupId).collection("tasks").document().set(data).await()
+    }
+
+    /**
+     * Kalan kısmı (toplam − okunan) şu an gruptaki ve payını henüz bitirmemiş üyelere yeniden böler.
+     * Okunmuş olanlar korunur. Herkes bitirmişse (ör. ayrılan biri yüzünden eksik kaldıysa) herkese bölünür.
+     */
+    suspend fun redistributeHatim(task: GroupTask, members: List<GroupMember>) {
+        ensureSignedIn()
+        val taskId = task.id ?: return
+        var eligible = members.filter { !it.completed(task) }
+        if (eligible.isEmpty()) eligible = members
+        val order = eligible.sortedBy { it.joinedAt }.map { it.uid }
+        val remaining = task.hatimRemaining.coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
+        db.collection("groups").document(task.groupId).collection("tasks").document(taskId)
+            .update(mapOf("shares" to splitShares(remaining, order), "round" to task.round + 1)).await()
+    }
+
+    /** Yönetici payları elle değiştirir (toplam aynı kalmalı). */
+    suspend fun setHatimShares(task: GroupTask, shares: Map<String, Int>) {
+        ensureSignedIn()
+        val taskId = task.id ?: return
+        db.collection("groups").document(task.groupId).collection("tasks").document(taskId)
+            .update("shares", shares.filterValues { it > 0 }).await()
+    }
 
     /** Zikri gruptan siler; herkesin görevlerinden de kalkar. */
     suspend fun removeGroupTask(groupId: String, task: GroupTask) {
@@ -365,14 +438,20 @@ object GroupRepository {
         val list = listOfNotNull(info.legacyTask) + (subTasks[groupId] ?: emptyList())
         groupTasks[groupId] = list
         reconcile(groupId, list)
+        if (::appContext.isInitialized) notifyFinishedHatims(list)
     }
 
     /** Gruptaki her zikir telefonda bir görev olsun; eklenen eklenir, silinen silinir, değişen güncellenir. */
     private fun reconcile(groupId: String, list: List<GroupTask>) {
         if (!::appContext.isInitialized) return
         val ctx = appContext
+        val me = auth.currentUser?.uid
         list.forEach { gt ->
             val local = TaskRepository.findByGroupTask(ctx, groupId, gt.id)
+            if (gt.hatim) {
+                reconcileHatim(gt, local, me)
+                return@forEach
+            }
             if (local == null) {
                 TaskRepository.create(
                     ctx, gt.presetId, gt.customName, gt.target, gt.period, gt.durationPeriods,
@@ -393,6 +472,44 @@ object GroupRepository {
             .forEach { TaskRepository.delete(ctx, it.id) }
     }
 
+    /** Hatim görevi: telefondaki hedef = bu tur başındaki okunan + benim payım. */
+    private fun reconcileHatim(gt: GroupTask, local: DhikrTask?, me: String?) {
+        val ctx = appContext
+        val share = me?.let { gt.shares[it] }
+        if (local == null) {
+            if (share == null || share <= 0) return // pay düşmediyse (sonradan katıldı) görev yok
+            TaskRepository.create(
+                ctx, gt.presetId, gt.customName, share, TaskPeriod.DAILY, gt.durationPeriods,
+                gt.reminderMinutes ?: (21 * 60), groupId = gt.groupId,
+                startEpochDay = gt.startEpochDay, groupTaskId = gt.id, hatim = true, hatimRound = gt.round
+            )
+            return
+        }
+        val base = if (local.hatimRound != gt.round) local.currentCount() else local.hatimBase
+        if (share == null && base == 0) {
+            TaskRepository.delete(ctx, local.id)
+            return
+        }
+        val updated = local.copy(
+            presetId = gt.presetId, customName = gt.customName, target = (base + (share ?: 0)).coerceAtLeast(1),
+            durationPeriods = gt.durationPeriods, startEpochDay = gt.startEpochDay,
+            hatim = true, hatimRound = gt.round, hatimBase = base, period = TaskPeriod.DAILY
+        )
+        if (updated != local) TaskRepository.update(ctx, updated)
+    }
+
+    /** Hatim bittiğinde bir kere "Hatim tamamlandı" bildirimi. */
+    private fun notifyFinishedHatims(list: List<GroupTask>) {
+        val prefs = appContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        list.filter { it.hatimFinished && it.id != null }.forEach { gt ->
+            val key = "hatim_done_${gt.groupId}_${gt.id}"
+            if (!prefs.getBoolean(key, false)) {
+                prefs.edit().putBoolean(key, true).apply()
+                ReminderScheduler.showHatimFinished(appContext, gt.asTask(), groups[gt.groupId]?.name.orEmpty())
+            }
+        }
+    }
+
     fun listenMembers(groupId: String, onChange: (List<GroupMember>) -> Unit): ListenerRegistration =
         db.collection("groups").document(groupId).collection("members").addSnapshotListener { snap, _ ->
             onChange(
@@ -402,7 +519,10 @@ object GroupRepository {
                         .mapNotNull { (k, v) -> (v as? Number)?.let { k to it.toInt() } }.toMap().toMutableMap()
                     // eski tek zikirli gruplar
                     d.getLong("donePeriod")?.let { if (it >= 0) doneMap.putIfAbsent("main", it.toInt()) }
-                    GroupMember(d.id, d.getString("name").orEmpty(), doneMap)
+                    GroupMember(
+                        d.id, d.getString("name").orEmpty(), doneMap,
+                        d.getTimestamp("joinedAt")?.toDate()?.time ?: Long.MAX_VALUE
+                    )
                 }?.sortedBy { it.name.lowercase() } ?: emptyList()
             )
         }
@@ -438,7 +558,11 @@ object GroupRepository {
             durationPeriods = getLong("durationPeriods")?.toInt(),
             startEpochDay = getLong("startEpochDay") ?: LocalDate.now().toEpochDay(),
             reminderMinutes = getLong("reminderMinutes")?.toInt(),
-            totalCount = getLong("totalCount") ?: 0L
+            totalCount = getLong("totalCount") ?: 0L,
+            hatim = getBoolean("hatim") == true,
+            shares = (get("shares") as? Map<*, *>).orEmpty()
+                .mapNotNull { (k, v) -> (k as? String)?.let { key -> (v as? Number)?.let { key to it.toInt() } } }.toMap(),
+            round = (getLong("round") ?: 0L).toInt()
         )
     }.getOrNull()
 
