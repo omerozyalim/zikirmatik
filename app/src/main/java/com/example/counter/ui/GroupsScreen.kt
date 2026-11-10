@@ -201,7 +201,11 @@ fun GroupsScreen(
                         fontWeight = FontWeight.Bold,
                         color = TextPrimary
                     )
-                    Text(text = stringResource(R.string.groups_subtitle), fontSize = 13.sp, color = TextSecondary)
+                    Text(
+                        text = stringResource(R.string.groups_subtitle), fontSize = 13.sp, color = TextSecondary,
+                        // satırlar dengeli bölünsün, tek kelime alt satırda yalnız kalmasın
+                        style = androidx.compose.ui.text.TextStyle(lineBreak = androidx.compose.ui.text.style.LineBreak.Paragraph)
+                    )
                 }
                 }
             }

@@ -170,6 +170,7 @@ fun TasksScreen(
                     )
                     Text(
                         text = stringResource(R.string.tasks_subtitle),
+                        style = androidx.compose.ui.text.TextStyle(lineBreak = androidx.compose.ui.text.style.LineBreak.Paragraph),
                         fontSize = 13.sp,
                         color = TextSecondary
                     )

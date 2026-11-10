@@ -116,7 +116,7 @@
     <string name="nav_counter">Zikir</string>
     <string name="nav_tasks">Görevler</string>
     <string name="tasks_title">Görevlerim</string>
-    <string name="tasks_subtitle">Kendi zikir hedeflerini koy, adım adım devam et.</string>
+    <string name="tasks_subtitle">Kendi hedefini koy, adım adım ilerle.</string>
     <string name="tasks_empty_title">Henüz görevin yok</string>
     <string name="tasks_empty_text">Günlük, haftalık ya da aylık bir zikir görevi oluştur.</string>
     <string name="task_new">Yeni görev</string>
@@ -208,7 +208,7 @@
     <!-- Gruplar -->
     <string name="nav_groups">Gruplar</string>
     <string name="groups_title">Gruplarım</string>
-    <string name="groups_subtitle">Arkadaşlarınla ya da hocanla birlikte zikir çek.</string>
+    <string name="groups_subtitle">Hocan ve arkadaşlarınla birlikte zikir çek.</string>
     <string name="groups_create">Grup kur</string>
     <string name="groups_join">Koda katıl</string>
     <string name="groups_empty">Henüz bir grupta değilsin. Bir grup kur ya da sana verilen kodla katıl.</string>
@@ -292,7 +292,7 @@
     <string name="menu_howto">Nasıl kullanılır</string>
     <string name="menu_section_support">DESTEK</string>
     <string name="menu_feedback">Geri bildirim gönder</string>
-    <string name="menu_feedback_desc">Eksik bildir, öneri yap ya da talepte bulun</string>
+    <string name="menu_feedback_desc">Hata, öneri ya da istek gönder</string>
     <string name="menu_privacy">Gizlilik politikası</string>
     <string name="menu_section_account">HESAP</string>
     <string name="menu_version">Sürüm %s</string>

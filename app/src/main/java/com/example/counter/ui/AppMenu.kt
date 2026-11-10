@@ -313,7 +313,11 @@ private fun MenuItem(icon: ImageVector, title: String, subtitle: String?, onClic
         Spacer(Modifier.width(12.dp))
         Column {
             Text(title, fontSize = 15.sp, color = TextPrimary)
-            if (subtitle != null) Text(subtitle, fontSize = 12.sp, color = TextSecondary, lineHeight = 15.sp)
+            if (subtitle != null) Text(
+                subtitle, fontSize = 12.sp, color = TextSecondary, lineHeight = 15.sp,
+                // satırlar dengeli bölünsün, tek kelime alt satırda yalnız kalmasın
+                style = androidx.compose.ui.text.TextStyle(lineBreak = androidx.compose.ui.text.style.LineBreak.Paragraph)
+            )
         }
     }
 }
