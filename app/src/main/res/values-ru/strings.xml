@@ -345,4 +345,5 @@
     <string name="dhikr_galib_desc">Из суры «Юсуф» (12:21); для упования на Аллаха и преодоления трудностей, ведь Его решение всегда исполняется.</string>
     <string name="task_switch">Сменить</string>
     <string name="task_free_dhikr">Свободный зикр</string>
+    <string name="hatim_suggested_count">Рекомендуемое число: %s (устоявшегося числа хатма нет)</string>
 </resources>

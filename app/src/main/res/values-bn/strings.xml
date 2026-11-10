@@ -323,4 +323,5 @@
     <string name="dhikr_galib_desc">সূরা ইউসুফ (১২:২১) থেকে; আল্লাহর ওপর ভরসা ও কঠিন সময় পার হওয়ার জন্য, কারণ তাঁর সিদ্ধান্তই সবসময় বাস্তবায়িত হয়।</string>
     <string name="task_switch">বদলান</string>
     <string name="task_free_dhikr">মুক্ত জিকির</string>
+    <string name="hatim_suggested_count">প্রস্তাবিত সংখ্যা: %s (প্রচলিত কোনো খতম সংখ্যা নেই)</string>
 </resources>

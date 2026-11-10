@@ -360,4 +360,5 @@
     <string name="dhikr_galib_desc">From Surah Yusuf (12:21); for trust in Allah and getting through hard times, knowing His decree always prevails.</string>
     <string name="task_switch">Change</string>
     <string name="task_free_dhikr">Free dhikr</string>
+    <string name="hatim_suggested_count">Suggested count: %s (no established khatm count)</string>
 </resources>

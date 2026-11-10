@@ -327,4 +327,5 @@
     <string name="dhikr_galib_desc">سورۂ یوسف (12:21) سے؛ اللہ پر توکل اور مشکلات سے نکلنے کے لیے، کیونکہ اس کا حکم ہمیشہ غالب رہتا ہے۔</string>
     <string name="task_switch">تبدیل</string>
     <string name="task_free_dhikr">آزاد ذکر</string>
+    <string name="hatim_suggested_count">تجویز کردہ تعداد: %s (کوئی مقررہ ختم کی تعداد نہیں)</string>
 </resources>

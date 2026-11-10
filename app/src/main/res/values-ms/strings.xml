@@ -305,4 +305,5 @@
     <string name="dhikr_galib_desc">Daripada Surah Yusuf (12:21); untuk bertawakal kepada Allah dan melalui masa sukar, kerana ketetapan-Nya sentiasa berlaku.</string>
     <string name="task_switch">Tukar</string>
     <string name="task_free_dhikr">Zikir bebas</string>
+    <string name="hatim_suggested_count">Bilangan dicadangkan: %s (tiada bilangan khatam yang tetap)</string>
 </resources>

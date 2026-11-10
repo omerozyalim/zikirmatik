@@ -346,4 +346,5 @@
     <string name="dhikr_galib_desc">Dari Surah Yusuf (12:21); untuk tawakal kepada Allah dan melewati masa sulit, karena ketetapan-Nya selalu terlaksana.</string>
     <string name="task_switch">Ganti</string>
     <string name="task_free_dhikr">Zikir bebas</string>
+    <string name="hatim_suggested_count">Jumlah yang disarankan: %s (tidak ada jumlah khataman baku)</string>
 </resources>

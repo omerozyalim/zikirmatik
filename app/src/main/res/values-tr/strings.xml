@@ -359,4 +359,5 @@
     <string name="dhikr_galib_desc">Yusuf suresi 21. ayetten; tevekkül, işleri Allah\'a bırakmak ve zorlukları aşmak için.</string>
     <string name="task_switch">Değiştir</string>
     <string name="task_free_dhikr">Serbest zikir</string>
+    <string name="hatim_suggested_count">Önerilen sayı: %s (yerleşik bir hatim sayısı yok)</string>
 </resources>

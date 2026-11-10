@@ -322,4 +322,5 @@
     <string name="dhikr_galib_desc">De la sourate Yusuf (12:21) ; pour la confiance en Allah et traverser les épreuves, car Son décret s\'accomplit toujours.</string>
     <string name="task_switch">Changer</string>
     <string name="task_free_dhikr">Dhikr libre</string>
+    <string name="hatim_suggested_count">Nombre suggéré : %s (pas de nombre de khatm établi)</string>
 </resources>

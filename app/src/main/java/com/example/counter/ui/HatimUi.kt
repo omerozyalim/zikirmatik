@@ -166,7 +166,10 @@ internal fun HatimStartSheet(
                                 Column {
                                     Text(stringResource(p.titleRes), color = TextPrimary)
                                     p.hatimCount?.let {
-                                        Text(stringResource(R.string.hatim_known_count, nf.format(it)), fontSize = 12.sp, color = TextSecondary)
+                                        Text(
+                                            stringResource(if (p.hatimSuggested) R.string.hatim_suggested_count else R.string.hatim_known_count, nf.format(it)),
+                                            fontSize = 12.sp, color = TextSecondary
+                                        )
                                     }
                                 }
                             },
@@ -207,7 +210,7 @@ internal fun HatimStartSheet(
                 modifier = Modifier.fillMaxWidth()
             )
             if (!useCustom) preset.hatimCount?.let {
-                Text(stringResource(R.string.hatim_known_count, nf.format(it)), fontSize = 12.sp, color = TextSecondary,
+                Text(stringResource(if (preset.hatimSuggested) R.string.hatim_suggested_count else R.string.hatim_known_count, nf.format(it)), fontSize = 12.sp, color = TextSecondary,
                     modifier = Modifier.padding(top = 4.dp))
             }
 

@@ -24,7 +24,9 @@ data class PresetDhikr(
     /** Bilinen hatim sayısı (grup hatminde toplam olarak önerilir); yerleşik bir sayı yoksa null. */
     val hatimCount: Int? = null,
     /** Kur'an ayeti: mushaf yazısıyla (Amiri Quran) ve süslü ayet sonu işaretiyle gösterilir. */
-    val isQuran: Boolean = false
+    val isQuran: Boolean = false,
+    /** true: kaynaklarda yerleşik bir hatim sayısı yok; [hatimCount] sadece önerilen bir sayıdır. */
+    val hatimSuggested: Boolean = false
 )
 
 object PresetDhikrRepository {
@@ -77,7 +79,8 @@ object PresetDhikrRepository {
             meaningRes = R.string.dhikr_salavat_meaning,
             descriptionRes = R.string.dhikr_salavat_desc,
             targetCount = 100,
-            tagColorHex = 0xFF8C7351
+            tagColorHex = 0xFF8C7351,
+            hatimCount = 1000
         ),
         PresetDhikr(
             id = "fethiye",
@@ -89,7 +92,9 @@ object PresetDhikrRepository {
             transliterationRes = R.string.dhikr_fethiye_translit,
             meaningRes = R.string.dhikr_fethiye_meaning,
             descriptionRes = R.string.dhikr_fethiye_desc,
-            targetCount = 100
+            targetCount = 100,
+            hatimCount = 1000,
+            hatimSuggested = true
         ),
         PresetDhikr(
             id = "munciye",
@@ -107,7 +112,8 @@ object PresetDhikrRepository {
             meaningRes = R.string.dhikr_munciye_meaning,
             descriptionRes = R.string.dhikr_munciye_desc,
             targetCount = 11,
-            tagColorHex = 0xFF8C7351
+            tagColorHex = 0xFF8C7351,
+            hatimCount = 1000
         ),
         PresetDhikr(
             id = "nariye",
@@ -133,7 +139,8 @@ object PresetDhikrRepository {
             meaningRes = R.string.dhikr_rizik_meaning,
             descriptionRes = R.string.dhikr_rizik_desc,
             targetCount = 797,
-            tagColorHex = 0xFF8C7351
+            tagColorHex = 0xFF8C7351,
+            hatimCount = 797
         ),
         PresetDhikr(
             id = "saglik",
@@ -144,7 +151,8 @@ object PresetDhikrRepository {
             meaningRes = R.string.dhikr_saglik_meaning,
             descriptionRes = R.string.dhikr_saglik_desc,
             targetCount = 391,
-            tagColorHex = 0xFF8C7351
+            tagColorHex = 0xFF8C7351,
+            hatimCount = 391
         ),
         PresetDhikr(
             id = "tovbe",
@@ -155,7 +163,8 @@ object PresetDhikrRepository {
             meaningRes = R.string.dhikr_tovbe_meaning,
             descriptionRes = R.string.dhikr_tovbe_desc,
             targetCount = 100,
-            tagColorHex = 0xFF8C7351
+            tagColorHex = 0xFF8C7351,
+            hatimCount = 1001
         ),
         PresetDhikr(
             id = "huzur",
@@ -166,7 +175,8 @@ object PresetDhikrRepository {
             meaningRes = R.string.dhikr_huzur_meaning,
             descriptionRes = R.string.dhikr_huzur_desc,
             targetCount = 100,
-            tagColorHex = 0xFF8C7351
+            tagColorHex = 0xFF8C7351,
+            hatimCount = 500
         ),
         PresetDhikr(
             id = "dilek",
@@ -177,7 +187,8 @@ object PresetDhikrRepository {
             meaningRes = R.string.dhikr_dilek_meaning,
             descriptionRes = R.string.dhikr_dilek_desc,
             targetCount = 450,
-            tagColorHex = 0xFF8C7351
+            tagColorHex = 0xFF8C7351,
+            hatimCount = 450
         ),
         PresetDhikr(
             id = "galib",
@@ -188,7 +199,9 @@ object PresetDhikrRepository {
             meaningRes = R.string.dhikr_galib_meaning,
             descriptionRes = R.string.dhikr_galib_desc,
             targetCount = 100,
-            isQuran = true
+            isQuran = true,
+            hatimCount = 1000,
+            hatimSuggested = true
         ),
         PresetDhikr(
             id = "sukur",
@@ -199,7 +212,9 @@ object PresetDhikrRepository {
             meaningRes = R.string.dhikr_sukur_meaning,
             descriptionRes = R.string.dhikr_sukur_desc,
             targetCount = 33,
-            tagColorHex = 0xFF8C7351
+            tagColorHex = 0xFF8C7351,
+            hatimCount = 1000,
+            hatimSuggested = true
         )
     )
 }
