@@ -8,7 +8,7 @@ set "ADB=%ANDROID_HOME%\platform-tools\adb.exe"
 
 echo BASLADI %DATE% %TIME% > build-log.txt
 echo Derleniyor ve telefona yukleniyor, lutfen bekleyin...
-call gradlew.bat installDebug --console=plain "-Dorg.gradle.java.home=C:/Users/reazy/Tools/jdk17" >> build-log.txt 2>&1
+call gradlew.bat installDebug --offline --console=plain "-Dorg.gradle.java.home=C:/Users/reazy/Tools/jdk17" >> build-log.txt 2>&1
 if errorlevel 1 (
     echo DERLEME_HATASI >> build-log.txt
     goto end
