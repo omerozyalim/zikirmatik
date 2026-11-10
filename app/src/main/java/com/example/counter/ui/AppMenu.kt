@@ -105,8 +105,8 @@ fun AppMenuDrawer(onClose: () -> Unit) {
 
     ModalDrawerSheet(
         drawerContainerColor = DarkBackground,
-        // Ekranın yaklaşık %60'ı, solda
-        modifier = Modifier.fillMaxWidth(0.6f)
+        // Ekranın yaklaşık %80'i, solda
+        modifier = Modifier.fillMaxWidth(0.8f)
     ) {
         Column(
             modifier = Modifier
@@ -312,7 +312,7 @@ private fun MenuItem(icon: ImageVector, title: String, subtitle: String?, onClic
         Icon(icon, contentDescription = null, tint = PrimaryNeon, modifier = Modifier.size(20.dp))
         Spacer(Modifier.width(12.dp))
         Column {
-            Text(title, fontSize = 14.sp, color = TextPrimary)
+            Text(title, fontSize = 15.sp, color = TextPrimary)
             if (subtitle != null) Text(subtitle, fontSize = 12.sp, color = TextSecondary, lineHeight = 15.sp)
         }
     }

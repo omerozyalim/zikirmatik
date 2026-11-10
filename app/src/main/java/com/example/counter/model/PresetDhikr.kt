@@ -22,7 +22,9 @@ data class PresetDhikr(
     val targetCount: Int,                  // Otomatik atanacak hedef adet
     val tagColorHex: Long = 0xFF8C7351,
     /** Bilinen hatim sayısı (grup hatminde toplam olarak önerilir); yerleşik bir sayı yoksa null. */
-    val hatimCount: Int? = null
+    val hatimCount: Int? = null,
+    /** Kur'an ayeti: mushaf yazısıyla (Amiri Quran) ve süslü ayet sonu işaretiyle gösterilir. */
+    val isQuran: Boolean = false
 )
 
 object PresetDhikrRepository {
@@ -43,12 +45,13 @@ object PresetDhikrRepository {
             id = "ihlas",
             titleRes = R.string.dhikr_ihlas_title,
             categoryRes = R.string.cat_kuran,
-            arabic = "قُلْ هُوَ اللَّهُ أَحَدٌ ﴿١﴾ اللَّهُ الصَّمَدُ ﴿٢﴾ لَمْ يَلِدْ وَلَمْ يُولَدْ ﴿٣﴾ وَلَمْ يَكُنْ لَهُ كُفُوًا أَحَدٌ ﴿٤﴾",
+            arabic = "قُلْ هُوَ اللَّهُ أَحَدٌ ۝ اللَّهُ الصَّمَدُ ۝ لَمْ يَلِدْ وَلَمْ يُولَدْ ۝ وَلَمْ يَكُنْ لَهُ كُفُوًا أَحَدٌ ۝",
             transliterationRes = R.string.dhikr_ihlas_translit,
             meaningRes = R.string.dhikr_ihlas_meaning,
             descriptionRes = R.string.dhikr_ihlas_desc,
             targetCount = 1000,
-            hatimCount = 1000
+            hatimCount = 1000,
+            isQuran = true
         ),
         PresetDhikr(
             id = "ayetelkursi",
@@ -57,12 +60,13 @@ object PresetDhikrRepository {
             arabic = "اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ ۚ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ ۚ " +
                 "لَهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ ۗ مَنْ ذَا الَّذِي يَشْفَعُ عِنْدَهُ إِلَّا بِإِذْنِهِ ۚ " +
                 "يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ ۖ وَلَا يُحِيطُونَ بِشَيْءٍ مِنْ عِلْمِهِ إِلَّا بِمَا شَاءَ ۚ " +
-                "وَسِعَ كُرْسِيُّهُ السَّمَاوَاتِ وَالْأَرْضَ ۖ وَلَا يَئُودُهُ حِفْظُهُمَا ۚ وَهُوَ الْعَلِيُّ الْعَظِيمُ ﴿٢٥٥﴾",
+                "وَسِعَ كُرْسِيُّهُ السَّمَاوَاتِ وَالْأَرْضَ ۖ وَلَا يَئُودُهُ حِفْظُهُمَا ۚ وَهُوَ الْعَلِيُّ الْعَظِيمُ ۝",
             transliterationRes = R.string.dhikr_ayetelkursi_translit,
             meaningRes = R.string.dhikr_ayetelkursi_meaning,
             descriptionRes = R.string.dhikr_ayetelkursi_desc,
             targetCount = 313,
-            hatimCount = 313
+            hatimCount = 313,
+            isQuran = true
         ),
         PresetDhikr(
             id = "salavat",
@@ -183,7 +187,8 @@ object PresetDhikrRepository {
             transliterationRes = R.string.dhikr_galib_translit,
             meaningRes = R.string.dhikr_galib_meaning,
             descriptionRes = R.string.dhikr_galib_desc,
-            targetCount = 100
+            targetCount = 100,
+            isQuran = true
         ),
         PresetDhikr(
             id = "sukur",

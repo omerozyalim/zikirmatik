@@ -718,6 +718,9 @@ private fun SideAction(icon: ImageVector, label: String, enabled: Boolean, onCli
 /** +1 butonunun sabit boyutu (her zikirde aynı). */
 private val COUNT_BUTTON_SIZE = 150.dp
 
+/** Kur'an ayetleri için mushaf yazısı (Amiri Quran, OFL lisanslı). */
+private val QuranFont = FontFamily(androidx.compose.ui.text.font.Font(R.font.amiri_quran))
+
 private const val PREFS_NAME = "counter_prefs"
 private const val KEY_LONG_DHIKR_TAB = "long_dhikr_tab"
 private const val KEY_COUNT = "count"
@@ -732,6 +735,7 @@ private const val KEY_TASK_EXIT_AT = "task_exit_at"
 @Composable
 private fun LongDhikrText(
     arabic: String,
+    arabicFont: FontFamily? = null,
     transliteration: String,
     meaning: String,
     tabs: List<DhikrTextTab>,
@@ -777,6 +781,7 @@ private fun LongDhikrText(
             DhikrTextTab.ARABIC -> Text(
                 text = arabic,
                 style = TextStyle(textDirection = TextDirection.Rtl),
+                fontFamily = arabicFont,
                 fontSize = 25.sp,
                 lineHeight = 44.sp,
                 fontWeight = FontWeight.Medium,
@@ -904,6 +909,7 @@ fun SelectedDhikrCard(
                 // Uzun dualar: Okunuş / Arapça / Anlam sekmelerinden yalnızca biri gösterilir
                 LongDhikrText(
                     arabic = dhikr.arabic,
+                    arabicFont = if (dhikr.isQuran) QuranFont else null,
                     transliteration = transliteration,
                     meaning = meaning,
                     tabs = tabs,
@@ -925,6 +931,7 @@ fun SelectedDhikrCard(
                     Text(
                         text = dhikr.arabic,
                         style = TextStyle(textDirection = TextDirection.Rtl),
+                        fontFamily = if (dhikr.isQuran) QuranFont else null,
                         fontSize = 38.sp,
                         lineHeight = 62.sp,
                         fontWeight = FontWeight.Medium,
