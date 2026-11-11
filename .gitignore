@@ -27,3 +27,13 @@ build-log.txt
 gonder.flag
 sadece-derle.flag
 yayinla.flag
+
+# Imza anahtari ve sifresi: ASLA GitHub a gitmesin
+imza/
+keystore.properties
+*.jks
+*.keystore
+anahtar.flag
+aab.flag
+magaza/*.aab
+magaza/*.apk
