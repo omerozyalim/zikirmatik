@@ -35,7 +35,7 @@
   var m = location.pathname.match(/\/j\/([A-Za-z0-9]{6})/);
   var code = m ? m[1].toUpperCase() : "";
   document.getElementById("code").textContent = code || "······";
-  var intentUrl = "intent://join/" + code + "#Intent;scheme=zikirmatik;package=com.zikirmatik.app;end";
+  var intentUrl = "intent://join/" + code + "#Intent;scheme=zikirmatik;package=co.appvia.zikirmatik;end";
   var btn = document.getElementById("open");
   btn.href = intentUrl;
   if (code && /Android/i.test(navigator.userAgent)) { setTimeout(function(){ location.href = intentUrl; }, 300); }
