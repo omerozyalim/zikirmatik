@@ -44,6 +44,8 @@ android {
             // Kod küçültme ve karıştırma: daha küçük ve hızlı uygulama
             isMinifyEnabled = true
             isShrinkResources = true
+            // Kütüphanelerdeki yerel kodun hata ayıklama sembolleri AAB'ye eklensin (Play çökme raporları için)
+            ndk { debugSymbolLevel = "FULL" }
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
