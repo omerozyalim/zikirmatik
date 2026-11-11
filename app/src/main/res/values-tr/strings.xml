@@ -360,4 +360,15 @@
     <string name="task_switch">Değiştir</string>
     <string name="task_free_dhikr">Serbest zikir</string>
     <string name="hatim_suggested_count">Önerilen sayı: %s (yerleşik bir hatim sayısı yok)</string>
+    <string name="join_requested">Katılma isteğin grup yöneticilerine gönderildi.</string>
+    <string name="group_requests">Katılma istekleri</string>
+    <string name="group_request_was_kicked">Bu kişi gruptan daha önce atılmıştı</string>
+    <string name="group_request_accept">Kabul et</string>
+    <string name="group_request_reject">Reddet</string>
+    <string name="group_approval_title">Davet edilenler nasıl katılsın?</string>
+    <string name="group_join_direct">Direkt katılsın</string>
+    <string name="group_join_approval">Onayımdan geçsin</string>
+    <string name="group_approval_desc">Gruptan atılan biri tekrar katılmak isterse her zaman onayın istenir.</string>
+    <string name="group_privacy_info">Grup yöneticileriyle sadece adın ve tamamlayıp tamamlamadığın paylaşılır. Kaç tane çektiğini kimse görmez.</string>
+    <string name="feedback_email">Ya da e-posta gönder: %s</string>
 </resources>

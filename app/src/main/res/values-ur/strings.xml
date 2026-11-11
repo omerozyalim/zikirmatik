@@ -328,4 +328,15 @@
     <string name="task_switch">تبدیل</string>
     <string name="task_free_dhikr">آزاد ذکر</string>
     <string name="hatim_suggested_count">تجویز کردہ تعداد: %s (کوئی مقررہ ختم کی تعداد نہیں)</string>
+    <string name="join_requested">آپ کی درخواست گروپ منتظمین کو بھیج دی گئی ہے۔</string>
+    <string name="group_requests">شمولیت کی درخواستیں</string>
+    <string name="group_request_was_kicked">یہ شخص پہلے گروپ سے نکالا گیا تھا</string>
+    <string name="group_request_accept">قبول کریں</string>
+    <string name="group_request_reject">مسترد کریں</string>
+    <string name="group_approval_title">مدعو افراد کیسے شامل ہوں؟</string>
+    <string name="group_join_direct">براہِ راست شامل ہوں</string>
+    <string name="group_join_approval">میری منظوری سے</string>
+    <string name="group_approval_desc">گروپ سے نکالے گئے شخص کو دوبارہ شامل ہونے کے لیے ہمیشہ منظوری درکار ہے۔</string>
+    <string name="group_privacy_info">گروپ منتظمین کے ساتھ صرف آپ کا نام اور مکمل کرنے کی حالت شیئر ہوتی ہے۔ کوئی نہیں دیکھتا کہ آپ نے کتنا پڑھا۔</string>
+    <string name="feedback_email">یا ہمیں ای میل کریں: %s</string>
 </resources>

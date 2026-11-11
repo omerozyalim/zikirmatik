@@ -328,4 +328,15 @@
     <string name="task_switch">تغییر</string>
     <string name="task_free_dhikr">ذکر آزاد</string>
     <string name="hatim_suggested_count">عدد پیشنهادی: %s (عدد ختم مشخصی ندارد)</string>
+    <string name="join_requested">درخواست شما برای مدیران گروه فرستاده شد.</string>
+    <string name="group_requests">درخواست‌های عضویت</string>
+    <string name="group_request_was_kicked">این شخص قبلاً از گروه حذف شده بود</string>
+    <string name="group_request_accept">پذیرفتن</string>
+    <string name="group_request_reject">رد کردن</string>
+    <string name="group_approval_title">دعوت‌شدگان چگونه عضو شوند؟</string>
+    <string name="group_join_direct">مستقیم</string>
+    <string name="group_join_approval">با تأیید من</string>
+    <string name="group_approval_desc">کسی که از گروه حذف شده برای بازگشت همیشه به تأیید نیاز دارد.</string>
+    <string name="group_privacy_info">فقط نام شما و اینکه تمام کرده‌اید یا نه با مدیران گروه به اشتراک گذاشته می‌شود. هیچ‌کس نمی‌بیند چند بار ذکر گفته‌اید.</string>
+    <string name="feedback_email">یا ایمیل بزنید: %s</string>
 </resources>

@@ -306,4 +306,15 @@
     <string name="task_switch">Tukar</string>
     <string name="task_free_dhikr">Zikir bebas</string>
     <string name="hatim_suggested_count">Bilangan dicadangkan: %s (tiada bilangan khatam yang tetap)</string>
+    <string name="join_requested">Permintaan anda telah dihantar kepada pentadbir kumpulan.</string>
+    <string name="group_requests">Permintaan menyertai</string>
+    <string name="group_request_was_kicked">Orang ini pernah dikeluarkan daripada kumpulan</string>
+    <string name="group_request_accept">Terima</string>
+    <string name="group_request_reject">Tolak</string>
+    <string name="group_approval_title">Bagaimana orang yang dijemput menyertai?</string>
+    <string name="group_join_direct">Terus menyertai</string>
+    <string name="group_join_approval">Perlu kelulusan saya</string>
+    <string name="group_approval_desc">Orang yang pernah dikeluarkan sentiasa perlu kelulusan untuk menyertai semula.</string>
+    <string name="group_privacy_info">Hanya nama anda dan status selesai dikongsi dengan pentadbir kumpulan. Tiada siapa melihat berapa kali anda berzikir.</string>
+    <string name="feedback_email">Atau e-mel kami: %s</string>
 </resources>

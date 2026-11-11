@@ -393,6 +393,7 @@ fun GroupsScreen(
                                 }
                                 GroupRepository.JoinResult.NotFound -> toast(context, R.string.join_not_found)
                                 GroupRepository.JoinResult.AlreadyMember -> toast(context, R.string.join_already)
+                                GroupRepository.JoinResult.Requested -> toast(context, R.string.join_requested)
                             }
                         }
                         .onFailure { toast(context, R.string.network_error) }
@@ -544,11 +545,15 @@ private fun GroupDetailSheet(
     var sharesTask by remember { mutableStateOf<GroupTask?>(null) }
     var redistributeTask by remember { mutableStateOf<GroupTask?>(null) }
 
+    val requests = remember { mutableStateListOf<GroupRepository.JoinRequest>() }
     DisposableEffect(info.id, isAdmin) {
         val reg = if (isAdmin) {
             GroupRepository.listenMembers(info.id) { list -> members.clear(); members.addAll(list) }
         } else null
-        onDispose { reg?.remove() }
+        val reqReg = if (isAdmin) {
+            GroupRepository.listenRequests(info.id) { list -> requests.clear(); requests.addAll(list) }
+        } else null
+        onDispose { reg?.remove(); reqReg?.remove() }
     }
 
     ModalBottomSheet(
@@ -682,6 +687,80 @@ private fun GroupDetailSheet(
                     Icon(Icons.Default.AutoStories, null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(6.dp))
                     Text(stringResource(R.string.hatim_start), fontWeight = FontWeight.Bold)
+                }
+            }
+
+            // Katılma istekleri (atılanlar ya da onaylı grup): yönetici kabul eder / reddeder
+            if (isAdmin && requests.isNotEmpty()) {
+                EditorLabel(stringResource(R.string.group_requests))
+                Surface(
+                    shape = RoundedCornerShape(AppStyle.CardRadius),
+                    color = CardBackground,
+                    border = BorderStroke(1.dp, PrimaryNeon.copy(alpha = 0.5f)),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Column {
+                        requests.forEachIndexed { i, r ->
+                            if (i > 0) HorizontalDivider(color = LineColor)
+                            Row(
+                                modifier = Modifier.padding(start = 16.dp, end = 8.dp, top = 6.dp, bottom = 6.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Column(Modifier.weight(1f)) {
+                                    Text(r.name.ifBlank { "?" }, fontSize = 15.sp, color = TextPrimary)
+                                    if (r.uid in info.banned) {
+                                        Text(stringResource(R.string.group_request_was_kicked), fontSize = 12.sp, color = TextSecondary)
+                                    }
+                                }
+                                TextButton(onClick = {
+                                    scope.launch {
+                                        runCatching { GroupRepository.rejectRequest(info.id, r) }
+                                            .onFailure { toast(context, R.string.network_error) }
+                                    }
+                                }) { Text(stringResource(R.string.group_request_reject), color = TextSecondary, fontSize = 13.sp) }
+                                TextButton(onClick = {
+                                    scope.launch {
+                                        runCatching { GroupRepository.approveRequest(info.id, r) }
+                                            .onFailure { toast(context, R.string.network_error) }
+                                    }
+                                }) { Text(stringResource(R.string.group_request_accept), color = PrimaryNeon, fontWeight = FontWeight.Bold, fontSize = 13.sp) }
+                            }
+                        }
+                    }
+                }
+            }
+
+            // Onaylı katılım ayarı (yöneticiler)
+            if (isAdmin) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.fillMaxWidth().padding(top = 16.dp)
+                ) {
+                    Column(Modifier.weight(1f)) {
+                        Text(stringResource(R.string.group_approval_title), fontSize = 14.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
+                        Spacer(Modifier.height(6.dp))
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            listOf(false to R.string.group_join_direct, true to R.string.group_join_approval).forEach { (value, label) ->
+                                androidx.compose.material3.FilterChip(
+                                    selected = info.approval == value,
+                                    onClick = {
+                                        if (info.approval != value) scope.launch {
+                                            runCatching { GroupRepository.setApproval(info.id, value) }
+                                                .onFailure { toast(context, R.string.network_error) }
+                                        }
+                                    },
+                                    label = { Text(stringResource(label), fontSize = 13.sp) },
+                                    colors = androidx.compose.material3.FilterChipDefaults.filterChipColors(
+                                        selectedContainerColor = PrimaryNeon,
+                                        selectedLabelColor = OnAccent,
+                                        labelColor = TextSecondary
+                                    )
+                                )
+                            }
+                        }
+                        Text(stringResource(R.string.group_approval_desc), fontSize = 12.sp, color = TextSecondary,
+                            modifier = Modifier.padding(top = 4.dp))
+                    }
                 }
             }
 
@@ -985,6 +1064,8 @@ private fun CreateGroupDialog(onDismiss: () -> Unit, onCreate: (String) -> Unit)
                 )
                 Spacer(Modifier.height(8.dp))
                 Text(stringResource(R.string.group_create_hint), fontSize = 13.sp, color = TextSecondary)
+                Spacer(Modifier.height(8.dp))
+                Text(stringResource(R.string.group_privacy_info), fontSize = 12.sp, color = TextSecondary)
             }
         },
         confirmButton = {
@@ -1038,6 +1119,7 @@ private fun JoinDialog(initialCode: String = "", onDismiss: () -> Unit, onJoin: 
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.join_title), color = TextPrimary, fontWeight = FontWeight.Bold) },
         text = {
+            Column {
             OutlinedTextField(
                 value = code,
                 onValueChange = { new -> code = new.filter { it.isLetterOrDigit() }.uppercase().take(6) },
@@ -1049,6 +1131,9 @@ private fun JoinDialog(initialCode: String = "", onDismiss: () -> Unit, onJoin: 
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Characters),
                 colors = fieldColors()
             )
+            Spacer(Modifier.height(8.dp))
+            Text(stringResource(R.string.group_privacy_info), fontSize = 12.sp, color = TextSecondary)
+            }
         },
         confirmButton = {
             TextButton(onClick = { onJoin(code) }, enabled = code.length == 6) {

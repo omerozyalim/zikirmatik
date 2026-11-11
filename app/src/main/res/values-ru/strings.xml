@@ -346,4 +346,15 @@
     <string name="task_switch">Сменить</string>
     <string name="task_free_dhikr">Свободный зикр</string>
     <string name="hatim_suggested_count">Рекомендуемое число: %s (устоявшегося числа хатма нет)</string>
+    <string name="join_requested">Ваш запрос отправлен администраторам группы.</string>
+    <string name="group_requests">Запросы на вступление</string>
+    <string name="group_request_was_kicked">Этот человек ранее был удалён из группы</string>
+    <string name="group_request_accept">Принять</string>
+    <string name="group_request_reject">Отклонить</string>
+    <string name="group_approval_title">Как вступают приглашённые?</string>
+    <string name="group_join_direct">Сразу</string>
+    <string name="group_join_approval">С моего одобрения</string>
+    <string name="group_approval_desc">Удалённым из группы для повторного вступления всегда нужно одобрение.</string>
+    <string name="group_privacy_info">Администраторам группы видны только ваше имя и отметка о выполнении. Сколько вы прочитали, не видит никто.</string>
+    <string name="feedback_email">Или напишите нам: %s</string>
 </resources>

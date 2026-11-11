@@ -1,0 +1,129 @@
+rules_version = '2';
+
+// Zikirmatik güvenlik kuralları. Firebase konsolunda yayınlanır; bu dosya kayıt için.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+
+    // Geri bildirim: kullanıcı yazar, sadece geliştirici Firebase panelinden okur
+    match /feedback/{id} {
+      allow create: if signedIn()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.text is string
+        && request.resource.data.text.size() > 0
+        && request.resource.data.text.size() <= 2000
+        && request.resource.data.keys().hasOnly(['type', 'text', 'uid', 'name', 'appVersion', 'lang', 'device', 'createdAt']);
+      allow read, update, delete: if false;
+    }
+
+    // Davet kodu -> grup eşlemesi (6 haneli kod)
+    match /codes/{code} {
+      allow get: if signedIn();
+      allow create: if signedIn() && code.size() == 6
+        && request.resource.data.keys().hasOnly(['groupId'])
+        && request.resource.data.groupId is string;
+      allow update, delete: if false;
+    }
+
+    match /groups/{groupId} {
+      function groupPath() { return /databases/$(database)/documents/groups/$(groupId); }
+      function isMember() {
+        return signedIn() && exists(/databases/$(database)/documents/groups/$(groupId)/members/$(request.auth.uid));
+      }
+      function isOwner() { return signedIn() && get(groupPath()).data.ownerId == request.auth.uid; }
+      // Yönetici: kurucu ya da kurucunun yönetici yaptığı üye
+      function isAdmin() {
+        return isOwner() || (signedIn() && request.auth.uid in get(groupPath()).data.get('admins', []));
+      }
+      function isAdminAfter() {
+        return signedIn() && (getAfter(groupPath()).data.ownerId == request.auth.uid
+          || request.auth.uid in getAfter(groupPath()).data.get('admins', []));
+      }
+      // Atılanlar ve onaylı katılım (yazım sonrası durum: grup kurulurken de çalışsın)
+      function isBanned(uid) { return uid in getAfter(groupPath()).data.get('banned', []); }
+      function needsApproval() { return getAfter(groupPath()).data.get('approval', false) == true; }
+
+      // Grup alanlarının tipi ve boyutu
+      function validGroup() {
+        let d = request.resource.data;
+        return d.name is string && d.name.size() > 0 && d.name.size() <= 40
+          && d.get('ownerName', '') is string && d.get('ownerName', '').size() <= 30
+          && d.get('admins', []) is list && d.get('admins', []).size() <= 200
+          && d.get('banned', []) is list && d.get('banned', []).size() <= 1000
+          && d.get('approval', false) is bool;
+      }
+      // Sadece toplam artırılabilir (kişinin kendi sayısı hiçbir yerde tutulmaz); tek seferde en fazla 2000
+      function onlyTotalIncrease() {
+        return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['totalCount'])
+          && request.resource.data.totalCount is int
+          && request.resource.data.totalCount > resource.data.totalCount
+          && request.resource.data.totalCount - resource.data.totalCount <= 2000;
+      }
+      // Yöneticinin değiştirebileceği alanlar
+      function onlyAdminFields() {
+        return request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['name', 'admins', 'banned', 'approval', 'presetId', 'customName', 'target', 'period', 'durationPeriods', 'startEpochDay', 'reminderMinutes']);
+      }
+
+      allow get: if signedIn();
+      allow list: if false;
+      allow create: if signedIn()
+        && request.resource.data.ownerId == request.auth.uid
+        && request.resource.data.totalCount == 0
+        && validGroup();
+      allow update: if (signedIn() && resource.data.ownerId == request.auth.uid
+                        && request.resource.data.ownerId == resource.data.ownerId && validGroup())
+        || (signedIn() && request.auth.uid in resource.data.get('admins', []) && onlyAdminFields() && validGroup())
+        || (isMember() && onlyTotalIncrease());
+      allow delete: if signedIn() && resource.data.ownerId == request.auth.uid;
+
+      // Gruptaki zikirler: yöneticiler ekler/düzenler/siler; üyeler sadece toplamı artırır
+      match /tasks/{taskId} {
+        function validTask() {
+          let d = request.resource.data;
+          return (d.get('customName', null) == null || (d.customName is string && d.customName.size() <= 60))
+            && (d.get('presetId', null) == null || (d.presetId is string && d.presetId.size() <= 40))
+            && d.target is int && d.target > 0 && d.target <= 10000000
+            && d.get('shares', {}) is map && d.get('shares', {}).size() <= 1000
+            && d.get('round', 0) is int;
+        }
+        allow read: if isMember();
+        allow create: if isAdminAfter() && request.resource.data.totalCount == 0 && validTask();
+        allow update: if (isAdmin() && validTask()) || (isMember() && onlyTotalIncrease());
+        allow delete: if isAdmin();
+      }
+
+      // Üyeler: listeyi sadece yöneticiler görür; herkes kendi kaydını görür.
+      // Sadece isim ve hangi zikri tamamladığı tutulur, adet tutulmaz.
+      match /members/{uid} {
+        function validMember() {
+          let d = request.resource.data;
+          return d.keys().hasOnly(['name', 'joinedAt', 'donePeriod', 'done'])
+            && d.name is string && d.name.size() <= 30
+            && d.get('done', {}) is map && d.get('done', {}).size() <= 500;
+        }
+        allow get: if signedIn() && (request.auth.uid == uid || isAdmin());
+        allow list: if isAdmin();
+        // Kişi kendisi katılır (atılmadıysa ve grup onaylı değilse) ya da yönetici isteğini kabul eder
+        allow create: if signedIn() && validMember() && (
+          (request.auth.uid == uid && !isBanned(uid) && !needsApproval())
+          || (isAdmin() && exists(/databases/$(database)/documents/groups/$(groupId)/requests/$(uid)))
+        );
+        allow update: if signedIn() && request.auth.uid == uid && validMember();
+        // Kişi kendisi ayrılabilir; yöneticiler kurucu dışındaki üyeleri gruptan çıkarabilir
+        allow delete: if signedIn() && (request.auth.uid == uid
+          || (isAdmin() && uid != get(groupPath()).data.ownerId));
+      }
+
+      // Katılma istekleri: kişi kendi isteğini yazar; yöneticiler görür, kabul/ret eder
+      match /requests/{uid} {
+        allow get: if signedIn() && (request.auth.uid == uid || isAdmin());
+        allow list: if isAdmin();
+        allow create, update: if signedIn() && request.auth.uid == uid
+          && request.resource.data.keys().hasOnly(['name', 'createdAt'])
+          && request.resource.data.name is string && request.resource.data.name.size() <= 30;
+        allow delete: if signedIn() && (request.auth.uid == uid || isAdmin());
+      }
+    }
+  }
+}

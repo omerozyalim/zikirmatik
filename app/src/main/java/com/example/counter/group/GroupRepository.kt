@@ -77,7 +77,11 @@ data class GroupInfo(
     /** Eski gruplarda zikir grup belgesinin içindeydi. */
     val legacyTask: GroupTask?,
     /** Kurucunun yönetici yaptığı üyeler (zikir ekler, düzenler, siler). */
-    val admins: List<String> = emptyList()
+    val admins: List<String> = emptyList(),
+    /** Gruptan atılanlar: tekrar katılmak için yönetici onayı gerekir. */
+    val banned: List<String> = emptyList(),
+    /** true: herkes yönetici onayıyla katılır. */
+    val approval: Boolean = false
 ) {
     fun isAdmin(uid: String?): Boolean = uid != null && (uid == ownerId || uid in admins)
 }
@@ -109,6 +113,9 @@ object GroupRepository {
     private const val PREFS = "group_prefs"
     private const val KEY_NAME = "user_name"
     private const val KEY_GROUPS = "joined_groups"
+    private const val KEY_PENDING = "pending_groups"
+    /** Sunucu kuralı tek yazımda en fazla bu kadar artışa izin verir. */
+    private const val MAX_INCREMENT = 2000L
     private const val CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
 
     private val db by lazy { FirebaseFirestore.getInstance() }
@@ -128,6 +135,7 @@ object GroupRepository {
         scope.launch {
             runCatching { ensureSignedIn() }
             joinedIds.toList().forEach { startListening(it) }
+            pendingIds().forEach { watchPending(it) }
         }
     }
 
@@ -198,13 +206,13 @@ object GroupRepository {
     // ---- Grup kur: sadece isim; zikirleri sonra yöneticiler ekler ----
     suspend fun createGroup(context: Context, groupName: String): String {
         val me = ensureSignedIn()
-        val myName = userName(context).orEmpty()
+        val myName = userName(context).orEmpty().take(30)
         val code = newUniqueCode()
         val groupRef = db.collection("groups").document()
         db.runBatch { b ->
             b.set(
                 groupRef, hashMapOf(
-                    "name" to groupName.trim(),
+                    "name" to groupName.trim().take(40),
                     "ownerId" to me,
                     "ownerName" to myName,
                     "code" to code,
@@ -315,14 +323,75 @@ object GroupRepository {
         groupTasks.clear()
     }
 
-    /** Yönetici bir üyeyi gruptan çıkarır (kurucu çıkarılamaz). */
+    /**
+     * Yönetici bir üyeyi gruptan çıkarır (kurucu çıkarılamaz). Kişi "atılanlar" listesine girer:
+     * tekrar katılmak isterse istek gönderir, yönetici onaylarsa girer.
+     */
     suspend fun removeMember(groupId: String, uid: String) {
         ensureSignedIn()
-        db.collection("groups").document(groupId).collection("members").document(uid).delete().await()
-        // yöneticiyse yöneticilikten de düşsün
-        runCatching {
-            db.collection("groups").document(groupId).update("admins", FieldValue.arrayRemove(uid)).await()
+        val groupRef = db.collection("groups").document(groupId)
+        db.runBatch { b ->
+            b.delete(groupRef.collection("members").document(uid))
+            b.update(groupRef, mapOf(
+                "admins" to FieldValue.arrayRemove(uid),
+                "banned" to FieldValue.arrayUnion(uid)
+            ))
+        }.await()
+    }
+
+    /** Yönetici: herkes onayla mı katılsın. */
+    suspend fun setApproval(groupId: String, on: Boolean) {
+        ensureSignedIn()
+        db.collection("groups").document(groupId).update("approval", on).await()
+    }
+
+    /** Katılma isteği (atılan biri ya da onaylı grup). */
+    data class JoinRequest(val uid: String, val name: String)
+
+    fun listenRequests(groupId: String, onChange: (List<JoinRequest>) -> Unit): ListenerRegistration =
+        db.collection("groups").document(groupId).collection("requests").addSnapshotListener { snap, _ ->
+            onChange(snap?.documents?.map { JoinRequest(it.id, it.getString("name").orEmpty()) } ?: emptyList())
         }
+
+    /** Yönetici isteği kabul eder: kişi üye olur, atılanlar listesinden çıkar. */
+    suspend fun approveRequest(groupId: String, req: JoinRequest) {
+        ensureSignedIn()
+        val groupRef = db.collection("groups").document(groupId)
+        db.runBatch { b ->
+            b.set(groupRef.collection("members").document(req.uid), memberData(req.name))
+            b.delete(groupRef.collection("requests").document(req.uid))
+            b.update(groupRef, "banned", FieldValue.arrayRemove(req.uid))
+        }.await()
+    }
+
+    suspend fun rejectRequest(groupId: String, req: JoinRequest) {
+        ensureSignedIn()
+        db.collection("groups").document(groupId).collection("requests").document(req.uid).delete().await()
+    }
+
+    // ---- Onay bekleyen katılmalar: kabul edilince grup kendiliğinden eklenir ----
+    private val pendingListeners = mutableMapOf<String, ListenerRegistration>()
+
+    private fun pendingIds(): List<String> =
+        appContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .getString(KEY_PENDING, "")!!.split(",").filter { it.isNotBlank() }
+
+    private fun savePending(ids: List<String>) {
+        appContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+            .putString(KEY_PENDING, ids.distinct().joinToString(",")).apply()
+    }
+
+    private fun watchPending(groupId: String) {
+        val me = auth.currentUser?.uid ?: return
+        if (pendingListeners.containsKey(groupId)) return
+        pendingListeners[groupId] = db.collection("groups").document(groupId).collection("members").document(me)
+            .addSnapshotListener { snap, err ->
+                if (err == null && snap != null && snap.exists()) {
+                    pendingListeners.remove(groupId)?.remove()
+                    savePending(pendingIds() - groupId)
+                    addJoined(groupId)
+                }
+            }
     }
 
     /** Yönetici grubun adını değiştirir (grup kapanmadan). */
@@ -357,6 +426,8 @@ object GroupRepository {
         data class Joined(val groupId: String) : JoinResult
         data object NotFound : JoinResult
         data object AlreadyMember : JoinResult
+        /** Yönetici onayı gerekiyor; istek gönderildi. */
+        data object Requested : JoinResult
     }
 
     suspend fun joinByCode(context: Context, rawCode: String): JoinResult {
@@ -365,9 +436,20 @@ object GroupRepository {
         val groupId = db.collection("codes").document(code).get().await().getString("groupId")
             ?: return JoinResult.NotFound
         if (groupId in joinedIds) return JoinResult.AlreadyMember
-        if (!db.collection("groups").document(groupId).get().await().exists()) return JoinResult.NotFound
+        val groupSnap = db.collection("groups").document(groupId).get().await()
+        if (!groupSnap.exists()) return JoinResult.NotFound
+        val info = groupSnap.toGroupInfo()
+        val myName = userName(context).orEmpty().take(30)
+        if (me in info.banned || info.approval) {
+            // Atılmış ya da grup onaylı: yöneticiye katılma isteği gider
+            db.collection("groups").document(groupId).collection("requests").document(me)
+                .set(mapOf("name" to myName, "createdAt" to FieldValue.serverTimestamp())).await()
+            savePending(pendingIds() + groupId)
+            watchPending(groupId)
+            return JoinResult.Requested
+        }
         db.collection("groups").document(groupId).collection("members").document(me)
-            .set(memberData(userName(context).orEmpty())).await()
+            .set(memberData(myName)).await()
         addJoined(groupId)
         return JoinResult.Joined(groupId)
     }
@@ -386,9 +468,11 @@ object GroupRepository {
         val groupRef = db.collection("groups").document(groupId)
         val tasks = groupRef.collection("tasks").get().await()
         val members = groupRef.collection("members").get().await()
+        val requests = runCatching { groupRef.collection("requests").get().await().documents }.getOrDefault(emptyList())
         db.runBatch { b ->
             tasks.documents.forEach { b.delete(it.reference) }
             members.documents.forEach { b.delete(it.reference) }
+            requests.forEach { b.delete(it.reference) }
             b.delete(groupRef)
         }.await()
         removeLocal(groupId)
@@ -545,7 +629,9 @@ object GroupRepository {
             ownerName = getString("ownerName").orEmpty(),
             code = getString("code").orEmpty(),
             legacyTask = legacy,
-            admins = (get("admins") as? List<*>)?.filterIsInstance<String>().orEmpty()
+            admins = (get("admins") as? List<*>)?.filterIsInstance<String>().orEmpty(),
+            banned = (get("banned") as? List<*>)?.filterIsInstance<String>().orEmpty(),
+            approval = getBoolean("approval") == true
         )
     }
 
@@ -606,7 +692,13 @@ object GroupRepository {
     }
 
     private suspend fun flush(key: String) {
-        val amount = pendingDelta.remove(key) ?: return
+        val total = pendingDelta.remove(key) ?: return
+        // Kural gereği tek yazımda en fazla MAX_INCREMENT; fazlası sonraki yazıma kalır
+        val amount = total.coerceAtMost(MAX_INCREMENT)
+        if (total > amount) {
+            pendingDelta[key] = (pendingDelta[key] ?: 0L) + (total - amount)
+            scope.launch { delay(500); flush(key) }
+        }
         val (groupId, taskId) = key.split("|", limit = 2)
         runCatching {
             ensureSignedIn()

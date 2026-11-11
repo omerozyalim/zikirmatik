@@ -390,6 +390,22 @@ private fun FeedbackDialog(onDismiss: () -> Unit, onSend: (type: String, text: S
                     colors = menuFieldColors(),
                     modifier = Modifier.fillMaxWidth()
                 )
+                // E-postayla da ulaşılabilsin
+                val ctx = androidx.compose.ui.platform.LocalContext.current
+                Spacer(Modifier.height(10.dp))
+                Text(
+                    text = stringResource(R.string.feedback_email, CONTACT_EMAIL),
+                    fontSize = 13.sp,
+                    color = PrimaryNeon,
+                    modifier = Modifier.clickable {
+                        runCatching {
+                            ctx.startActivity(
+                                android.content.Intent(android.content.Intent.ACTION_SENDTO, android.net.Uri.parse("mailto:$CONTACT_EMAIL"))
+                                    .putExtra(android.content.Intent.EXTRA_SUBJECT, "Zikirmatik")
+                            )
+                        }
+                    }
+                )
             }
         },
         confirmButton = {
@@ -401,3 +417,6 @@ private fun FeedbackDialog(onDismiss: () -> Unit, onSend: (type: String, text: S
         containerColor = CardBackground
     )
 }
+
+/** Uygulamanın iletişim adresi (gizlilik politikasında da yazar). */
+const val CONTACT_EMAIL = "appviaco@gmail.com"

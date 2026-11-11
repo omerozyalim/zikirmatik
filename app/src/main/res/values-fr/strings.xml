@@ -323,4 +323,15 @@
     <string name="task_switch">Changer</string>
     <string name="task_free_dhikr">Dhikr libre</string>
     <string name="hatim_suggested_count">Nombre suggéré : %s (pas de nombre de khatm établi)</string>
+    <string name="join_requested">Votre demande a été envoyée aux administrateurs du groupe.</string>
+    <string name="group_requests">Demandes d\'adhésion</string>
+    <string name="group_request_was_kicked">Cette personne a déjà été retirée du groupe</string>
+    <string name="group_request_accept">Accepter</string>
+    <string name="group_request_reject">Refuser</string>
+    <string name="group_approval_title">Comment rejoignent les invités ?</string>
+    <string name="group_join_direct">Directement</string>
+    <string name="group_join_approval">Avec mon accord</string>
+    <string name="group_approval_desc">Une personne retirée du groupe a toujours besoin d\'un accord pour revenir.</string>
+    <string name="group_privacy_info">Seuls votre nom et le fait d\'avoir terminé sont partagés avec les administrateurs. Personne ne voit combien vous avez récité.</string>
+    <string name="feedback_email">Ou écrivez-nous : %s</string>
 </resources>

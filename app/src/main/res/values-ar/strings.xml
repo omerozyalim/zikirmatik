@@ -374,4 +374,15 @@
     <string name="task_switch">تغيير</string>
     <string name="task_free_dhikr">ذكر حر</string>
     <string name="hatim_suggested_count">العدد المقترح: %s (لا يوجد عدد ختمة معروف)</string>
+    <string name="join_requested">تم إرسال طلبك إلى مشرفي المجموعة.</string>
+    <string name="group_requests">طلبات الانضمام</string>
+    <string name="group_request_was_kicked">سبق أن أُزيل هذا الشخص من المجموعة</string>
+    <string name="group_request_accept">قبول</string>
+    <string name="group_request_reject">رفض</string>
+    <string name="group_approval_title">كيف ينضم المدعوون؟</string>
+    <string name="group_join_direct">ينضمون مباشرة</string>
+    <string name="group_join_approval">بموافقتي</string>
+    <string name="group_approval_desc">من أُزيل من المجموعة يحتاج دائمًا إلى موافقة للعودة.</string>
+    <string name="group_privacy_info">لا يُشارك مع مشرفي المجموعة إلا اسمك وهل أكملت أم لا. لا أحد يرى كم ذكرت.</string>
+    <string name="feedback_email">أو راسلنا: %s</string>
 </resources>

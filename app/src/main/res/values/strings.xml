@@ -361,4 +361,15 @@
     <string name="task_switch">Change</string>
     <string name="task_free_dhikr">Free dhikr</string>
     <string name="hatim_suggested_count">Suggested count: %s (no established khatm count)</string>
+    <string name="join_requested">Your request has been sent to the group admins.</string>
+    <string name="group_requests">Join requests</string>
+    <string name="group_request_was_kicked">Previously removed from this group</string>
+    <string name="group_request_accept">Accept</string>
+    <string name="group_request_reject">Decline</string>
+    <string name="group_approval_title">How do invited people join?</string>
+    <string name="group_join_direct">Join directly</string>
+    <string name="group_join_approval">Need my approval</string>
+    <string name="group_approval_desc">People removed from the group always need approval to rejoin.</string>
+    <string name="group_privacy_info">Only your name and whether you completed are shared with group admins. Nobody sees how many you recited.</string>
+    <string name="feedback_email">Or email us: %s</string>
 </resources>
