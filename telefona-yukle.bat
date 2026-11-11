@@ -13,8 +13,8 @@ if errorlevel 1 (
     echo DERLEME_HATASI >> build-log.txt
     goto end
 )
-"%ADB%" shell am force-stop com.emre.zikirmatik >> build-log.txt 2>&1
-"%ADB%" shell am start -W -n com.emre.zikirmatik/com.example.counter.MainActivity >> build-log.txt 2>&1
+"%ADB%" shell am force-stop com.zikirmatik.app >> build-log.txt 2>&1
+"%ADB%" shell am start -W -n com.zikirmatik.app/com.example.counter.MainActivity >> build-log.txt 2>&1
 echo TELEFONDA_BASLATILDI >> build-log.txt
 :end
 echo BITTI >> build-log.txt
