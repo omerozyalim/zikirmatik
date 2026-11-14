@@ -373,4 +373,14 @@
     <string name="feedback_email">Ya da e-posta gönder: %s</string>
     <string name="howto_6_t">Hatim</string>
     <string name="howto_6_b">Görev oluştururken hedeflerin başındaki “Hatim” seçeneği, her gün sıfırlanmayan tek seferlik bir toplam açar. Grupta yöneticiler “Hatim başlat” ile toplamı üyelere adilce bölüştürür; herkes kendi payını çeker.</string>
+    <string name="theme_classic">Klasik</string>
+    <string name="theme_classic_desc">Krem ve ceviz kahvesi</string>
+    <string name="theme_emerald">Zümrüt</string>
+    <string name="theme_emerald_desc">Cami yeşili, altın vurgu</string>
+    <string name="theme_navy">Lacivert</string>
+    <string name="theme_navy_desc">Sakin gece mavisi</string>
+    <string name="theme_burgundy">Bordo</string>
+    <string name="theme_burgundy_desc">Sıcak ve zarif</string>
+    <string name="theme_night">Gece</string>
+    <string name="theme_night_desc">Koyu, göz yormaz</string>
 </resources>

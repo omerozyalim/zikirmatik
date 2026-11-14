@@ -109,7 +109,7 @@ import java.time.LocalDate
 
 /** Görevin rengi: hazır zikirse onun rengi, değilse ana mor. */
 private fun taskAccent(task: DhikrTask): Color =
-    PresetDhikrRepository.presets.find { it.id == task.presetId }?.let { Color(it.tagColorHex) } ?: PrimaryNeon
+    PrimaryNeon
 
 private fun formatTime(minutes: Int): String = "%02d:%02d".format(minutes / 60, minutes % 60)
 

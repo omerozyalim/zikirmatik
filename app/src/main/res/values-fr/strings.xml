@@ -336,4 +336,14 @@
     <string name="feedback_email">Ou écrivez-nous : %s</string>
     <string name="howto_6_t">Khatm</string>
     <string name="howto_6_b">En créant une tâche, l\'option « Khatm » au début des objectifs crée un total unique qui ne se remet pas à zéro chaque jour. Dans les groupes, les administrateurs utilisent « Lancer un khatm » pour répartir le total équitablement ; chacun récite sa part.</string>
+    <string name="theme_classic">Classique</string>
+    <string name="theme_classic_desc">Crème et brun noyer</string>
+    <string name="theme_emerald">Émeraude</string>
+    <string name="theme_emerald_desc">Vert mosquée, touche dorée</string>
+    <string name="theme_navy">Marine</string>
+    <string name="theme_navy_desc">Bleu nuit apaisant</string>
+    <string name="theme_burgundy">Bordeaux</string>
+    <string name="theme_burgundy_desc">Chaleureux et élégant</string>
+    <string name="theme_night">Nuit</string>
+    <string name="theme_night_desc">Sombre, doux pour les yeux</string>
 </resources>

@@ -359,4 +359,14 @@
     <string name="feedback_email">Или напишите нам: %s</string>
     <string name="howto_6_t">Хатм</string>
     <string name="howto_6_b">При создании задачи вариант «Хатм» в начале целей задаёт разовое общее число, которое не обнуляется каждый день. В группах администраторы через «Начать хатм» справедливо делят общее число между участниками; каждый читает свою долю.</string>
+    <string name="theme_classic">Классика</string>
+    <string name="theme_classic_desc">Кремовый и ореховый</string>
+    <string name="theme_emerald">Изумруд</string>
+    <string name="theme_emerald_desc">Зелень мечети с золотом</string>
+    <string name="theme_navy">Тёмно-синий</string>
+    <string name="theme_navy_desc">Спокойный ночной синий</string>
+    <string name="theme_burgundy">Бордо</string>
+    <string name="theme_burgundy_desc">Тёплый и изящный</string>
+    <string name="theme_night">Ночь</string>
+    <string name="theme_night_desc">Тёмная, бережёт глаза</string>
 </resources>

@@ -341,4 +341,14 @@
     <string name="feedback_email">یا ہمیں ای میل کریں: %s</string>
     <string name="howto_6_t">ختم</string>
     <string name="howto_6_b">کام بناتے وقت اہداف کے شروع میں «ختم» کا انتخاب ایک بار کی کل تعداد بناتا ہے جو روزانہ صفر نہیں ہوتی۔ گروپ میں منتظمین «ختم شروع کریں» سے کل تعداد ارکان میں منصفانہ تقسیم کرتے ہیں؛ ہر شخص اپنا حصہ پڑھتا ہے۔</string>
+    <string name="theme_classic">کلاسیکی</string>
+    <string name="theme_classic_desc">کریم اور اخروٹی بھورا</string>
+    <string name="theme_emerald">زمردی</string>
+    <string name="theme_emerald_desc">مسجد کا سبز، سنہری جھلک</string>
+    <string name="theme_navy">نیلا</string>
+    <string name="theme_navy_desc">پرسکون رات کا نیلا</string>
+    <string name="theme_burgundy">عنابی</string>
+    <string name="theme_burgundy_desc">گرم اور نفیس</string>
+    <string name="theme_night">رات</string>
+    <string name="theme_night_desc">گہرا، آنکھوں کے لیے آرام دہ</string>
 </resources>

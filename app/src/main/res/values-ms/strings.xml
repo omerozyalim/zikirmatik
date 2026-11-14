@@ -319,4 +319,14 @@
     <string name="feedback_email">Atau e-mel kami: %s</string>
     <string name="howto_6_t">Khatam</string>
     <string name="howto_6_b">Semasa mencipta tugas, pilihan “Khatam” di awal sasaran membuat jumlah sekali sahaja yang tidak ditetapkan semula setiap hari. Dalam kumpulan, pentadbir menggunakan “Mulakan khatam” untuk membahagikan jumlah secara adil; setiap orang membaca bahagiannya sendiri.</string>
+    <string name="theme_classic">Klasik</string>
+    <string name="theme_classic_desc">Krim dan coklat walnut</string>
+    <string name="theme_emerald">Zamrud</string>
+    <string name="theme_emerald_desc">Hijau masjid, aksen emas</string>
+    <string name="theme_navy">Biru tua</string>
+    <string name="theme_navy_desc">Biru malam yang tenang</string>
+    <string name="theme_burgundy">Merah marun</string>
+    <string name="theme_burgundy_desc">Hangat dan elegan</string>
+    <string name="theme_night">Malam</string>
+    <string name="theme_night_desc">Gelap, selesa di mata</string>
 </resources>

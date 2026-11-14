@@ -229,7 +229,7 @@ private fun DhikrListCard(
     targetText: String,
     onClick: () -> Unit
 ) {
-    val tagColor = Color(dhikr.tagColorHex)
+    val tagColor = PrimaryNeon
     val transliteration = stringResource(dhikr.transliterationRes)
 
     Card(

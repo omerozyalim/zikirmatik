@@ -341,4 +341,14 @@
     <string name="feedback_email">یا ایمیل بزنید: %s</string>
     <string name="howto_6_t">ختم</string>
     <string name="howto_6_b">هنگام ساخت کار، گزینهٔ «ختم» در ابتدای هدف‌ها یک عدد کل یک‌باره می‌سازد که هر روز صفر نمی‌شود. در گروه‌ها مدیران با «شروع ختم» عدد کل را عادلانه میان اعضا تقسیم می‌کنند؛ هر کس سهم خود را می‌خواند.</string>
+    <string name="theme_classic">کلاسیک</string>
+    <string name="theme_classic_desc">کرم و قهوه‌ای گردویی</string>
+    <string name="theme_emerald">زمردی</string>
+    <string name="theme_emerald_desc">سبز مسجدی با رگهٔ طلایی</string>
+    <string name="theme_navy">سرمه‌ای</string>
+    <string name="theme_navy_desc">آبی شب آرام</string>
+    <string name="theme_burgundy">زرشکی</string>
+    <string name="theme_burgundy_desc">گرم و باوقار</string>
+    <string name="theme_night">شب</string>
+    <string name="theme_night_desc">تیره، چشم‌نواز</string>
 </resources>

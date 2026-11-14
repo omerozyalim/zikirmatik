@@ -60,7 +60,7 @@ private fun appColorScheme(dark: Boolean) = (if (dark) darkColorScheme(
 
 @Composable
 fun CounterTheme(
-    darkTheme: Boolean = ThemeState.isDark.value, // Menüden seçilen tema
+    darkTheme: Boolean = ThemeState.theme.value.dark, // Menüden seçilen tema
     dynamicColor: Boolean = false,
     content: @Composable () -> Unit
 ) {

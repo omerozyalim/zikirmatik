@@ -387,4 +387,14 @@
     <string name="feedback_email">أو راسلنا: %s</string>
     <string name="howto_6_t">الختمة</string>
     <string name="howto_6_b">عند إنشاء مهمة، يُنشئ خيار «ختمة» في أول الأهداف عددًا كليًا لمرة واحدة لا يُصفَّر كل يوم. وفي المجموعات يستخدم المشرفون «بدء ختمة» لتقسيم العدد بالعدل على الأعضاء، ويقرأ كلٌّ حصته.</string>
+    <string name="theme_classic">كلاسيكي</string>
+    <string name="theme_classic_desc">كريمي وبني الجوز</string>
+    <string name="theme_emerald">زمردي</string>
+    <string name="theme_emerald_desc">أخضر المساجد مع لمسة ذهبية</string>
+    <string name="theme_navy">كحلي</string>
+    <string name="theme_navy_desc">أزرق ليلي هادئ</string>
+    <string name="theme_burgundy">عنابي</string>
+    <string name="theme_burgundy_desc">دافئ وأنيق</string>
+    <string name="theme_night">ليلي</string>
+    <string name="theme_night_desc">داكن ومريح للعين</string>
 </resources>

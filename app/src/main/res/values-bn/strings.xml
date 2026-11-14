@@ -337,4 +337,14 @@
     <string name="feedback_email">অথবা ইমেইল করুন: %s</string>
     <string name="howto_6_t">খতম</string>
     <string name="howto_6_b">কাজ তৈরির সময় লক্ষ্যের শুরুতে “খতম” বিকল্পটি একবারের মোট সংখ্যা তৈরি করে যা প্রতিদিন শূন্য হয় না। গ্রুপে অ্যাডমিনরা “খতম শুরু করুন” দিয়ে মোট সংখ্যা সদস্যদের মধ্যে ন্যায্যভাবে ভাগ করেন; প্রত্যেকে নিজের ভাগ পড়েন।</string>
+    <string name="theme_classic">ক্লাসিক</string>
+    <string name="theme_classic_desc">ক্রিম ও আখরোট বাদামি</string>
+    <string name="theme_emerald">পান্না</string>
+    <string name="theme_emerald_desc">মসজিদের সবুজ, সোনালি ছোঁয়া</string>
+    <string name="theme_navy">নেভি</string>
+    <string name="theme_navy_desc">শান্ত রাতের নীল</string>
+    <string name="theme_burgundy">বারগান্ডি</string>
+    <string name="theme_burgundy_desc">উষ্ণ ও মার্জিত</string>
+    <string name="theme_night">রাত</string>
+    <string name="theme_night_desc">গাঢ়, চোখের জন্য আরামদায়ক</string>
 </resources>

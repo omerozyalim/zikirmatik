@@ -52,6 +52,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.TouchApp
 import androidx.compose.material.icons.filled.Flag
 import androidx.compose.material.icons.filled.TaskAlt
@@ -75,7 +77,6 @@ import com.example.counter.R
 import com.example.counter.group.FeedbackRepository
 import com.example.counter.group.GroupRepository
 import com.example.counter.settings.AppSettings
-import com.example.counter.settings.ThemeMode
 import com.example.counter.ui.theme.CardBackground
 import com.example.counter.ui.theme.DarkBackground
 import com.example.counter.ui.theme.LineColor
@@ -105,7 +106,6 @@ fun AppMenuDrawer(onClose: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var userName by remember { mutableStateOf(GroupRepository.userName(context)) }
-    var themeMode by remember { mutableStateOf(AppSettings.themeMode(context)) }
 
     var showName by remember { mutableStateOf(false) }
     var showTheme by remember { mutableStateOf(false) }
@@ -150,7 +150,7 @@ fun AppMenuDrawer(onClose: () -> Unit) {
             MenuItem(
                 Icons.Default.Palette,
                 stringResource(R.string.menu_theme),
-                stringResource(R.string.theme_light)
+                stringResource(themeName(com.example.counter.ui.theme.ThemeState.theme.value))
             ) { showTheme = true }
             MenuItem(Icons.AutoMirrored.Filled.HelpOutline, stringResource(R.string.menu_howto), null) { showHowTo = true }
 
@@ -214,29 +214,45 @@ fun AppMenuDrawer(onClose: () -> Unit) {
             onDismissRequest = { showTheme = false },
             title = { Text(stringResource(R.string.menu_theme), color = TextPrimary, fontWeight = FontWeight.Bold) },
             text = {
-                Column {
-                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-                        RadioButton(
-                            selected = true,
-                            onClick = { showTheme = false },
-                            colors = RadioButtonDefaults.colors(selectedColor = PrimaryNeon)
-                        )
-                        Text(stringResource(R.string.theme_light), color = TextPrimary, fontSize = 16.sp)
-                    }
-                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-                        RadioButton(selected = false, onClick = null, enabled = false)
-                        Text(stringResource(R.string.theme_dark), color = TextSecondary, fontSize = 16.sp)
-                        Spacer(Modifier.width(8.dp))
-                        Text(
-                            stringResource(R.string.coming_soon),
-                            fontSize = 12.sp,
-                            color = PrimaryNeon,
-                            fontWeight = FontWeight.SemiBold
-                        )
+                // Her tema: zemin renginde küçük kart, içinde vurgu rengi; dokununca hemen uygulanır
+                val current = com.example.counter.ui.theme.ThemeState.theme.value
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    com.example.counter.ui.theme.AppTheme.entries.forEach { th ->
+                        val selected = th == current
+                        Surface(
+                            onClick = { AppSettings.setTheme(context, th) },
+                            shape = RoundedCornerShape(14.dp),
+                            color = if (selected) SoftFill else CardBackground,
+                            border = androidx.compose.foundation.BorderStroke(if (selected) 2.dp else 1.dp, if (selected) PrimaryNeon else LineColor),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Row(Modifier.padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Surface(
+                                    shape = CircleShape,
+                                    color = androidx.compose.ui.graphics.Color(th.bg),
+                                    border = androidx.compose.foundation.BorderStroke(1.dp, androidx.compose.ui.graphics.Color(th.line)),
+                                    modifier = Modifier.size(34.dp)
+                                ) {
+                                    Box(contentAlignment = Alignment.Center) {
+                                        Surface(shape = CircleShape, color = androidx.compose.ui.graphics.Color(th.accent), modifier = Modifier.size(16.dp)) {}
+                                    }
+                                }
+                                Spacer(Modifier.width(12.dp))
+                                Column(Modifier.weight(1f)) {
+                                    Text(stringResource(themeName(th)), color = TextPrimary, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                                    Text(stringResource(themeDesc(th)), color = TextSecondary, fontSize = 12.sp)
+                                }
+                                if (selected) Icon(Icons.Default.CheckCircle, null, tint = PrimaryNeon, modifier = Modifier.size(20.dp))
+                            }
+                        }
                     }
                 }
             },
-            confirmButton = {},
+            confirmButton = {
+                TextButton(onClick = { showTheme = false }) {
+                    Text(stringResource(R.string.task_ok), color = PrimaryNeon, fontWeight = FontWeight.Bold)
+                }
+            },
             containerColor = CardBackground
         )
     }
@@ -282,10 +298,20 @@ fun AppMenuDrawer(onClose: () -> Unit) {
     }
 }
 
-private fun themeLabel(mode: ThemeMode): Int = when (mode) {
-    ThemeMode.LIGHT -> R.string.theme_light
-    ThemeMode.DARK -> R.string.theme_dark
-    ThemeMode.SYSTEM -> R.string.theme_system
+private fun themeName(th: com.example.counter.ui.theme.AppTheme): Int = when (th) {
+    com.example.counter.ui.theme.AppTheme.KLASIK -> R.string.theme_classic
+    com.example.counter.ui.theme.AppTheme.ZUMRUT -> R.string.theme_emerald
+    com.example.counter.ui.theme.AppTheme.LACIVERT -> R.string.theme_navy
+    com.example.counter.ui.theme.AppTheme.BORDO -> R.string.theme_burgundy
+    com.example.counter.ui.theme.AppTheme.GECE -> R.string.theme_night
+}
+
+private fun themeDesc(th: com.example.counter.ui.theme.AppTheme): Int = when (th) {
+    com.example.counter.ui.theme.AppTheme.KLASIK -> R.string.theme_classic_desc
+    com.example.counter.ui.theme.AppTheme.ZUMRUT -> R.string.theme_emerald_desc
+    com.example.counter.ui.theme.AppTheme.LACIVERT -> R.string.theme_navy_desc
+    com.example.counter.ui.theme.AppTheme.BORDO -> R.string.theme_burgundy_desc
+    com.example.counter.ui.theme.AppTheme.GECE -> R.string.theme_night_desc
 }
 
 @Composable

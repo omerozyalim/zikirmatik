@@ -360,4 +360,14 @@
     <string name="feedback_email">Atau kirim email: %s</string>
     <string name="howto_6_t">Khataman</string>
     <string name="howto_6_b">Saat membuat tugas, pilihan “Khataman” di awal target membuat jumlah sekali jalan yang tidak direset setiap hari. Di grup, admin memakai “Mulai khataman” untuk membagi jumlah secara adil; setiap orang membaca bagiannya sendiri.</string>
+    <string name="theme_classic">Klasik</string>
+    <string name="theme_classic_desc">Krem dan cokelat kenari</string>
+    <string name="theme_emerald">Zamrud</string>
+    <string name="theme_emerald_desc">Hijau masjid, aksen emas</string>
+    <string name="theme_navy">Biru tua</string>
+    <string name="theme_navy_desc">Biru malam yang tenang</string>
+    <string name="theme_burgundy">Merah marun</string>
+    <string name="theme_burgundy_desc">Hangat dan elegan</string>
+    <string name="theme_night">Malam</string>
+    <string name="theme_night_desc">Gelap, nyaman di mata</string>
 </resources>

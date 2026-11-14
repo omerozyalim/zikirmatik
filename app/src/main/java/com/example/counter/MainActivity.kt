@@ -147,6 +147,8 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         ReminderScheduler.ensureChannel(this)
         com.example.counter.settings.AppSettings.applyTheme(this)
+        // Pencere zemini seçili temanın rengi olsun (Gece temasında açılışta krem bir an görünmesin)
+        window.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(com.example.counter.ui.theme.ThemeState.theme.value.bg.toInt()))
         // Ağır işler ilk ekran çizildikten sonra: açılış (splash) kısa sürsün
         lifecycleScope.launch {
             delay(250)
@@ -834,7 +836,7 @@ fun SelectedDhikrCard(
     onCloseClick: () -> Unit,
     onShareClick: () -> Unit
 ) {
-    val tagColor = Color(dhikr.tagColorHex)
+    val tagColor = PrimaryNeon
     val numberFormatter = remember { NumberFormat.getInstance() }
     val transliteration = stringResource(dhikr.transliterationRes)
     val meaning = stringResource(dhikr.meaningRes)

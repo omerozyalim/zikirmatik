@@ -1,34 +1,28 @@
 package com.example.counter.settings
 
 import android.content.Context
-import android.content.res.Configuration
+import com.example.counter.ui.theme.AppTheme
 import com.example.counter.ui.theme.ThemeState
 
-/** Görünüm seçimi: açık, koyu ya da telefonla aynı. */
-enum class ThemeMode { LIGHT, DARK, SYSTEM }
-
+/** Kullanıcının seçtiği görünüm teması (Klasik, Zümrüt, Lacivert, Bordo, Gece). */
 object AppSettings {
     private const val PREFS = "app_settings"
-    private const val KEY_THEME = "theme_mode"
+    private const val KEY_THEME = "app_theme"
 
-    fun themeMode(context: Context): ThemeMode =
+    fun theme(context: Context): AppTheme =
         runCatching {
-            ThemeMode.valueOf(
-                context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY_THEME, null) ?: "LIGHT"
+            AppTheme.valueOf(
+                context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY_THEME, null) ?: "KLASIK"
             )
-        }.getOrDefault(ThemeMode.LIGHT)
+        }.getOrDefault(AppTheme.KLASIK)
 
-    fun setThemeMode(context: Context, mode: ThemeMode) {
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(KEY_THEME, mode.name).apply()
-        applyTheme(context)
+    fun setTheme(context: Context, theme: AppTheme) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(KEY_THEME, theme.name).apply()
+        ThemeState.theme.value = theme
     }
 
-    /** Seçime ve telefonun gece moduna göre temayı uygular. */
+    /** Kayıtlı temayı uygular (uygulama açılırken). */
     fun applyTheme(context: Context) {
-        val systemDark = (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
-            Configuration.UI_MODE_NIGHT_YES
-        // Koyu tema şimdilik kapalı ("Yakında"); her zaman açık tema
-        @Suppress("UNUSED_VARIABLE") val unused = systemDark
-        ThemeState.isDark.value = false
+        ThemeState.theme.value = theme(context)
     }
 }

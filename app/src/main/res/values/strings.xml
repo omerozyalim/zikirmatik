@@ -374,4 +374,14 @@
     <string name="feedback_email">Or email us: %s</string>
     <string name="howto_6_t">Khatm</string>
     <string name="howto_6_b">When creating a task, the “Khatm” option at the start of the goals makes a one-time total that doesn\'t reset each day. In groups, admins use “Start a khatm” to share a total fairly among members; everyone recites their own share.</string>
+    <string name="theme_classic">Classic</string>
+    <string name="theme_classic_desc">Cream and walnut brown</string>
+    <string name="theme_emerald">Emerald</string>
+    <string name="theme_emerald_desc">Mosque green with gold</string>
+    <string name="theme_navy">Navy</string>
+    <string name="theme_navy_desc">Calm night blue</string>
+    <string name="theme_burgundy">Burgundy</string>
+    <string name="theme_burgundy_desc">Warm and elegant</string>
+    <string name="theme_night">Night</string>
+    <string name="theme_night_desc">Dark, easy on the eyes</string>
 </resources>
