@@ -334,4 +334,6 @@
     <string name="group_approval_desc">Une personne retirée du groupe a toujours besoin d\'un accord pour revenir.</string>
     <string name="group_privacy_info">Seuls votre nom et le fait d\'avoir terminé sont partagés avec les administrateurs. Personne ne voit combien vous avez récité.</string>
     <string name="feedback_email">Ou écrivez-nous : %s</string>
+    <string name="howto_6_t">Khatm</string>
+    <string name="howto_6_b">En créant une tâche, l\'option « Khatm » au début des objectifs crée un total unique qui ne se remet pas à zéro chaque jour. Dans les groupes, les administrateurs utilisent « Lancer un khatm » pour répartir le total équitablement ; chacun récite sa part.</string>
 </resources>

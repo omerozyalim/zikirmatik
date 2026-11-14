@@ -19,6 +19,8 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.tasks.await
 import java.time.LocalDate
 
@@ -673,7 +675,8 @@ object GroupRepository {
             flushJobs[key]?.cancel()
             flushJobs[key] = scope.launch {
                 delay(3000)
-                flush(key)
+                // Yazım başladıktan sonra yeni basışlar onu iptal etmesin (iptal edilirse sayı iki kez gidebiliyordu)
+                withContext(NonCancellable) { flush(key) }
             }
         }
         if (completedPeriod != null && sentDone.add("$key:$completedPeriod")) {
@@ -705,14 +708,17 @@ object GroupRepository {
             val ref = if (taskId.isEmpty()) db.collection("groups").document(groupId)
             else db.collection("groups").document(groupId).collection("tasks").document(taskId)
             ref.update("totalCount", FieldValue.increment(amount)).await()
-        }.onFailure { pendingDelta[key] = (pendingDelta[key] ?: 0L) + amount }
+        }.onFailure { e ->
+            if (e is kotlinx.coroutines.CancellationException) throw e
+            pendingDelta[key] = (pendingDelta[key] ?: 0L) + amount
+        }
     }
 
     /** Uygulama arka plana geçerken bekleyenleri hemen gönder. */
     fun flushAll() {
         pendingDelta.keys.toList().forEach { key ->
             flushJobs[key]?.cancel()
-            scope.launch { flush(key) }
+            scope.launch { withContext(NonCancellable) { flush(key) } }
         }
     }
 }

@@ -48,8 +48,8 @@ if exist aab.flag (
     call gradlew.bat bundleRelease assembleRelease --console=plain "-Dorg.gradle.java.home=C:/Users/reazy/Tools/jdk17" >> build-log.txt 2>&1
     if errorlevel 1 (echo AAB_HATASI >> build-log.txt) else (
         if not exist magaza mkdir magaza
-        copy /y app\build\outputs\bundle\release\app-release.aab magaza\zikirmatik-1.0.0.aab >> build-log.txt
-        copy /y app\build\outputs\apk\release\app-release.apk magaza\zikirmatik-1.0.0-test.apk >> build-log.txt
+        copy /y app\build\outputs\bundle\release\app-release.aab magaza\zikirmatik-1.0.1.aab >> build-log.txt
+        copy /y app\build\outputs\apk\release\app-release.apk magaza\zikirmatik-1.0.1-test.apk >> build-log.txt
         echo AAB_TAMAM >> build-log.txt
     )
 )

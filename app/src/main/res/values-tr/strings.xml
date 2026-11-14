@@ -210,7 +210,7 @@
     <string name="groups_title">Gruplarım</string>
     <string name="groups_subtitle">Hocan ve arkadaşlarınla birlikte zikir çek.</string>
     <string name="groups_create">Grup kur</string>
-    <string name="groups_join">Koda katıl</string>
+    <string name="groups_join">Kodla katıl</string>
     <string name="groups_empty">Henüz bir grupta değilsin. Bir grup kur ya da sana verilen kodla katıl.</string>
     <string name="group_name_label">Grup adı</string>
     <string name="group_name_hint">Örn: Cuma sohbeti</string>
@@ -371,4 +371,6 @@
     <string name="group_approval_desc">Gruptan atılan biri tekrar katılmak isterse her zaman onayın istenir.</string>
     <string name="group_privacy_info">Grup yöneticileriyle sadece adın ve tamamlayıp tamamlamadığın paylaşılır. Kaç tane çektiğini kimse görmez.</string>
     <string name="feedback_email">Ya da e-posta gönder: %s</string>
+    <string name="howto_6_t">Hatim</string>
+    <string name="howto_6_b">Görev oluştururken hedeflerin başındaki “Hatim” seçeneği, her gün sıfırlanmayan tek seferlik bir toplam açar. Grupta yöneticiler “Hatim başlat” ile toplamı üyelere adilce bölüştürür; herkes kendi payını çeker.</string>
 </resources>

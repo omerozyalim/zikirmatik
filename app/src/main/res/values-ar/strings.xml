@@ -385,4 +385,6 @@
     <string name="group_approval_desc">من أُزيل من المجموعة يحتاج دائمًا إلى موافقة للعودة.</string>
     <string name="group_privacy_info">لا يُشارك مع مشرفي المجموعة إلا اسمك وهل أكملت أم لا. لا أحد يرى كم ذكرت.</string>
     <string name="feedback_email">أو راسلنا: %s</string>
+    <string name="howto_6_t">الختمة</string>
+    <string name="howto_6_b">عند إنشاء مهمة، يُنشئ خيار «ختمة» في أول الأهداف عددًا كليًا لمرة واحدة لا يُصفَّر كل يوم. وفي المجموعات يستخدم المشرفون «بدء ختمة» لتقسيم العدد بالعدل على الأعضاء، ويقرأ كلٌّ حصته.</string>
 </resources>

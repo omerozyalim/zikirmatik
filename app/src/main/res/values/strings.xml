@@ -372,4 +372,6 @@
     <string name="group_approval_desc">People removed from the group always need approval to rejoin.</string>
     <string name="group_privacy_info">Only your name and whether you completed are shared with group admins. Nobody sees how many you recited.</string>
     <string name="feedback_email">Or email us: %s</string>
+    <string name="howto_6_t">Khatm</string>
+    <string name="howto_6_b">When creating a task, the “Khatm” option at the start of the goals makes a one-time total that doesn\'t reset each day. In groups, admins use “Start a khatm” to share a total fairly among members; everyone recites their own share.</string>
 </resources>

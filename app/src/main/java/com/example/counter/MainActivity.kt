@@ -513,7 +513,7 @@ fun CounterScreen(
                         shape = RoundedCornerShape(20.dp),
                         modifier = Modifier.padding(bottom = 8.dp)
                     ) {
-                        val celebrationText = if (selectedDhikr != null) {
+                        val celebrationText = if (selectedDhikr != null && (activeTask != null || targetGoal == selectedDhikr.targetCount)) {
                             stringResource(R.string.dhikr_completed, stringResource(selectedDhikr.titleRes))
                         } else {
                             stringResource(R.string.goal_reached, numberFormatter.format(targetGoal))
@@ -602,11 +602,21 @@ fun CounterScreen(
         RecommendedDhikrSheet(
             selectedDhikrId = selectedDhikrId,
             onDhikrSelected = { dhikr ->
-                onActiveTaskChange(null)
-                selectedDhikrId = dhikr.id
-                targetGoal = dhikr.targetCount
-                count = 0
                 showRecommendedSheet = false
+                // Bu zikir için bekleyen bir görev varsa (önce grup görevi) serbest sayaca değil göreve geç:
+                // aksi halde kişi grup zikrini çektiğini sanıp sayıları gruba göndermiyordu
+                val pending = TaskRepository.all(context)
+                    .filter { it.presetId == dhikr.id && it.isActive() && !it.isCurrentCompleted() }
+                    .sortedBy { if (it.groupId != null) 0 else 1 }
+                    .firstOrNull()
+                if (pending != null) {
+                    onActiveTaskChange(pending.id)
+                } else {
+                    onActiveTaskChange(null)
+                    selectedDhikrId = dhikr.id
+                    targetGoal = dhikr.targetCount
+                    count = 0
+                }
             },
             onDismiss = {
                 showRecommendedSheet = false

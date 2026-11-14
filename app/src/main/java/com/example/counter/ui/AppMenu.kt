@@ -52,6 +52,16 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.material.icons.filled.TouchApp
+import androidx.compose.material.icons.filled.Flag
+import androidx.compose.material.icons.filled.TaskAlt
+import androidx.compose.material.icons.filled.AutoStories
+import androidx.compose.material.icons.filled.Groups
+import androidx.compose.material.icons.filled.Translate
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Surface
+import androidx.compose.foundation.layout.Box
+import com.example.counter.ui.theme.SoftFill
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -327,11 +337,12 @@ private fun MenuItem(icon: ImageVector, title: String, subtitle: String?, onClic
 @Composable
 private fun HowToSheet(onDismiss: () -> Unit) {
     val sections = listOf(
-        R.string.howto_1_t to R.string.howto_1_b,
-        R.string.howto_2_t to R.string.howto_2_b,
-        R.string.howto_3_t to R.string.howto_3_b,
-        R.string.howto_4_t to R.string.howto_4_b,
-        R.string.howto_5_t to R.string.howto_5_b
+        Triple(Icons.Default.TouchApp, R.string.howto_1_t, R.string.howto_1_b),
+        Triple(Icons.Default.Flag, R.string.howto_2_t, R.string.howto_2_b),
+        Triple(Icons.Default.TaskAlt, R.string.howto_3_t, R.string.howto_3_b),
+        Triple(Icons.Default.AutoStories, R.string.howto_6_t, R.string.howto_6_b),
+        Triple(Icons.Default.Groups, R.string.howto_4_t, R.string.howto_4_b),
+        Triple(Icons.Default.Translate, R.string.howto_5_t, R.string.howto_5_b)
     )
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -344,11 +355,22 @@ private fun HowToSheet(onDismiss: () -> Unit) {
                 .padding(start = 24.dp, end = 24.dp, bottom = 32.dp)
         ) {
             Text(stringResource(R.string.menu_howto), fontSize = 22.sp, color = TextPrimary)
-            sections.forEachIndexed { i, (t, b) ->
-                Spacer(Modifier.height(18.dp))
-                Text("${i + 1}. " + stringResource(t), fontSize = 16.sp, fontWeight = FontWeight.Bold, color = PrimaryNeon)
-                Spacer(Modifier.height(4.dp))
-                Text(stringResource(b), fontSize = 15.sp, lineHeight = 22.sp, color = TextPrimary)
+            sections.forEach { (icon, t, b) ->
+                Spacer(Modifier.height(16.dp))
+                Row(verticalAlignment = Alignment.Top) {
+                    // Her bölüm için yuvarlak ikon: hangi ekranla ilgili olduğu bir bakışta anlaşılsın
+                    Surface(shape = CircleShape, color = SoftFill, modifier = Modifier.size(40.dp)) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(icon, contentDescription = null, tint = PrimaryNeon, modifier = Modifier.size(22.dp))
+                        }
+                    }
+                    Spacer(Modifier.width(14.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text(stringResource(t), fontSize = 16.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
+                        Spacer(Modifier.height(2.dp))
+                        Text(stringResource(b), fontSize = 14.sp, lineHeight = 20.sp, color = TextSecondary)
+                    }
+                }
             }
         }
     }

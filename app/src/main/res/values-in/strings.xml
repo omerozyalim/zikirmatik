@@ -358,4 +358,6 @@
     <string name="group_approval_desc">Orang yang pernah dikeluarkan selalu perlu persetujuan untuk bergabung lagi.</string>
     <string name="group_privacy_info">Hanya namamu dan status selesai yang dibagikan ke admin grup. Tidak ada yang melihat berapa kali kamu berzikir.</string>
     <string name="feedback_email">Atau kirim email: %s</string>
+    <string name="howto_6_t">Khataman</string>
+    <string name="howto_6_b">Saat membuat tugas, pilihan “Khataman” di awal target membuat jumlah sekali jalan yang tidak direset setiap hari. Di grup, admin memakai “Mulai khataman” untuk membagi jumlah secara adil; setiap orang membaca bagiannya sendiri.</string>
 </resources>

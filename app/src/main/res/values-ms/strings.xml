@@ -317,4 +317,6 @@
     <string name="group_approval_desc">Orang yang pernah dikeluarkan sentiasa perlu kelulusan untuk menyertai semula.</string>
     <string name="group_privacy_info">Hanya nama anda dan status selesai dikongsi dengan pentadbir kumpulan. Tiada siapa melihat berapa kali anda berzikir.</string>
     <string name="feedback_email">Atau e-mel kami: %s</string>
+    <string name="howto_6_t">Khatam</string>
+    <string name="howto_6_b">Semasa mencipta tugas, pilihan “Khatam” di awal sasaran membuat jumlah sekali sahaja yang tidak ditetapkan semula setiap hari. Dalam kumpulan, pentadbir menggunakan “Mulakan khatam” untuk membahagikan jumlah secara adil; setiap orang membaca bahagiannya sendiri.</string>
 </resources>

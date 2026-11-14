@@ -1,8 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <style name="Theme.Counter" parent="android:Theme.Material.Light.NoActionBar">
-        <item name="android:statusBarColor">@android:color/transparent</item>
-        <item name="android:navigationBarColor">@android:color/transparent</item>
         <!-- Açılışta bir anlık beyaz/siyah ekran yerine uygulamanın krem rengi görünsün -->
         <item name="android:windowBackground">@color/ic_launcher_background</item>
     </style>
