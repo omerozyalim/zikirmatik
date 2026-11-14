@@ -20,7 +20,7 @@ if exist yayinla.flag (
 if exist sadece-derle.flag (
     set "OZEL=1"
     del /q sadece-derle.flag
-    call gradlew.bat assembleDebug --offline --console=plain "-Dorg.gradle.java.home=C:/Users/reazy/Tools/jdk17" >> build-log.txt 2>&1
+    call gradlew.bat assembleDebug --console=plain "-Dorg.gradle.java.home=C:/Users/reazy/Tools/jdk17" >> build-log.txt 2>&1
     if errorlevel 1 (
         echo DERLEME_HATASI >> build-log.txt
         if exist gonder.flag del /q gonder.flag
@@ -54,7 +54,7 @@ if exist aab.flag (
     )
 )
 if defined OZEL goto end
-call gradlew.bat installDebug --offline --console=plain "-Dorg.gradle.java.home=C:/Users/reazy/Tools/jdk17" >> build-log.txt 2>&1
+call gradlew.bat installDebug --console=plain "-Dorg.gradle.java.home=C:/Users/reazy/Tools/jdk17" >> build-log.txt 2>&1
 if errorlevel 1 (
     echo DERLEME_HATASI >> build-log.txt
     goto end
