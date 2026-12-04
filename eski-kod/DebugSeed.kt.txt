@@ -1,0 +1,68 @@
+package com.example.counter.tasks
+
+import android.content.Context
+import java.time.LocalDate
+import kotlin.random.Random
+
+/**
+ * SADECE test sürümünde (paket adı .debug ile biten) bir kez çalışır:
+ * takvimi denemek için geçmişe dönük örnek görevler ve serbest zikir kayıtları ekler.
+ * Play Store sürümünde hiçbir şey yapmaz.
+ */
+object DebugSeed {
+    private const val PREFS = "debug_seed"
+    private const val KEY = "seeded_v1"
+
+    fun seedIfNeeded(context: Context) {
+        if (!context.packageName.endsWith(".debug")) return
+        val p = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        if (p.getBoolean(KEY, false)) return
+        p.edit().putBoolean(KEY, true).apply()
+
+        val today = LocalDate.now()
+        val rnd = Random(42)
+
+        // Günlük görevler: çoğu gün tamam, bazıları yarım, bazıları hiç yapılmamış
+        fun daily(presetId: String, target: Int, daysAgo: Int, doneRate: Double, partialRate: Double) {
+            val t = TaskRepository.create(
+                context, presetId, null, target, TaskPeriod.DAILY, null, null,
+                startEpochDay = today.minusDays(daysAgo.toLong()).toEpochDay()
+            )
+            val progress = mutableMapOf<Int, Int>()
+            for (i in 0 until daysAgo) {
+                val r = rnd.nextDouble()
+                when {
+                    r < doneRate -> progress[i] = target
+                    r < doneRate + partialRate -> progress[i] = (target * (0.2 + rnd.nextDouble() * 0.6)).toInt().coerceAtLeast(1)
+                }
+            }
+            // Bugün: yarıda
+            progress[daysAgo] = target / 3
+            TaskRepository.update(context, t.copy(progress = progress))
+        }
+        daily("salavat", 1000, 50, 0.65, 0.2)
+        daily("tevhid", 100, 35, 0.75, 0.1)
+        daily("tovbe", 70, 21, 0.5, 0.3)
+
+        // Haftalık görev: 8 haftadır
+        val w = TaskRepository.create(
+            context, "ihlas", null, 300, TaskPeriod.WEEKLY, null, null,
+            startEpochDay = today.minusWeeks(8).toEpochDay()
+        )
+        val wp = mutableMapOf<Int, Int>()
+        for (i in 0 until 8) wp[i] = if (i % 3 == 2) 140 else 300
+        wp[8] = 90
+        TaskRepository.update(context, w.copy(progress = wp))
+
+        // Süresi bitmiş eski bir görev (geçen ay, 14 gün)
+        val e = TaskRepository.create(
+            context, "sukur", null, 33, TaskPeriod.DAILY, 14, null,
+            startEpochDay = today.minusDays(40).toEpochDay()
+        )
+        TaskRepository.update(context, e.copy(progress = (0 until 14).filter { it != 5 && it != 9 }.associateWith { 33 }))
+
+        // Serbest (görevsiz) zikirler
+        listOf(1L to ("huzur" to 33), 3L to ("ayetelkursi" to 7), 4L to ("huzur" to 99), 9L to ("saglik" to 41), 15L to ("galib" to 100))
+            .forEach { (ago, pair) -> FreeLog.add(context, today.minusDays(ago).toEpochDay(), pair.first, pair.second) }
+    }
+}

@@ -22,6 +22,8 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.runtime.rememberCoroutineScope
@@ -50,6 +52,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.AutoAwesome
@@ -144,15 +147,30 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Test sürümü: bir kereye mahsus sıfırdan kurulmuş gibi açılır (Play sürümünde etkisiz)
+        if (com.example.counter.tasks.DebugReset.resetIfNeeded(this)) {
+            // Bellekte eski veri kalmasın: uygulamayı temiz olarak yeniden başlat
+            startActivity(
+                Intent(this, MainActivity::class.java)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+            )
+            finish()
+            android.os.Process.killProcess(android.os.Process.myPid())
+            return
+        }
         enableEdgeToEdge()
         ReminderScheduler.ensureChannel(this)
         com.example.counter.settings.AppSettings.applyTheme(this)
+        com.example.counter.group.AuthRepository.init(this)
         // Pencere zemini seçili temanın rengi olsun (Gece temasında açılışta krem bir an görünmesin)
         window.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(com.example.counter.ui.theme.ThemeState.theme.value.bg.toInt()))
         // Ağır işler ilk ekran çizildikten sonra: açılış (splash) kısa sürsün
         lifecycleScope.launch {
             delay(250)
             com.example.counter.group.GroupRepository.init(this@MainActivity)
+            com.example.counter.inbox.AnnouncementRepository.init(applicationContext)
+            ShareInvite.checkInstallReferrer(applicationContext)
+            com.example.counter.inbox.AnnouncementRepository.refresh(applicationContext)
             kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
                 ReminderScheduler.rescheduleAll(applicationContext)
             }
@@ -160,6 +178,9 @@ class MainActivity : ComponentActivity() {
         if (savedInstanceState == null) {
             openTaskRequest.value = intent?.getStringExtra(ReminderScheduler.EXTRA_TASK_ID)
             joinCodeRequest.value = readJoinCode(intent)
+            ShareInvite.fromIntent(intent)?.let { ShareInvite.pending.value = it }
+            if (intent?.getBooleanExtra(com.example.counter.inbox.AnnouncementRepository.EXTRA_OPEN_INBOX, false) == true)
+                com.example.counter.inbox.AnnouncementRepository.inboxOpen.value = true
         }
         setContent {
             CounterTheme {
@@ -173,16 +194,32 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    override fun onResume() {
+        super.onResume()
+        // Uygulama açık: geri dönüş bildirimlerine gerek yok; cuma bildirimi kurulu olsun
+        com.example.counter.tasks.GentleNotifier.cancelReturn(applicationContext)
+        com.example.counter.tasks.GentleNotifier.scheduleFriday(applicationContext)
+        // Yeni duyuru var mı (menüdeki rozet için)
+        lifecycleScope.launch { com.example.counter.inbox.AnnouncementRepository.refresh(applicationContext) }
+    }
+
     override fun onStop() {
         super.onStop()
         // Grup görevlerinde bekleyen sayıları hemen gönder
         com.example.counter.group.GroupRepository.flushAll()
+        // Bildirim merkezindeki günlük özeti güncelle
+        com.example.counter.tasks.SummaryNotifier.update(applicationContext)
+        // 7/14/30 gün açılmazsa nazik bir hatırlatma
+        com.example.counter.tasks.GentleNotifier.scheduleReturn(applicationContext)
     }
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         intent.getStringExtra(ReminderScheduler.EXTRA_TASK_ID)?.let { openTaskRequest.value = it }
         readJoinCode(intent)?.let { joinCodeRequest.value = it }
+        ShareInvite.fromIntent(intent)?.let { ShareInvite.pending.value = it }
+        if (intent.getBooleanExtra(com.example.counter.inbox.AnnouncementRepository.EXTRA_OPEN_INBOX, false))
+            com.example.counter.inbox.AnnouncementRepository.inboxOpen.value = true
     }
 }
 
@@ -209,6 +246,24 @@ fun triggerMilestoneVibration(context: Context) {
                 vibrator?.vibrate(200)
             }
         }
+    } catch (e: Exception) {
+        e.printStackTrace()
+    }
+}
+
+/** Her basışta çok kısa, hafif bir tık titreşimi (ayarlardan kapatılabilir). */
+fun triggerTapVibration(context: Context) {
+    try {
+        val vibrator = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            (context.getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as? VibratorManager)?.defaultVibrator
+        } else {
+            @Suppress("DEPRECATION")
+            context.getSystemService(Context.VIBRATOR_SERVICE) as? Vibrator
+        }
+        if (vibrator == null || !vibrator.hasVibrator()) return
+        // Hazır "tık" efekti bazı telefonlarda (ör. Xiaomi) hissedilmiyor; kısa ve net bir titreşim kullan
+        val amplitude = if (vibrator.hasAmplitudeControl()) 200 else VibrationEffect.DEFAULT_AMPLITUDE
+        vibrator.vibrate(VibrationEffect.createOneShot(35, amplitude))
     } catch (e: Exception) {
         e.printStackTrace()
     }
@@ -250,7 +305,15 @@ fun CounterScreen(
             count = task.currentCount()
         } else if (activeTaskId != null) {
             onActiveTaskChange(null)
+        } else {
+            // Serbest zikre dönüldü (görevden çıkış dahil): bu zikrin kaldığı sayıdan devam
+            selectedDhikrId?.let { count = prefs.getInt(freeCountKey(it), count) }
         }
+    }
+    // Serbest zikirde her zikrin sayısı ayrı saklanır: çıkıp başka zikir çekse, gün geçse de
+    // aynı zikre dönünce kaldığı yerden devam eder (sıfırlamak için Sıfırla butonu)
+    LaunchedEffect(count, selectedDhikrId, activeTaskId) {
+        if (activeTaskId == null) selectedDhikrId?.let { prefs.edit().putInt(freeCountKey(it), count).apply() }
     }
 
     // Açılışta (ve uygulamaya geri dönünce) bekleyen görev varsa sayaç direkt onunla açılır.
@@ -285,6 +348,8 @@ fun CounterScreen(
     LaunchedEffect(completedTaskId) {
         if (completedTaskId != null) {
             delay(2800)
+            // Kutlama bitince, uygunsa mağaza yorumu daveti
+            ReviewPrompt.onTaskCompleted(context)
             val next = TaskRepository.all(context).firstOrNull {
                 it.id != completedTaskId && it.isActive() && !it.isCurrentCompleted()
             }
@@ -414,9 +479,19 @@ fun CounterScreen(
                 targetGoal = targetGoal,
                 isSpeaking = speaker.isSpeaking,
                 onListenClick = { text, isArabic ->
+                    // Hazır kayıt varsa onu çal (Arapça + uygulama dilinde anlam); yoksa ses motoru
+                    val id = selectedDhikr.id
+                    val variant = com.example.counter.audio.DhikrAudio.arabicVariant(id, count)
+                    val arClip = variant ?: com.example.counter.audio.DhikrAudio.arabic[id]
+                    val trClip = com.example.counter.audio.DhikrAudio.meaning(appLocale.language, id)
+                    val isLong = selectedDhikr.arabic.length > 60
                     when {
                         speaker.isSpeaking -> speaker.stop()
+                        isArabic && arClip != null ->
+                            // Kısa zikirlerde Arapçanın ardından anlamı da okunur; uzunlarda anlam kendi sekmesinde
+                            speaker.playClips(if (!isLong && variant == null && trClip != null) listOf(arClip, trClip) else listOf(arClip))
                         isArabic -> speaker.speak(text)
+                        trClip != null -> speaker.playClips(listOf(trClip))
                         else -> speaker.speakInLocale(text, appLocale)
                     }
                 },
@@ -427,13 +502,20 @@ fun CounterScreen(
                     onActiveTaskChange(null)
                 },
                 onShareClick = {
-                    shareDhikrProgress(
-                        context = context,
-                        text = context.getString(
+                    val activeTask = TaskRepository.get(context, activeTaskId)?.takeIf { it.isActive() }
+                    ShareInvite.share(
+                        context,
+                        context.getString(
                             R.string.share_dhikr,
                             context.getString(selectedDhikr.titleRes),
                             numberFormatter.format(count),
                             numberFormatter.format(targetGoal)
+                        ),
+                        Invite(
+                            presetId = selectedDhikr.id,
+                            name = null,
+                            target = (activeTask?.target ?: targetGoal).coerceAtLeast(1),
+                            period = activeTask?.period
                         )
                     )
                 }
@@ -563,6 +645,9 @@ fun CounterScreen(
                     ) {
                         val task = TaskRepository.get(context, activeTaskId)?.takeIf { it.isActive() }
                         val next = ((task?.currentCount() ?: count) - 1).coerceAtLeast(0)
+                        if (task == null && count > 0) selectedDhikrId?.let {
+                            com.example.counter.tasks.FreeLog.add(context, java.time.LocalDate.now().toEpochDay(), it, -1)
+                        }
                         count = next
                         if (task != null) TaskRepository.setCurrentCount(context, task.id, next)
                     }
@@ -577,12 +662,19 @@ fun CounterScreen(
                             if (!locked) {
                                 val nextCount = (task?.currentCount() ?: count) + 1
                                 count = nextCount
+                                // Serbest zikir: takvim için günlük kayıt (görevdeyken görev kaydı tutulur)
+                                if (task == null) selectedDhikrId?.let {
+                                    com.example.counter.tasks.FreeLog.add(context, java.time.LocalDate.now().toEpochDay(), it, 1)
+                                }
                                 if (task != null && nextCount >= task.target) completedTaskId = task.id
                                 if (task != null) TaskRepository.setCurrentCount(context, task.id, nextCount)
 
-                                // Normal basışlarda titreşim yok, sadece hedefte titrer
-                                if (targetGoal > 0 && nextCount == targetGoal) {
+                                // Hedefte uzun titreşim; diğer basışlarda (ayar açıksa) kısa tık
+                                if ((targetGoal > 0 && nextCount == targetGoal) ||
+                                    (selectedDhikrId == TESBIHAT_ID && (nextCount == 33 || nextCount == 66))) {
                                     triggerMilestoneVibration(context)
+                                } else if (com.example.counter.settings.AppSettings.tapVibration.value) {
+                                    triggerTapVibration(context)
                                 }
                             }
                         }
@@ -617,7 +709,7 @@ fun CounterScreen(
                     onActiveTaskChange(null)
                     selectedDhikrId = dhikr.id
                     targetGoal = dhikr.targetCount
-                    count = 0
+                    count = prefs.getInt(freeCountKey(dhikr.id), 0)
                 }
             },
             onDismiss = {
@@ -702,7 +794,7 @@ enum class DhikrTextTab(@StringRes val labelRes: Int) {
 
 /** +1 butonunun yanındaki küçük yuvarlak işlem (Geri al / Sıfırla): ikon + altında yazı. */
 @Composable
-private fun SideAction(icon: ImageVector, label: String, enabled: Boolean, onClick: () -> Unit) {
+internal fun SideAction(icon: ImageVector, label: String, enabled: Boolean, onClick: () -> Unit) {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = Modifier.width(64.dp)
@@ -734,8 +826,24 @@ private fun SideAction(icon: ImageVector, label: String, enabled: Boolean, onCli
     }
 }
 
+/** Namaz tesbihatı: 33 Sübhânallah, 33 Elhamdülillah, 33 Allahu Ekber (toplam 99). */
+internal const val TESBIHAT_ID = "tesbihat"
+internal const val TEVHID_FULL_ARABIC = "لَا إِلَهَ إِلَّا اللَّهُ مُحَمَّدٌ رَسُولُ اللَّهِ"
+internal const val BESMELE_ARABIC = "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ"
+internal val TESBIHAT_ARABIC = listOf("سُبْحَانَ اللَّهِ", "الْحَمْدُ لِلَّهِ", "اللَّهُ أَكْبَرُ")
+internal val TESBIHAT_TRANSLIT = listOf(R.string.tesbihat_translit_1, R.string.tesbihat_translit_2, R.string.tesbihat_translit_3)
+internal val TESBIHAT_MEANING = listOf(R.string.tesbihat_meaning_1, R.string.tesbihat_meaning_2, R.string.tesbihat_meaning_3)
+
+/** ⓘ ipucu balonu bir kere gösterildi mi. */
+internal const val KEY_INFO_HINT_SHOWN = "info_hint_shown"
+/** ⓘ bilgi ekranı en az bir kez açıldı mı (kırmızı nokta için). */
+internal const val KEY_INFO_OPENED = "info_opened"
+
+/** Serbest zikirde her zikrin kaldığı sayının anahtarı. */
+internal fun freeCountKey(dhikrId: String) = "free_count_$dhikrId"
+
 /** +1 butonunun sabit boyutu (her zikirde aynı). */
-private val COUNT_BUTTON_SIZE = 150.dp
+internal val COUNT_BUTTON_SIZE = 150.dp
 
 /** Kur'an ayetleri için mushaf yazısı (Amiri Quran, OFL lisanslı). */
 private val QuranFont = FontFamily(androidx.compose.ui.text.font.Font(R.font.amiri_quran))
@@ -802,7 +910,7 @@ private fun LongDhikrText(
                 style = TextStyle(textDirection = TextDirection.Rtl),
                 fontFamily = arabicFont,
                 fontSize = 25.sp,
-                lineHeight = 44.sp,
+                lineHeight = 54.sp,
                 fontWeight = FontWeight.Medium,
                 color = TextPrimary,
                 textAlign = TextAlign.Center,
@@ -832,14 +940,39 @@ fun SelectedDhikrCard(
     targetGoal: Int,
     isSpeaking: Boolean,
     onListenClick: (text: String, isArabic: Boolean) -> Unit,
-    onChangeClick: () -> Unit,
-    onCloseClick: () -> Unit,
-    onShareClick: () -> Unit
+    onChangeClick: (() -> Unit)? = null,
+    onCloseClick: (() -> Unit)? = null,
+    onShareClick: (() -> Unit)? = null
 ) {
     val tagColor = PrimaryNeon
     val numberFormatter = remember { NumberFormat.getInstance() }
-    val transliteration = stringResource(dhikr.transliterationRes)
-    val meaning = stringResource(dhikr.meaningRes)
+    // Namaz tesbihatı: 33'erli üç aşama (Sübhânallah → Elhamdülillah → Allahu Ekber); kart sayıya göre değişir
+    val tesbihPhase = if (dhikr.id == TESBIHAT_ID) (count / 33).coerceIn(0, 2) else -1
+    // Kelime-i tevhid: her 100. tekrarda (100, 200, 300...) "Muhammedün Resûlullah" da eklenir
+    val tevhidLast = dhikr.id == "tevhid" && (count + 1) % 100 == 0
+    val shownArabic = when {
+        tesbihPhase >= 0 -> TESBIHAT_ARABIC[tesbihPhase]
+        tevhidLast -> TEVHID_FULL_ARABIC
+        else -> dhikr.arabic
+    }
+    val baseTranslit = when {
+        tesbihPhase >= 0 -> stringResource(TESBIHAT_TRANSLIT[tesbihPhase])
+        tevhidLast -> stringResource(R.string.tevhid_full_translit)
+        else -> stringResource(dhikr.transliterationRes)
+    }
+    val baseMeaning = when {
+        tesbihPhase >= 0 -> stringResource(TESBIHAT_MEANING[tesbihPhase])
+        tevhidLast -> stringResource(R.string.tevhid_full_meaning)
+        else -> stringResource(dhikr.meaningRes)
+    }
+    // Tam surelerde (İhlas, Kureyş) besmele ayrı bir satır olarak başta gösterilir
+    val besTr = stringResource(R.string.besmele_translit)
+    val besMn = stringResource(R.string.besmele_meaning)
+    fun withBes(prefix: String, body: String) =
+        if (dhikr.hasBesmele && prefix.isNotBlank() && body.isNotBlank()) prefix + "\n" + body else body
+    val displayArabic = if (dhikr.hasBesmele) BESMELE_ARABIC + "\n" + shownArabic else shownArabic
+    val transliteration = withBes(besTr, baseTranslit)
+    val meaning = withBes(besMn, baseMeaning)
     // Uzun dualar (Münciye, Nâriye) sekmeli gösterilir
     val isLongDhikr = dhikr.arabic.length > 60
 
@@ -856,6 +989,34 @@ fun SelectedDhikrCard(
     var selectedTab by remember(tabs) {
         val saved = DhikrTextTab.entries.find { it.name == prefs.getString(KEY_LONG_DHIKR_TAB, null) }
         mutableStateOf(saved?.takeIf { it in tabs } ?: tabs.first())
+    }
+
+    var showInfo by remember { mutableStateOf(false) }
+    if (showInfo) {
+        // Detaylı bilgi tüm dillerde var; bulunamazsa zikrin kısa açıklaması gösterilir
+        val infoId = remember(dhikr.id) {
+            context.resources.getIdentifier("dhikr_${dhikr.id}_info", "string", context.packageName)
+        }
+        val infoText = if (infoId != 0) stringResource(infoId)
+            else stringResource(dhikr.descriptionRes)
+        AlertDialog(
+            onDismissRequest = { showInfo = false },
+            title = { Text(stringResource(dhikr.titleRes), fontWeight = FontWeight.Bold) },
+            text = {
+                Column(Modifier.verticalScroll(rememberScrollState())) {
+                    Text(infoText, fontSize = 15.sp, lineHeight = 22.sp, color = TextPrimary)
+                    Spacer(Modifier.height(12.dp))
+                    Text(
+                        stringResource(R.string.goal_label, NumberFormat.getInstance().format(dhikr.targetCount)),
+                        fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = tagColor
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { showInfo = false }) { Text(stringResource(android.R.string.ok), color = tagColor) }
+            },
+            containerColor = CardBackground
+        )
     }
 
     Surface(
@@ -890,12 +1051,78 @@ fun SelectedDhikrCard(
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f)
                 )
+                // ⓘ Bilgi: bu zikir ne için, ne zaman, kaç defa okunur; fazileti ve kaynağı
+                // İlk kez bir zikir kartı açıldığında ⓘ'nin altında bir kere ipucu balonu gösterilir
+                var showInfoHint by remember { mutableStateOf(!prefs.getBoolean(KEY_INFO_HINT_SHOWN, false)) }
+                LaunchedEffect(showInfoHint) {
+                    if (showInfoHint) {
+                        prefs.edit().putBoolean(KEY_INFO_HINT_SHOWN, true).apply()
+                        delay(8000)
+                        showInfoHint = false
+                    }
+                }
+                // Kırmızı nokta: bilgi ekranı bir kez açılana kadar ⓘ'nin üstünde durur
+                var infoDot by remember { mutableStateOf(!prefs.getBoolean(KEY_INFO_OPENED, false)) }
+                Box {
+                    IconButton(onClick = {
+                        showInfoHint = false; showInfo = true
+                        if (infoDot) { infoDot = false; prefs.edit().putBoolean(KEY_INFO_OPENED, true).apply() }
+                    }) {
+                        Box {
+                            Icon(
+                                imageVector = Icons.Outlined.Info,
+                                contentDescription = stringResource(R.string.cd_info),
+                                tint = if (showInfoHint) PrimaryNeon else TextSecondary,
+                                modifier = Modifier.size(21.dp)
+                            )
+                            if (infoDot) {
+                                Box(
+                                    modifier = Modifier
+                                        .align(Alignment.TopEnd)
+                                        .offset(x = 3.dp, y = (-3).dp)
+                                        .size(9.dp)
+                                        .clip(CircleShape)
+                                        .background(Color(0xFFE53935))
+                                )
+                            }
+                        }
+                    }
+                    if (showInfoHint) {
+                        val dy = with(androidx.compose.ui.platform.LocalDensity.current) { 44.dp.roundToPx() }
+                        androidx.compose.ui.window.Popup(
+                            alignment = Alignment.TopEnd,
+                            offset = androidx.compose.ui.unit.IntOffset(0, dy),
+                            onDismissRequest = { showInfoHint = false }
+                        ) {
+                            Surface(
+                                color = PrimaryNeon,
+                                contentColor = OnAccent,
+                                shape = RoundedCornerShape(14.dp),
+                                shadowElevation = 6.dp,
+                                modifier = Modifier
+                                    .widthIn(max = 240.dp)
+                                    .clickable {
+                                        showInfoHint = false; showInfo = true
+                                        if (infoDot) { infoDot = false; prefs.edit().putBoolean(KEY_INFO_OPENED, true).apply() }
+                                    }
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.info_hint),
+                                    fontSize = 13.sp,
+                                    lineHeight = 18.sp,
+                                    fontWeight = FontWeight.Medium,
+                                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp)
+                                )
+                            }
+                        }
+                    }
+                }
                 IconButton(
                     onClick = {
                         if (isLongDhikr && selectedTab == DhikrTextTab.MEANING) {
                             onListenClick(meaning, false)
                         } else {
-                            onListenClick(dhikr.arabic, true)
+                            onListenClick(shownArabic, true)
                         }
                     }
                 ) {
@@ -906,7 +1133,7 @@ fun SelectedDhikrCard(
                         modifier = Modifier.size(22.dp)
                     )
                 }
-                IconButton(onClick = onChangeClick) {
+                if (onChangeClick != null) IconButton(onClick = onChangeClick) {
                     Icon(
                         imageVector = Icons.Default.SwapHoriz,
                         contentDescription = stringResource(R.string.cd_change),
@@ -914,7 +1141,7 @@ fun SelectedDhikrCard(
                         modifier = Modifier.size(22.dp)
                     )
                 }
-                IconButton(onClick = onCloseClick) {
+                if (onCloseClick != null) IconButton(onClick = onCloseClick) {
                     Icon(
                         imageVector = Icons.Default.Close,
                         contentDescription = stringResource(R.string.cd_close),
@@ -927,7 +1154,7 @@ fun SelectedDhikrCard(
             if (isLongDhikr) {
                 // Uzun dualar: Okunuş / Arapça / Anlam sekmelerinden yalnızca biri gösterilir
                 LongDhikrText(
-                    arabic = dhikr.arabic,
+                    arabic = displayArabic,
                     arabicFont = if (dhikr.isQuran) QuranFont else null,
                     transliteration = transliteration,
                     meaning = meaning,
@@ -947,12 +1174,20 @@ fun SelectedDhikrCard(
                         .padding(end = 10.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
+                    if (tesbihPhase >= 0) {
+                        Text(
+                            text = stringResource(R.string.tesbihat_phase, tesbihPhase + 1),
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = tagColor
+                        )
+                    }
                     Text(
-                        text = dhikr.arabic,
+                        text = displayArabic,
                         style = TextStyle(textDirection = TextDirection.Rtl),
                         fontFamily = if (dhikr.isQuran) QuranFont else null,
                         fontSize = 38.sp,
-                        lineHeight = 62.sp,
+                        lineHeight = 76.sp,
                         fontWeight = FontWeight.Medium,
                         color = TextPrimary,
                         textAlign = TextAlign.Center,
@@ -1011,7 +1246,7 @@ fun SelectedDhikrCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 // Arkadaşlara paylaş: zikir, çekilen adet ve davet
-                TextButton(onClick = onShareClick) {
+                if (onShareClick != null) TextButton(onClick = onShareClick) {
                     Icon(
                         imageVector = Icons.Default.Share,
                         contentDescription = null,

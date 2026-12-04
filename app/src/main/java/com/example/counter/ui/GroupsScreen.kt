@@ -201,8 +201,9 @@ fun GroupsScreen(
                         fontWeight = FontWeight.Bold,
                         color = TextPrimary
                     )
+                    Spacer(Modifier.height(4.dp))
                     Text(
-                        text = stringResource(R.string.groups_subtitle), fontSize = 13.sp, color = TextSecondary,
+                        text = stringResource(R.string.groups_subtitle), fontSize = 13.sp, color = TextSecondary, lineHeight = 18.sp,
                         // satırlar dengeli bölünsün, tek kelime alt satırda yalnız kalmasın
                         style = androidx.compose.ui.text.TextStyle(lineBreak = androidx.compose.ui.text.style.LineBreak.Paragraph)
                     )

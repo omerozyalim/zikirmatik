@@ -21,8 +21,12 @@ android {
         applicationId = "co.appvia.zikirmatik"
         minSdk = 26
         targetSdk = 36
-        versionCode = 2
-        versionName = "1.0.1"
+        versionCode = 7
+        versionName = "1.2.0"
+
+        // Telefondaki ad: dile göre (Zikirmatik, Tasbih Counter...)
+        // Ana ekrandaki ad: Latin alfabeli dillerde "Zikirmatik", diğerlerinde o dilin kelimesi
+        manifestPlaceholders["appLabel"] = "@string/launcher_name"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -39,6 +43,11 @@ android {
     }
 
     buildTypes {
+        debug {
+            // Test sürümü Play'den gelen sürümün yanına ayrı uygulama olarak kurulur
+            applicationIdSuffix = ".debug"
+            manifestPlaceholders["appLabel"] = "Zikirmatik Test"
+        }
         release {
             signingConfig = signingConfigs.getByName("release")
             // Kod küçültme ve karıştırma: daha küçük ve hızlı uygulama
@@ -85,6 +94,12 @@ dependencies {
     implementation("com.google.firebase:firebase-auth")
     implementation("com.google.firebase:firebase-firestore")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-play-services:1.8.1")
+    implementation("androidx.work:work-runtime-ktx:2.9.1")
+    implementation("com.android.installreferrer:installreferrer:2.2")
+    // Google ile giriş (Credential Manager)
+    implementation("androidx.credentials:credentials:1.3.0")
+    implementation("androidx.credentials:credentials-play-services-auth:1.3.0")
+    implementation("com.google.android.libraries.identity.googleid:googleid:1.1.1")
 
     debugImplementation("androidx.compose.ui:ui-tooling")
     debugImplementation("androidx.compose.ui:ui-test-manifest")

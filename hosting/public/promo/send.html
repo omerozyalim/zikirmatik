@@ -1,0 +1,12 @@
+<!doctype html><meta charset="utf-8"><title>gonder</title><body>yukleniyor…<script>
+// Meta Business Suite'e post gorselini aktarmak icin yardimci sayfa (sadece opener'a gonderir)
+const f=new URLSearchParams(location.search).get('f')||'';
+const T=window.opener||(window.parent!==window?window.parent:null);
+if(/^[a-z]\.png$/.test(f) && T){
+  fetch(f).then(r=>r.arrayBuffer()).then(buf=>{
+    T.postMessage({zkFile:f,buf},'https://business.facebook.com',[buf]);
+    document.body.textContent='gonderildi';
+    setTimeout(()=>window.close(),800);
+  });
+}
+</script>

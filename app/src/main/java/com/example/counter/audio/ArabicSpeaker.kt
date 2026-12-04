@@ -131,13 +131,40 @@ class ArabicSpeaker(context: Context) : TextToSpeech.OnInitListener {
         tts.speak(if (isArabic) applyWaqf(text) else text, TextToSpeech.QUEUE_FLUSH, null, "dhikr")
         isSpeaking = true
     }
+    // ---- Hazır kayıtlar (MediaPlayer) ----
+    private var player: android.media.MediaPlayer? = null
+    private val handler = android.os.Handler(android.os.Looper.getMainLooper())
+
+    /** Kayıtları sırayla çalar (ör. önce Arapça, kısa bir aradan sonra Türkçe anlam). */
+    fun playClips(clips: List<Int>) {
+        stop()
+        if (clips.isNotEmpty()) playAt(clips, 0)
+    }
+
+    private fun playAt(clips: List<Int>, index: Int) {
+        val mp = android.media.MediaPlayer.create(appContext, clips[index]) ?: run { isSpeaking = false; return }
+        player = mp
+        isSpeaking = true
+        mp.setOnCompletionListener {
+            it.release()
+            if (player === it) player = null
+            if (index + 1 < clips.size) handler.postDelayed({ playAt(clips, index + 1) }, 600)
+            else isSpeaking = false
+        }
+        mp.start()
+    }
+
     fun stop() {
         pending = null
         ttsInstance?.stop()
+        handler.removeCallbacksAndMessages(null)
+        player?.let { runCatching { it.stop() }; it.release() }
+        player = null
         isSpeaking = false
     }
 
     fun shutdown() {
+        stop()
         ttsInstance?.stop()
         ttsInstance?.shutdown()
         ttsInstance = null

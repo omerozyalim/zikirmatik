@@ -19,6 +19,7 @@ import androidx.compose.ui.unit.dp
 import com.example.counter.ui.theme.LineColor
 import com.example.counter.ui.theme.TextPrimary
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.TaskAlt
 import androidx.compose.material.icons.filled.Groups
 import androidx.compose.material.icons.filled.TouchApp
@@ -32,6 +33,8 @@ import androidx.compose.material3.ModalNavigationDrawer
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.rememberCoroutineScope
 import kotlinx.coroutines.launch
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -44,6 +47,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.sp
+import androidx.compose.material3.Surface
 import com.example.counter.CounterScreen
 import com.example.counter.R
 import com.example.counter.ui.theme.CardBackground
@@ -76,7 +80,11 @@ fun AppRoot(
     val context = LocalContext.current
     val prefs = remember { context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE) }
 
-    var tab by rememberSaveable { mutableStateOf(AppTab.COUNTER) }
+    // Sayfalar yana kaydırılarak da değişir (Zikir ⇄ Görevler ⇄ Gruplar)
+    val pagerState = rememberPagerState(pageCount = { AppTab.entries.size })
+    val tab = AppTab.entries[pagerState.currentPage]
+    val pageScope = rememberCoroutineScope()
+    fun goTo(t: AppTab) { pageScope.launch { pagerState.animateScrollToPage(t.ordinal) } }
     // Şu an hangi görev için zikir çekiliyor (uygulama kapanınca da hatırlanır)
     var activeTaskId by rememberSaveable { mutableStateOf(prefs.getString(KEY_ACTIVE_TASK, null)) }
 
@@ -90,7 +98,7 @@ fun AppRoot(
     LaunchedEffect(joinCodeRequest) {
         if (joinCodeRequest != null) {
             pendingJoinCode = joinCodeRequest
-            tab = AppTab.GROUPS
+            pagerState.scrollToPage(AppTab.GROUPS.ordinal)
             onJoinCodeHandled()
         }
     }
@@ -98,9 +106,34 @@ fun AppRoot(
     LaunchedEffect(openTaskRequest) {
         if (openTaskRequest != null) {
             setActiveTask(openTaskRequest)
-            tab = AppTab.COUNTER
+            pagerState.scrollToPage(AppTab.COUNTER.ordinal)
             onOpenTaskHandled()
         }
+    }
+
+    // Bildirim izni: giriş ekranı geçilince bir kere sorulur (Android 13+)
+    val choiceDone = com.example.counter.group.AuthRepository.choiceDone.value
+    val notifLauncher = androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.RequestPermission()
+    ) { granted -> if (granted) com.example.counter.tasks.SummaryNotifier.update(context) }
+    LaunchedEffect(choiceDone) {
+        if (choiceDone && android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU &&
+            !com.example.counter.settings.AppSettings.notificationAsked(context) &&
+            androidx.core.content.ContextCompat.checkSelfPermission(context, android.Manifest.permission.POST_NOTIFICATIONS) !=
+            android.content.pm.PackageManager.PERMISSION_GRANTED
+        ) {
+            com.example.counter.settings.AppSettings.setNotificationAsked(context)
+            notifLauncher.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+        }
+    }
+
+    // Giriş ekranı: ilk açılışta (ya da menüden "Hesap ekle")
+    if (!choiceDone || com.example.counter.group.AuthRepository.showLogin.value) {
+        LoginScreen(
+            fromMenu = choiceDone,
+            onClose = { com.example.counter.group.AuthRepository.showLogin.value = false }
+        )
+        return
     }
 
     val drawerState = rememberDrawerState(DrawerValue.Closed)
@@ -130,7 +163,7 @@ fun AppRoot(
                             modifier = Modifier
                                 .weight(1f)
                                 .fillMaxHeight()
-                                .clickable { tab = item },
+                                .clickable { goTo(item) },
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.Center
                         ) {
@@ -156,7 +189,8 @@ fun AppRoot(
             }
         }
     ) { innerPadding ->
-        when (tab) {
+        HorizontalPager(state = pagerState, key = { it }) { page ->
+        when (AppTab.entries[page]) {
             AppTab.COUNTER -> CounterScreen(
                 modifier = Modifier.padding(innerPadding),
                 onOpenMenu = openMenu,
@@ -168,7 +202,7 @@ fun AppRoot(
                 onOpenMenu = openMenu,
                 onStartTask = { task ->
                     setActiveTask(task.id)
-                    tab = AppTab.COUNTER
+                    goTo(AppTab.COUNTER)
                 }
             )
             AppTab.GROUPS -> GroupsScreen(
@@ -178,10 +212,66 @@ fun AppRoot(
                 onIncomingHandled = { pendingJoinCode = null },
                 onStartTask = { task ->
                     setActiveTask(task.id)
-                    tab = AppTab.COUNTER
+                    goTo(AppTab.COUNTER)
                 }
             )
         }
+        }
     }
     }
+    // Linkle gelen zikir daveti: sıfırdan, görev olarak başlar
+    com.example.counter.ShareInvite.pending.value?.let { inv ->
+        InviteDialog(
+            invite = inv,
+            onDismiss = { com.example.counter.ShareInvite.pending.value = null },
+            onStarted = { id ->
+                com.example.counter.ShareInvite.pending.value = null
+                setActiveTask(id)
+                goTo(AppTab.COUNTER)
+            }
+        )
+    }
+
+    // Mağaza yorumu daveti (birkaç görev tamamlanınca)
+    if (com.example.counter.ReviewPrompt.show.value) ReviewDialog()
+
+    // Duyurular (menüden ya da bildirime dokununca)
+    if (com.example.counter.inbox.AnnouncementRepository.inboxOpen.value) {
+        InboxScreen(onClose = { com.example.counter.inbox.AnnouncementRepository.inboxOpen.value = false })
+    }
+}
+
+
+@Composable
+private fun ReviewDialog() {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    androidx.compose.material3.AlertDialog(
+        onDismissRequest = { com.example.counter.ReviewPrompt.later() },
+        icon = {
+            Surface(shape = androidx.compose.foundation.shape.CircleShape, color = com.example.counter.ui.theme.SoftFill, modifier = Modifier.size(56.dp)) {
+                androidx.compose.foundation.layout.Box(contentAlignment = Alignment.Center) {
+                    Icon(Icons.Default.Star, contentDescription = null, tint = com.example.counter.ui.theme.GoldYellow, modifier = Modifier.size(30.dp))
+                }
+            }
+        },
+        title = {
+            Text(stringResource(R.string.review_title), color = TextPrimary, fontWeight = FontWeight.Bold,
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center, modifier = Modifier.fillMaxWidth())
+        },
+        text = {
+            Text(stringResource(R.string.review_text), color = TextSecondary, fontSize = 15.sp,
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center, modifier = Modifier.fillMaxWidth())
+        },
+        confirmButton = {
+            androidx.compose.material3.TextButton(onClick = { com.example.counter.ReviewPrompt.rate(context) }) {
+                Text(stringResource(R.string.review_yes), color = PrimaryNeon, fontWeight = FontWeight.Bold)
+            }
+        },
+        dismissButton = {
+            androidx.compose.material3.TextButton(onClick = { com.example.counter.ReviewPrompt.later() }) {
+                Text(stringResource(R.string.review_later), color = TextSecondary)
+            }
+        },
+        containerColor = CardBackground
+    )
 }

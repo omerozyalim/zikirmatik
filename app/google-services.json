@@ -7,9 +7,28 @@
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:668151403374:android:479369fe15f4375c1fe77f",
+        "mobilesdk_app_id": "1:668151403374:android:a2a877667d692bc31fe77f",
         "android_client_info": {
           "package_name": "co.appvia.zikirmatik"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDHNQ2q3yXkdSXAu2y12QNqzOXWc_VEL1k"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:668151403374:android:53218549ce3d5b441fe77f",
+        "android_client_info": {
+          "package_name": "co.appvia.zikirmatik.debug"
         }
       },
       "oauth_client": [],

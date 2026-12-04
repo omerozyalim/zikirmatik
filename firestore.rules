@@ -12,8 +12,25 @@ service cloud.firestore {
         && request.resource.data.text is string
         && request.resource.data.text.size() > 0
         && request.resource.data.text.size() <= 2000
-        && request.resource.data.keys().hasOnly(['type', 'text', 'uid', 'name', 'appVersion', 'lang', 'device', 'createdAt']);
+        && request.resource.data.get('email', '') is string
+        && request.resource.data.get('email', '').size() <= 254
+        && request.resource.data.keys().hasOnly(['type', 'text', 'uid', 'name', 'email', 'appVersion', 'lang', 'device', 'createdAt']);
       allow read, update, delete: if false;
+    }
+
+    // Duyurular: herkes okur, sadece geliştirici Firebase panelinden yazar
+    match /duyurular/{id} {
+      allow read: if signedIn();
+      allow write: if false;
+    }
+
+    // Hesaplı kullanıcının adı ve grup listesi (telefon değişince geri gelsin). Sadece kendisi okur/yazar.
+    match /users/{uid} {
+      allow get, delete: if signedIn() && request.auth.uid == uid;
+      allow create, update: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['name', 'groups'])
+        && request.resource.data.name is string && request.resource.data.name.size() <= 30
+        && request.resource.data.groups is list && request.resource.data.groups.size() <= 200;
     }
 
     // Davet kodu -> grup eşlemesi (6 haneli kod)

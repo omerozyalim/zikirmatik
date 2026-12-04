@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zikirmatik · Zikre davet</title>
+<meta name="description" content="Bir arkadaşın seni birlikte zikir çekmeye davet etti.">
+<meta property="og:title" content="Zikre davet edildin">
+<meta property="og:description" content="Zikirmatik ile sen de çek. Sayaç sıfırdan başlar.">
+<style>
+  :root { --paper:#FBF9F5; --ink:#1C1A17; --muted:#6E675E; --line:#E6E0D6; --brown:#8C7351; --soft:#F3EEE6; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--paper); color:var(--ink); font-family: Georgia, "Times New Roman", serif;
+         min-height:100vh; display:flex; align-items:center; justify-content:center; padding:24px 16px; }
+  .card { width:100%; max-width:420px; background:#fff; border:1px solid var(--line); border-radius:20px; padding:32px 24px; text-align:center; }
+  h1 { font-size:24px; margin:0 0 6px; font-weight:normal; }
+  p { color:var(--muted); font-size:15px; line-height:1.5; margin:0 0 20px; }
+  .dhikr { background:var(--soft); border:1px solid var(--line); border-radius:16px; padding:18px 12px; margin:0 0 24px; }
+  .dhikr .name { font-size:22px; }
+  .dhikr .target { color:var(--muted); font-family: system-ui, sans-serif; font-size:14px; margin-top:4px; }
+  .btn { display:block; width:100%; background:var(--brown); color:#fff; text-decoration:none; font-family: system-ui, sans-serif;
+         font-weight:600; font-size:16px; padding:15px; border-radius:14px; border:0; margin-bottom:10px; }
+  .btn.alt { background:#fff; color:var(--ink); border:1px solid var(--line); }
+  .note { font-family: system-ui, sans-serif; font-size:13px; color:var(--muted); margin-top:14px; }
+  .hide { display:none; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <h1 id="h">Zikre davet edildin</h1>
+    <p id="sub">Bir arkadaşın seni birlikte zikir çekmeye davet etti.</p>
+    <div class="dhikr"><div class="name" id="name">Zikir</div><div class="target" id="target"></div></div>
+    <a class="btn" id="android" href="#">Zikirmatik'te aç</a>
+    <div id="ios" class="hide"><p id="iosText">iPhone sürümü çok yakında. Şimdilik Android'de kullanılabiliyor.</p></div>
+    <a class="btn alt hide" id="play" href="#">Google Play'den indir</a>
+    <div class="note" id="note">Uygulama yüklü değilse Play Store açılır; yükledikten sonra davet seni bekliyor olacak. Sayaç sıfırdan başlar.</div>
+  </div>
+<script>
+  var q = new URLSearchParams(location.search);
+  var keep = new URLSearchParams();
+  ["d","t","p","n"].forEach(function(k){ var v=q.get(k); if (v) keep.set(k, v.slice(0,60)); });
+  var name = (q.get("n") || "").slice(0,40);
+  var target = parseInt(q.get("t") || "0", 10);
+  var en = !/^tr/i.test(navigator.language || "tr");
+  if (en) {
+    document.documentElement.lang = "en";
+    document.getElementById("h").textContent = "You're invited to dhikr";
+    document.getElementById("sub").textContent = "A friend invited you to do dhikr together.";
+    document.getElementById("android").textContent = "Open in Zikirmatik";
+    document.getElementById("play").textContent = "Get it on Google Play";
+    document.getElementById("iosText").textContent = "The iPhone version is coming soon. For now it's available on Android.";
+    document.getElementById("note").textContent = "If the app isn't installed, Google Play opens; your invite will be waiting after you install. The counter starts from zero.";
+  }
+  document.getElementById("name").textContent = name || "Zikir";
+  if (target > 0) document.getElementById("target").textContent = (en ? "Goal: " : "Hedef: ") + target.toLocaleString(en ? "en" : "tr");
+
+  var pkg = "co.appvia.zikirmatik";
+  var query = keep.toString();
+  var play = "https://play.google.com/store/apps/details?id=" + pkg + "&referrer=" + encodeURIComponent(query);
+  var intentUrl = "intent://zikir?" + query + "#Intent;scheme=zikirmatik;package=" + pkg +
+                  ";S.browser_fallback_url=" + encodeURIComponent(play) + ";end";
+  var ua = navigator.userAgent || "";
+  var isAndroid = /Android/i.test(ua), isIOS = /iPhone|iPad|iPod/i.test(ua);
+  var a = document.getElementById("android"), p = document.getElementById("play");
+  p.href = play;
+  if (isAndroid) {
+    a.href = intentUrl;
+    p.classList.remove("hide");
+    setTimeout(function(){ location.href = intentUrl; }, 300);
+  } else if (isIOS) {
+    // App Store sürümü çıkınca buraya App Store linki gelecek
+    a.classList.add("hide");
+    document.getElementById("ios").classList.remove("hide");
+    document.getElementById("note").classList.add("hide");
+  } else {
+    a.classList.add("hide");
+    p.classList.remove("hide");
+  }
+</script>
+</body>
+</html>

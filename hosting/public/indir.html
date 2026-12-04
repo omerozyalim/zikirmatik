@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zikirmatik · İndir</title>
+<meta name="description" content="Zikirmatik: zikrini say, günlük hedef koy, hatmini sevdiklerinle paylaş.">
+<meta property="og:title" content="Zikirmatik'i indir">
+<meta property="og:description" content="Zikrini say, hedef koy, hatmini sevdiklerinle paylaş.">
+<style>
+  :root { --paper:#FBF9F5; --ink:#1C1A17; --muted:#6E675E; --line:#E6E0D6; --brown:#8C7351; --soft:#F3EEE6; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--paper); color:var(--ink); font-family: Georgia, "Times New Roman", serif;
+         min-height:100vh; display:flex; align-items:center; justify-content:center; padding:24px 16px; }
+  .card { width:100%; max-width:460px; background:#fff; border:1px solid var(--line); border-radius:24px; padding:40px 26px 30px; text-align:center; box-shadow:0 10px 40px rgba(60,40,20,.08); }
+  .icon { width:104px; height:104px; border-radius:24px; display:block; margin:0 auto 18px; box-shadow:0 6px 18px rgba(60,40,20,.18); }
+  h1 { font-size:36px; margin:0 0 10px; font-weight:normal; }
+  p { color:var(--muted); font-size:17px; line-height:1.55; margin:0 0 26px; }
+  .btn { display:block; width:100%; background:var(--brown); color:#fff; text-decoration:none; font-family: system-ui, sans-serif;
+         font-weight:600; font-size:17px; padding:16px; border-radius:14px; border:0; margin-bottom:10px; }
+  .btn.alt { background:#fff; color:var(--ink); border:1px solid var(--line); font-weight:500; font-size:15px; }
+  .note { font-family: system-ui, sans-serif; font-size:13px; color:var(--muted); margin-top:14px; line-height:1.5; }
+  .hide { display:none; }
+  .badge { display:block; margin:0 auto 6px; -webkit-tap-highlight-color:transparent; }
+  .badge img { display:block; width:100%; max-width:360px; height:auto; margin:0 auto; filter:drop-shadow(0 10px 18px rgba(0,0,0,.28)); animation:pulse 2.4s ease-in-out infinite; transition:transform .12s; }
+  .badge:active img { transform:scale(.95); animation:none; }
+  @keyframes pulse { 0%,100% { transform:scale(1); } 50% { transform:scale(1.045); } }
+  .free { font-family: system-ui, sans-serif; font-size:15px; font-weight:600; color:var(--brown); margin:0 0 8px; letter-spacing:.3px; }
+  .soon { font-family: system-ui, sans-serif; font-size:15px; color:var(--muted); border-top:1px solid var(--line); margin-top:22px; padding-top:16px; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <img class="icon" src="/img/icon.png" alt="Zikirmatik">
+    <h1>Zikirmatik</h1>
+    <p id="sub">Zikrini tek dokunuşla say, günlük hedef koy, hatmini sevdiklerinle paylaş.</p>
+    <div id="androidBox">
+      <div class="free" id="free">Ücretsiz indir</div>
+      <a id="get" class="badge" href="https://play.google.com/store/apps/details?id=co.appvia.zikirmatik"><img id="badgeImg" src="/img/google-play-badge-tr.png" alt="Google Play'den alın" width="270"></a>
+      <div class="note" id="tip">Instagram içinden açılmazsa sağ üstteki ⋮ menüsünden “Tarayıcıda aç”a dokun.</div>
+    </div>
+    <div id="iosBox" class="hide">
+      <p>iPhone sürümü çok yakında App Store'da. Şimdilik Android'de kullanılabiliyor.</p>
+    </div>
+    <div class="soon" id="soon">iPhone sürümü çok yakında App Store'da.</div>
+  </div>
+<script>
+(function () {
+  var pkg = "co.appvia.zikirmatik";
+  var play = "https://play.google.com/store/apps/details?id=" + pkg;
+  var ua = navigator.userAgent || "";
+  var isAndroid = /Android/i.test(ua), isIOS = /iPhone|iPad|iPod/i.test(ua);
+  var lang = (navigator.language || "tr").slice(0, 2);
+  if (lang !== "tr") {
+    document.getElementById("sub").textContent = "Count your dhikr with one tap, set daily goals, share a khatm with loved ones.";
+    document.getElementById("badgeImg").src = "/img/google-play-badge-en.png";
+    document.getElementById("badgeImg").alt = "Get it on Google Play";
+    document.getElementById("free").textContent = "Free download";
+    document.getElementById("soon").textContent = "The iPhone version is coming soon to the App Store.";
+    document.getElementById("tip").textContent = "If it doesn't open inside Instagram, tap ⋮ at the top right and choose “Open in browser”.";
+    document.querySelector("#iosBox p").textContent = "The iPhone version is coming soon to the App Store. For now it's available on Android.";
+  }
+  if (isIOS) {
+    document.getElementById("androidBox").className = "hide";
+    document.getElementById("iosBox").className = "";
+    document.getElementById("soon").className = "hide";
+    return;
+  }
+  if (isAndroid) {
+    // intent:// opens the Play Store app directly, even inside Instagram's in-app browser
+    var intentUrl = "intent://details?id=" + pkg + "#Intent;scheme=market;package=com.android.vending;" +
+      "S.browser_fallback_url=" + encodeURIComponent(play) + ";end";
+    document.getElementById("get").href = intentUrl;
+    setTimeout(function () { window.location.href = intentUrl; }, 300);
+  }
+})();
+</script>
+</body>
+</html>

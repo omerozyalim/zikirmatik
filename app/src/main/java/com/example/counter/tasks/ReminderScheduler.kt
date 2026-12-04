@@ -140,6 +140,7 @@ class ReminderReceiver : BroadcastReceiver() {
             ReminderScheduler.showReminder(context, task)
         }
         ReminderScheduler.schedule(context, task)
+        SummaryNotifier.update(context)
     }
 }
 
@@ -148,6 +149,8 @@ class BootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action == Intent.ACTION_BOOT_COMPLETED) {
             ReminderScheduler.rescheduleAll(context)
+            SummaryNotifier.update(context)
+            GentleNotifier.onBoot(context)
         }
     }
 }

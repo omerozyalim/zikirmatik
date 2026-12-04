@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Firebase > Authentication > Google > Web istemci kimliği -->
+    <string name="google_web_client_id" translatable="false">668151403374-2561qah7agv8ma0ifegt7bjtkns2s26q.apps.googleusercontent.com</string>
+</resources>

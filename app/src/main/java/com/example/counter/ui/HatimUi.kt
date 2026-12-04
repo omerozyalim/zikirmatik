@@ -18,6 +18,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.AlertDialog
@@ -152,7 +153,7 @@ internal fun HatimStartSheet(
                 ) {
                     Row(Modifier.padding(horizontal = 16.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
                         Text(
-                            text = if (useCustom) stringResource(R.string.task_dhikr_custom) else stringResource(preset.titleRes),
+                            text = if (useCustom) stringResource(R.string.task_dhikr_custom_selected) else stringResource(preset.titleRes),
                             fontSize = 16.sp, color = TextPrimary, modifier = Modifier.weight(1f),
                             maxLines = 1, overflow = TextOverflow.Ellipsis
                         )
@@ -183,7 +184,7 @@ internal fun HatimStartSheet(
                     }
                     DropdownMenuItem(
                         text = { Text(stringResource(R.string.task_dhikr_custom), color = PrimaryNeon, fontWeight = FontWeight.SemiBold) },
-                        leadingIcon = { Icon(Icons.Default.Edit, null, tint = PrimaryNeon) },
+                        leadingIcon = { Icon(Icons.Default.Add, null, tint = PrimaryNeon) },
                         onClick = { pickerOpen = false; useCustom = true }
                     )
                 }

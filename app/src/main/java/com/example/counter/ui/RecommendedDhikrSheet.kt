@@ -1,5 +1,8 @@
 package com.example.counter.ui
 
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -88,22 +91,33 @@ fun RecommendedDhikrSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
         containerColor = DarkBackground,
-        dragHandle = {
-            Box(
-                modifier = Modifier
-                    .padding(vertical = 12.dp)
-                    .width(44.dp)
-                    .height(4.dp)
-                    .clip(RoundedCornerShape(2.dp))
-                    .background(LineColor)
-            )
-        },
+        dragHandle = { Spacer(modifier = Modifier.height(16.dp)) },
         shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
     ) {
+        // Kaydırarak kapanmasın (yanlışlıkla çıkılmasın): listenin en üstünde aşağı çekmek ve
+        // başlıktan sürüklemek sayfaya iletilmez. Kapatmak için ✕ ya da telefonun geri tuşu.
+        val blockSheetDrag = remember {
+            object : androidx.compose.ui.input.nestedscroll.NestedScrollConnection {
+                override fun onPostScroll(
+                    consumed: androidx.compose.ui.geometry.Offset,
+                    available: androidx.compose.ui.geometry.Offset,
+                    source: androidx.compose.ui.input.nestedscroll.NestedScrollSource
+                ) = available
+                override suspend fun onPostFling(
+                    consumed: androidx.compose.ui.unit.Velocity,
+                    available: androidx.compose.ui.unit.Velocity
+                ) = available
+            }
+        }
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(bottom = 28.dp)
+                .nestedScroll(blockSheetDrag)
+                .pointerInput(Unit) {
+                    detectVerticalDragGestures { change, _ -> change.consume() }
+                }
+                // Başlık üst kenara yapışmasın: azıcık boşluk
+                .padding(top = 26.dp, bottom = 28.dp)
         ) {
             // Başlık Çubuğu
             Row(
@@ -200,8 +214,10 @@ fun RecommendedDhikrSheet(
             Spacer(modifier = Modifier.height(16.dp))
 
             // Tesbih Kartları Listesi
+            val listState = androidx.compose.foundation.lazy.rememberLazyListState()
             LazyColumn(
-                modifier = Modifier.fillMaxWidth(),
+                state = listState,
+                modifier = Modifier.fillMaxWidth().lazyScrollbar(listState, TextSecondary),
                 contentPadding = PaddingValues(horizontal = 24.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {

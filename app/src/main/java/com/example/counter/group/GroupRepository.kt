@@ -147,6 +147,7 @@ object GroupRepository {
 
     fun setUserName(context: Context, name: String) {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(KEY_NAME, name.trim()).apply()
+        syncUserDoc()
     }
 
     /** Adı değiştirir; üye olunan gruplardaki görünen ad da güncellenir. */
@@ -181,6 +182,55 @@ object GroupRepository {
     private fun saveJoined() {
         appContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
             .putString(KEY_GROUPS, joinedIds.distinct().joinToString(",")).apply()
+        syncUserDoc()
+    }
+
+    // ---- Hesap (Google / e-posta) ----
+    /** Hesaplı kullanıcının adı ve grup listesi sunucuda da durur; telefon değişince geri gelir. Misafirde yazılmaz. */
+    /** Telefondaki kayıtlar silinirken hesaptaki liste boşaltılmasın. */
+    private var syncPaused = false
+
+    private fun syncUserDoc() {
+        if (syncPaused) return
+        val user = auth.currentUser ?: return
+        if (user.isAnonymous || !::appContext.isInitialized) return
+        db.collection("users").document(user.uid).set(
+            mapOf(
+                "name" to userName(appContext).orEmpty().take(30),
+                "groups" to joinedIds.distinct().take(200)
+            )
+        )
+    }
+
+    /** Hesapla giriş yapılınca: hesaptaki gruplar (hâlâ üyeyse) bu telefona gelir, liste birleştirilip kaydedilir. */
+    suspend fun onAccountReady(context: Context) {
+        if (!::appContext.isInitialized) appContext = context.applicationContext
+        val me = auth.currentUser?.uid ?: return
+        val doc = runCatching { db.collection("users").document(me).get().await() }.getOrNull()
+        if (doc != null && doc.exists()) {
+            if (userName(context).isNullOrBlank()) doc.getString("name")?.takeIf { it.isNotBlank() }?.let { setUserName(context, it) }
+            @Suppress("UNCHECKED_CAST")
+            val saved = (doc.get("groups") as? List<String>).orEmpty()
+            saved.filter { it !in joinedIds }.forEach { gid ->
+                val stillMember = runCatching {
+                    db.collection("groups").document(gid).collection("members").document(me).get().await().exists()
+                }.getOrDefault(false)
+                if (stillMember) addJoined(gid)
+            }
+        }
+        syncUserDoc()
+    }
+
+    /** Hesap değişince/çıkışta: bu telefondaki grup kayıtları kaldırılır (sunucudaki üyelik durur). */
+    fun clearLocalGroups() {
+        if (!::appContext.isInitialized) return
+        syncPaused = true
+        try {
+            joinedIds.toList().forEach { removeLocal(it) }
+            savePending(emptyList())
+        } finally {
+            syncPaused = false
+        }
     }
 
     /** Görev ekranındaki tüm ayarlar. */
@@ -318,6 +368,7 @@ object GroupRepository {
             }.getOrNull()
             runCatching { if (ownerId == me) deleteGroup(gid) else leaveGroup(gid) }
         }
+        runCatching { db.collection("users").document(me).delete().await() }
         auth.currentUser?.delete()?.await()
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().clear().apply()
         joinedIds.clear()

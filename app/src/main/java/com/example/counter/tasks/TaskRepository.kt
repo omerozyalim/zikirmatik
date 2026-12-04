@@ -110,6 +110,27 @@ object TaskRepository {
         }
     }
 
+    /**
+     * Geçmiş bir dönemin adedini ayarlar (eksik kalan günü sonradan tamamlamak için).
+     * Hedefe ulaşınca o dönem "sonradan tamamlandı" olarak işaretlenir.
+     * Grup görevinde artış grubun toplamına eklenir (geçmiş dönem "tamamladı" sayılmaz).
+     */
+    fun setCountAt(context: Context, id: String, index: Int, count: Int) {
+        val task = get(context, id) ?: return
+        if (task.hatim || index < 0) return
+        val old = task.countAt(index)
+        val newCount = count.coerceAtLeast(0)
+        val newProgress = task.progress.toMutableMap().apply { put(index, newCount) }
+        val isPast = index < task.periodIndex()
+        val late = if (isPast && newCount >= task.target) task.lateDone + index else task.lateDone
+        save(context, all(context).map { if (it.id == id) task.copy(progress = newProgress, lateDone = late) else it })
+        if (task.groupId != null && newCount != old) {
+            com.example.counter.group.GroupRepository.onLocalProgress(
+                groupId = task.groupId, groupTaskId = task.groupTaskId, delta = newCount - old, completedPeriod = null
+            )
+        }
+    }
+
     private fun ensureLoaded(context: Context) {
         if (loaded) return
         val json = context.applicationContext
@@ -150,6 +171,7 @@ object TaskRepository {
                     .put("hatim", t.hatim)
                     .put("hatimRound", t.hatimRound ?: JSONObject.NULL)
                     .put("hatimBase", t.hatimBase)
+                    .put("lateDone", JSONArray(t.lateDone.toList()))
             )
         }
         return array.toString()
@@ -176,7 +198,8 @@ object TaskRepository {
                 groupTaskId = if (o.has("groupTaskId")) o.optStringOrNull("groupTaskId") else null,
                 hatim = o.optBoolean("hatim", false),
                 hatimRound = if (!o.has("hatimRound") || o.isNull("hatimRound")) null else o.getInt("hatimRound"),
-                hatimBase = o.optInt("hatimBase", 0)
+                hatimBase = o.optInt("hatimBase", 0),
+                lateDone = o.optJSONArray("lateDone")?.let { a -> (0 until a.length()).map { a.getInt(it) }.toSet() } ?: emptySet()
             )
         }
     }

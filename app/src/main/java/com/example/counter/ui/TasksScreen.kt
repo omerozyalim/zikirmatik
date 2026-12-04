@@ -30,6 +30,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material3.HorizontalDivider
@@ -80,6 +81,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.material.icons.filled.Share
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.ChevronRight
+import androidx.compose.material.icons.filled.History
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -138,18 +144,35 @@ fun TasksScreen(
     var showEditor by remember { mutableStateOf(false) }
     var editingTask by remember { mutableStateOf<DhikrTask?>(null) }
     var deleteCandidate by remember { mutableStateOf<DhikrTask?>(null) }
+    // Takvim: "" = tüm görevler, görev kimliği = sadece o görev, null = kapalı
+    var calendarFor by remember { mutableStateOf<String?>(null) }
+    var showFinished by remember { mutableStateOf(false) }
 
-    // Android 13+ bildirim izni: hatırlatmalı bir görev kaydedilince istenir
+    // Hatırlatma kurulunca bildirim izni: kapalıysa önce sistemden iste,
+    // sistem artık sormuyorsa (iki kez reddedilmiş) ayarlara götüren kısa bir pencere göster
+    var showNotifSettings by remember { mutableStateOf(false) }
     val notificationPermission = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission()
-    ) { }
-    fun askNotificationPermissionIfNeeded() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) !=
-            PackageManager.PERMISSION_GRANTED
-        ) {
-            notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+    ) { granted ->
+        com.example.counter.settings.AppSettings.setNotificationAsked(context)
+        if (!granted) {
+            val activity = context as? android.app.Activity
+            val canAskAgain = activity?.shouldShowRequestPermissionRationale(Manifest.permission.POST_NOTIFICATIONS) ?: false
+            if (!canAskAgain) showNotifSettings = true
         }
+    }
+    fun askNotificationPermissionIfNeeded() {
+        val enabled = androidx.core.app.NotificationManagerCompat.from(context).areNotificationsEnabled()
+        if (enabled) return
+        val permissionMissing = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        val activity = context as? android.app.Activity
+        val canAsk = permissionMissing && (
+            !com.example.counter.settings.AppSettings.notificationAsked(context) ||
+                activity?.shouldShowRequestPermissionRationale(Manifest.permission.POST_NOTIFICATIONS) == true
+            )
+        if (canAsk) notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+        else showNotifSettings = true
     }
 
     Box(modifier = modifier.fillMaxSize()) {
@@ -161,19 +184,34 @@ fun TasksScreen(
             item {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                 MenuButton(onOpenMenu)
-                Column {
+                Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = stringResource(R.string.tasks_title),
                         fontSize = 24.sp,
                         fontWeight = FontWeight.Bold,
                         color = TextPrimary
                     )
+                    Spacer(Modifier.height(4.dp))
                     Text(
                         text = stringResource(R.string.tasks_subtitle),
+                        lineHeight = 18.sp,
                         style = androidx.compose.ui.text.TextStyle(lineBreak = androidx.compose.ui.text.style.LineBreak.Paragraph),
                         fontSize = 13.sp,
                         color = TextSecondary
                     )
+                }
+                // Aylık takvim: hangi gün ne yapıldı, eksikler
+                Surface(
+                    onClick = { calendarFor = "" },
+                    shape = RoundedCornerShape(12.dp),
+                    color = CardBackground,
+                    border = BorderStroke(1.dp, LineColor)
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp)) {
+                        Icon(Icons.Default.CalendarMonth, contentDescription = null, tint = PrimaryNeon, modifier = Modifier.size(20.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text(stringResource(R.string.calendar_title), fontSize = 14.sp, color = TextPrimary, fontWeight = FontWeight.SemiBold)
+                    }
                 }
                 }
             }
@@ -191,22 +229,29 @@ fun TasksScreen(
                     onStart = { onStartTask(task) },
                     onEdit = { editingTask = task; showEditor = true },
                     onEnd = { TaskRepository.endTask(context, task.id) },
-                    onDelete = { deleteCandidate = task }
+                    onDelete = { deleteCandidate = task },
+                    onCalendar = { calendarFor = task.id }
                 )
             }
 
+            // Biten görevler listeyi kalabalıklaştırmasın: tek satır, dokununca ayrı ekranda
             if (finishedTasks.isNotEmpty()) {
                 item {
-                    Text(
-                        text = stringResource(R.string.task_finished_section),
-                        fontSize = 13.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = TextSecondary,
-                        modifier = Modifier.padding(top = 12.dp)
-                    )
-                }
-                items(finishedTasks, key = { it.id }) { task ->
-                    FinishedTaskCard(task = task, today = today, onDelete = { deleteCandidate = task })
+                    Surface(
+                        onClick = { showFinished = true },
+                        shape = RoundedCornerShape(14.dp),
+                        color = Color.Transparent,
+                        border = BorderStroke(1.dp, LineColor),
+                        modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp)) {
+                            Icon(Icons.Default.History, contentDescription = null, tint = TextSecondary, modifier = Modifier.size(20.dp))
+                            Spacer(Modifier.width(10.dp))
+                            Text(stringResource(R.string.task_finished_view), fontSize = 15.sp, color = TextPrimary, modifier = Modifier.weight(1f))
+                            Text("${finishedTasks.size}", fontSize = 14.sp, color = TextSecondary)
+                            Icon(Icons.Default.ChevronRight, contentDescription = null, tint = TextSecondary, modifier = Modifier.size(20.dp))
+                        }
+                    }
                 }
             }
         }
@@ -265,6 +310,43 @@ fun TasksScreen(
                 showEditor = false
             }
         )
+    }
+
+    if (showNotifSettings) {
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { showNotifSettings = false },
+            title = { Text(stringResource(R.string.notif_perm_title), color = TextPrimary, fontWeight = FontWeight.Bold) },
+            text = { Text(stringResource(R.string.notif_perm_text), color = TextSecondary) },
+            confirmButton = {
+                androidx.compose.material3.TextButton(onClick = {
+                    showNotifSettings = false
+                    val intent = android.content.Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                        .putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, context.packageName)
+                        .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+                    runCatching { context.startActivity(intent) }
+                }) { Text(stringResource(R.string.notif_perm_open), color = PrimaryNeon, fontWeight = FontWeight.Bold) }
+            },
+            dismissButton = {
+                androidx.compose.material3.TextButton(onClick = { showNotifSettings = false }) {
+                    Text(stringResource(R.string.cancel), color = TextSecondary)
+                }
+            },
+            containerColor = CardBackground
+        )
+    }
+
+    if (showFinished) {
+        FinishedTasksScreen(
+            tasks = finishedTasks,
+            today = today,
+            onClose = { showFinished = false },
+            onCalendar = { calendarFor = it.id },
+            onDelete = { deleteCandidate = it }
+        )
+    }
+
+    calendarFor?.let { id ->
+        CalendarScreen(onlyTaskId = id.ifEmpty { null }, onClose = { calendarFor = null }, onStartTask = { calendarFor = null; onStartTask(it) })
     }
 
     deleteCandidate?.let { task ->
@@ -341,7 +423,8 @@ private fun TaskCard(
     onStart: () -> Unit,
     onEdit: () -> Unit,
     onEnd: () -> Unit,
-    onDelete: () -> Unit
+    onDelete: () -> Unit,
+    onCalendar: () -> Unit = {}
 ) {
     val context = LocalContext.current
     val accent = taskAccent(task)
@@ -414,6 +497,9 @@ private fun TaskCard(
                         color = TextSecondary
                     )
                 }
+                if (!task.hatim) IconButton(onClick = onCalendar) {
+                    Icon(Icons.Default.CalendarMonth, contentDescription = stringResource(R.string.calendar_title), tint = TextSecondary)
+                }
                 if (task.groupId == null) Box {
                     IconButton(onClick = { menuOpen = true }) {
                         Icon(Icons.Default.MoreVert, contentDescription = null, tint = TextSecondary)
@@ -427,6 +513,27 @@ private fun TaskCard(
                             text = { Text(stringResource(R.string.task_menu_edit), color = TextPrimary) },
                             leadingIcon = { Icon(Icons.Default.Edit, null, tint = TextSecondary) },
                             onClick = { menuOpen = false; onEdit() }
+                        )
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.cd_share), color = TextPrimary) },
+                            leadingIcon = { Icon(Icons.Default.Share, null, tint = TextSecondary) },
+                            onClick = {
+                                menuOpen = false
+                                com.example.counter.ShareInvite.share(
+                                    context,
+                                    context.getString(
+                                        R.string.share_task,
+                                        com.example.counter.tasks.taskTitle(context, task),
+                                        java.text.NumberFormat.getInstance().format(task.target)
+                                    ),
+                                    com.example.counter.Invite(
+                                        task.presetId,
+                                        if (task.presetId == null) task.customName else null,
+                                        task.target,
+                                        if (task.durationPeriods == 1) null else task.period
+                                    )
+                                )
+                            }
                         )
                         DropdownMenuItem(
                             text = { Text(stringResource(R.string.task_menu_finish), color = TextPrimary) },
@@ -505,6 +612,42 @@ private fun TaskCard(
                             fontWeight = FontWeight.Bold,
                             fontSize = 14.sp
                         )
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** Biten görevler: ayrı tam ekran liste; her birinin takvimi açılabilir. */
+@Composable
+private fun FinishedTasksScreen(
+    tasks: List<DhikrTask>,
+    today: LocalDate,
+    onClose: () -> Unit,
+    onCalendar: (DhikrTask) -> Unit,
+    onDelete: (DhikrTask) -> Unit
+) {
+    androidx.compose.ui.window.Dialog(
+        onDismissRequest = onClose,
+        properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)
+    ) {
+        Surface(color = DarkBackground, modifier = Modifier.fillMaxSize()) {
+            Column(Modifier.fillMaxSize().safeDrawingPadding()) {
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = 4.dp, vertical = 8.dp)) {
+                    IconButton(onClick = onClose) {
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.cd_close), tint = TextPrimary)
+                    }
+                    Text(stringResource(R.string.task_finished_section), fontSize = 22.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
+                }
+                LazyColumn(
+                    contentPadding = PaddingValues(start = 24.dp, end = 24.dp, top = 4.dp, bottom = 24.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    items(tasks, key = { it.id }) { task ->
+                        Box(Modifier.clickable(enabled = !task.hatim) { onCalendar(task) }) {
+                            FinishedTaskCard(task = task, today = today, onDelete = { onDelete(task) })
+                        }
                     }
                 }
             }
@@ -791,7 +934,7 @@ internal fun TaskEditorSheet(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = if (useCustom) stringResource(R.string.task_dhikr_custom)
+                            text = if (useCustom) stringResource(R.string.task_dhikr_custom_selected)
                             else stringResource(presets.first { it.id == presetId }.titleRes),
                             fontSize = 16.sp,
                             color = TextPrimary,
@@ -821,7 +964,7 @@ internal fun TaskEditorSheet(
                     }
                     DropdownMenuItem(
                         text = { Text(stringResource(R.string.task_dhikr_custom), color = PrimaryNeon, fontWeight = FontWeight.SemiBold) },
-                        leadingIcon = { Icon(Icons.Default.Edit, null, tint = PrimaryNeon) },
+                        leadingIcon = { Icon(Icons.Default.Add, null, tint = PrimaryNeon) },
                         onClick = { pickerOpen = false; useCustom = true }
                     )
                 }
@@ -894,10 +1037,18 @@ internal fun TaskEditorSheet(
                 )
             )
             val selectedPreset = presets.firstOrNull { it.id == presetId }?.takeIf { !useCustom }
+            val knownHatim = selectedPreset?.takeIf { !it.hatimSuggested }?.hatimCount
+            // Hatim sayısı bilinmeyen bir zikre geçilirse hatim seçimi kalkar
+            androidx.compose.runtime.LaunchedEffect(knownHatim) {
+                if (!isEditing && hatimMode && knownHatim == null) {
+                    hatimMode = false
+                    targetText = targetOptions(period)[1].toString()
+                }
+            }
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                // Hatim seçeneği: zikrin bilinen hatim sayısıyla, ayrı ve belirgin
-                if (hatimAllowed) {
-                    val known = selectedPreset?.hatimCount
+                // Hatim seçeneği: sadece bilinen bir hatim sayısı olan zikirlerde (ayrı ve belirgin)
+                if (hatimAllowed && (knownHatim != null || (isEditing && hatimMode))) {
+                    val known = knownHatim
                     FilterChip(
                         selected = hatimMode,
                         onClick = {

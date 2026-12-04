@@ -26,6 +26,10 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.Menu
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.ChevronRight
+import androidx.compose.ui.draw.scale
+import androidx.compose.material.icons.outlined.Campaign
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.PrivacyTip
@@ -59,6 +63,8 @@ import androidx.compose.material.icons.filled.Flag
 import androidx.compose.material.icons.filled.TaskAlt
 import androidx.compose.material.icons.filled.AutoStories
 import androidx.compose.material.icons.filled.Groups
+import androidx.compose.material.icons.filled.Vibration
+import androidx.compose.material.icons.filled.NotificationsActive
 import androidx.compose.material.icons.filled.Translate
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Surface
@@ -76,6 +82,10 @@ import androidx.compose.ui.unit.sp
 import com.example.counter.R
 import com.example.counter.group.FeedbackRepository
 import com.example.counter.group.GroupRepository
+import com.example.counter.group.AuthRepository
+import androidx.compose.material.icons.filled.PersonAdd
+import androidx.compose.material.icons.filled.AccountCircle
+import androidx.compose.material.icons.automirrored.filled.Logout
 import com.example.counter.settings.AppSettings
 import com.example.counter.ui.theme.CardBackground
 import com.example.counter.ui.theme.DarkBackground
@@ -92,7 +102,13 @@ const val PRIVACY_URL = "https://zikirmatik-f05b2.web.app/gizlilik.html"
 @Composable
 fun MenuButton(onClick: () -> Unit) {
     IconButton(onClick = onClick) {
-        Icon(Icons.Default.Menu, contentDescription = stringResource(R.string.menu_title), tint = TextPrimary)
+        Box {
+            Icon(Icons.Default.Menu, contentDescription = stringResource(R.string.menu_title), tint = TextPrimary)
+            // Okunmamış duyuru varsa küçük nokta
+            if (com.example.counter.inbox.AnnouncementRepository.unread.intValue > 0) {
+                UnreadDot(Modifier.align(Alignment.TopEnd).padding(start = 0.dp))
+            }
+        }
     }
 }
 
@@ -105,13 +121,14 @@ private fun appVersion(context: Context): String =
 fun AppMenuDrawer(onClose: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    var userName by remember { mutableStateOf(GroupRepository.userName(context)) }
+    var userName by remember(AuthRepository.accountLabel.value) { mutableStateOf(GroupRepository.userName(context)) }
 
     var showName by remember { mutableStateOf(false) }
     var showTheme by remember { mutableStateOf(false) }
     var showHowTo by remember { mutableStateOf(false) }
     var showFeedback by remember { mutableStateOf(false) }
     var confirmDelete by remember { mutableStateOf(false) }
+    var confirmSignOut by remember { mutableStateOf(false) }
 
     ModalDrawerSheet(
         drawerContainerColor = DarkBackground,
@@ -121,57 +138,113 @@ fun AppMenuDrawer(onClose: () -> Unit) {
         Column(
             modifier = Modifier
                 .verticalScroll(rememberScrollState())
-                .padding(vertical = 16.dp)
+                .padding(start = 12.dp, end = 12.dp, top = 12.dp, bottom = 16.dp)
         ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp)
-            ) {
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
                 Text(
                     text = stringResource(R.string.app_name),
                     fontSize = 20.sp,
+                    fontWeight = FontWeight.SemiBold,
                     color = TextPrimary,
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier.weight(1f).padding(start = 4.dp)
                 )
                 IconButton(onClick = onClose) {
                     Icon(Icons.Default.Close, contentDescription = stringResource(R.string.cd_close), tint = TextSecondary)
                 }
             }
-            HorizontalDivider(color = LineColor, modifier = Modifier.padding(vertical = 8.dp))
+            Spacer(Modifier.height(8.dp))
 
-            MenuSection(stringResource(R.string.menu_section_profile))
-            MenuItem(
-                Icons.Default.Person,
-                stringResource(R.string.menu_profile),
-                userName?.takeIf { it.isNotBlank() } ?: stringResource(R.string.menu_profile_empty)
-            ) { showName = true }
-
-            MenuSection(stringResource(R.string.menu_section_app))
-            MenuItem(
-                Icons.Default.Palette,
-                stringResource(R.string.menu_theme),
-                stringResource(themeName(com.example.counter.ui.theme.ThemeState.theme.value))
-            ) { showTheme = true }
-            MenuItem(Icons.AutoMirrored.Filled.HelpOutline, stringResource(R.string.menu_howto), null) { showHowTo = true }
-
-            MenuSection(stringResource(R.string.menu_section_support))
-            MenuItem(Icons.Default.ChatBubbleOutline, stringResource(R.string.menu_feedback), stringResource(R.string.menu_feedback_desc)) {
-                showFeedback = true
+            // Profil kartı: baş harf, ad ve hesap durumu tek yerde
+            val displayName = userName?.takeIf { it.isNotBlank() }
+            Surface(
+                onClick = { showName = true },
+                shape = RoundedCornerShape(18.dp),
+                color = CardBackground,
+                border = androidx.compose.foundation.BorderStroke(1.dp, LineColor),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Surface(shape = CircleShape, color = PrimaryNeon, modifier = Modifier.size(44.dp)) {
+                        Box(contentAlignment = Alignment.Center) {
+                            if (displayName != null) Text(
+                                displayName.first().uppercase(), color = OnAccent, fontSize = 19.sp, fontWeight = FontWeight.Bold
+                            ) else Icon(Icons.Default.Person, null, tint = OnAccent, modifier = Modifier.size(22.dp))
+                        }
+                    }
+                    Spacer(Modifier.width(12.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text(
+                            displayName ?: stringResource(R.string.menu_profile_empty),
+                            fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = TextPrimary, maxLines = 1
+                        )
+                        Text(
+                            if (AuthRepository.isGuest.value) stringResource(R.string.menu_guest)
+                            else AuthRepository.accountLabel.value ?: stringResource(R.string.account_signed_in),
+                            fontSize = 12.sp, color = TextSecondary, maxLines = 1
+                        )
+                    }
+                    Icon(Icons.Default.Edit, null, tint = TextSecondary, modifier = Modifier.size(18.dp))
+                }
             }
-            MenuItem(Icons.Default.PrivacyTip, stringResource(R.string.menu_privacy), null) {
-                runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(PRIVACY_URL))) }
+
+            val unread = com.example.counter.inbox.AnnouncementRepository.unread.intValue
+            MenuGroup(null) {
+                MenuRow(Icons.Outlined.Campaign, stringResource(R.string.inbox_title), badge = unread.takeIf { it > 0 }) {
+                    onClose()
+                    com.example.counter.inbox.AnnouncementRepository.inboxOpen.value = true
+                }
+                MenuRow(Icons.AutoMirrored.Filled.HelpOutline, stringResource(R.string.menu_howto)) { showHowTo = true }
             }
 
-            MenuSection(stringResource(R.string.menu_section_account))
-            MenuItem(Icons.Default.DeleteOutline, stringResource(R.string.account_delete), null) { confirmDelete = true }
+            MenuGroup(stringResource(R.string.menu_section_app)) {
+                MenuRow(
+                    Icons.Default.Palette,
+                    stringResource(R.string.menu_theme),
+                    value = stringResource(themeName(com.example.counter.ui.theme.ThemeState.theme.value))
+                ) { showTheme = true }
+                MenuToggleRow(Icons.Default.Vibration, stringResource(R.string.menu_vibration), AppSettings.tapVibration.value) {
+                    AppSettings.setTapVibration(context, it)
+                }
+                MenuToggleRow(Icons.Default.NotificationsActive, stringResource(R.string.menu_summary), AppSettings.summaryNotification.value) {
+                    AppSettings.setSummaryNotification(context, it)
+                    com.example.counter.tasks.SummaryNotifier.update(context)
+                }
+            }
 
-            Spacer(Modifier.height(24.dp))
-            Text(
-                text = stringResource(R.string.menu_version, appVersion(context)),
-                fontSize = 12.sp,
-                color = TextSecondary,
-                modifier = Modifier.padding(horizontal = 16.dp)
-            )
+            MenuGroup(stringResource(R.string.menu_section_support)) {
+                MenuRow(Icons.Default.ChatBubbleOutline, stringResource(R.string.menu_feedback)) { showFeedback = true }
+                MenuRow(Icons.Default.PrivacyTip, stringResource(R.string.menu_privacy)) {
+                    runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(PRIVACY_URL))) }
+                }
+            }
+
+            MenuGroup(stringResource(R.string.menu_section_account)) {
+                if (AuthRepository.isGuest.value) {
+                    MenuRow(Icons.Default.PersonAdd, stringResource(R.string.account_add)) {
+                        onClose()
+                        AuthRepository.showLogin.value = true
+                    }
+                } else {
+                    MenuRow(Icons.AutoMirrored.Filled.Logout, stringResource(R.string.account_sign_out)) { confirmSignOut = true }
+                }
+            }
+
+            // Nadiren kullanılan, geri alınamaz işlem: en altta, sade bir bağlantı
+            Spacer(Modifier.height(20.dp))
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp)
+            ) {
+                Text(
+                    stringResource(R.string.menu_version, appVersion(context)),
+                    fontSize = 12.sp, color = TextSecondary, modifier = Modifier.weight(1f)
+                )
+                Text(
+                    stringResource(R.string.account_delete),
+                    fontSize = 12.sp, color = TextSecondary,
+                    modifier = Modifier.clickable { confirmDelete = true }.padding(vertical = 6.dp)
+                )
+            }
         }
     }
 
@@ -262,15 +335,26 @@ fun AppMenuDrawer(onClose: () -> Unit) {
     if (showFeedback) {
         FeedbackDialog(
             onDismiss = { showFeedback = false },
-            onSend = { type, text ->
+            onSend = { type, text, email ->
                 showFeedback = false
                 scope.launch {
-                    runCatching { FeedbackRepository.send(type, text, userName, appVersion(context)) }
+                    runCatching { FeedbackRepository.send(type, text, userName, appVersion(context), email) }
                         .onSuccess { Toast.makeText(context, R.string.feedback_sent, Toast.LENGTH_LONG).show() }
                         .onFailure { Toast.makeText(context, R.string.network_error, Toast.LENGTH_LONG).show() }
                 }
             }
         )
+    }
+
+    if (confirmSignOut) {
+        SignOutDialog(onDismiss = { confirmSignOut = false }) {
+            confirmSignOut = false
+            scope.launch {
+                AuthRepository.signOut(context)
+                userName = GroupRepository.userName(context)
+                onClose()
+            }
+        }
     }
 
     if (confirmDelete) {
@@ -285,6 +369,7 @@ fun AppMenuDrawer(onClose: () -> Unit) {
                         runCatching { GroupRepository.deleteAccount(context) }
                             .onSuccess {
                                 userName = null
+                                AuthRepository.onAccountDeleted(context)
                                 Toast.makeText(context, R.string.account_deleted, Toast.LENGTH_LONG).show()
                                 onClose()
                             }
@@ -298,19 +383,27 @@ fun AppMenuDrawer(onClose: () -> Unit) {
     }
 }
 
+@Composable
+private fun SignOutDialog(onDismiss: () -> Unit, onConfirm: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.account_sign_out), color = TextPrimary, fontWeight = FontWeight.Bold) },
+        text = { Text(stringResource(R.string.account_sign_out_confirm), color = TextSecondary) },
+        confirmButton = {
+            TextButton(onClick = onConfirm) { Text(stringResource(R.string.account_sign_out), color = PrimaryNeon, fontWeight = FontWeight.Bold) }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel), color = TextSecondary) } },
+        containerColor = CardBackground
+    )
+}
+
 private fun themeName(th: com.example.counter.ui.theme.AppTheme): Int = when (th) {
     com.example.counter.ui.theme.AppTheme.KLASIK -> R.string.theme_classic
-    com.example.counter.ui.theme.AppTheme.ZUMRUT -> R.string.theme_emerald
-    com.example.counter.ui.theme.AppTheme.LACIVERT -> R.string.theme_navy
-    com.example.counter.ui.theme.AppTheme.BORDO -> R.string.theme_burgundy
     com.example.counter.ui.theme.AppTheme.GECE -> R.string.theme_night
 }
 
 private fun themeDesc(th: com.example.counter.ui.theme.AppTheme): Int = when (th) {
     com.example.counter.ui.theme.AppTheme.KLASIK -> R.string.theme_classic_desc
-    com.example.counter.ui.theme.AppTheme.ZUMRUT -> R.string.theme_emerald_desc
-    com.example.counter.ui.theme.AppTheme.LACIVERT -> R.string.theme_navy_desc
-    com.example.counter.ui.theme.AppTheme.BORDO -> R.string.theme_burgundy_desc
     com.example.counter.ui.theme.AppTheme.GECE -> R.string.theme_night_desc
 }
 
@@ -325,6 +418,91 @@ private fun menuFieldColors() = OutlinedTextFieldDefaults.colors(
     unfocusedPlaceholderColor = TextSecondary
 )
 
+/** Başlıklı, yuvarlak köşeli grup kartı; satırlar arasında ince çizgi. */
+@Composable
+private fun MenuGroup(title: String?, content: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit) {
+    Spacer(Modifier.height(if (title == null) 12.dp else 18.dp))
+    if (title != null) Text(
+        text = title,
+        fontSize = 11.sp,
+        fontWeight = FontWeight.Bold,
+        letterSpacing = 0.6.sp,
+        color = TextSecondary,
+        modifier = Modifier.padding(start = 6.dp, bottom = 6.dp)
+    )
+    Surface(
+        shape = RoundedCornerShape(18.dp),
+        color = CardBackground,
+        border = androidx.compose.foundation.BorderStroke(1.dp, LineColor),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Column(content = content)
+    }
+}
+
+@Composable
+private fun MenuRowIcon(icon: ImageVector) {
+    Surface(shape = RoundedCornerShape(10.dp), color = SoftFill, modifier = Modifier.size(32.dp)) {
+        Box(contentAlignment = Alignment.Center) {
+            Icon(icon, contentDescription = null, tint = PrimaryNeon, modifier = Modifier.size(18.dp))
+        }
+    }
+}
+
+@Composable
+private fun MenuRow(icon: ImageVector, title: String, value: String? = null, badge: Int? = null, onClick: () -> Unit) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .padding(horizontal = 12.dp, vertical = 10.dp)
+    ) {
+        MenuRowIcon(icon)
+        Spacer(Modifier.width(12.dp))
+        Text(title, fontSize = 15.sp, color = TextPrimary, modifier = Modifier.weight(1f))
+        if (badge != null) {
+            Surface(shape = CircleShape, color = PrimaryNeon) {
+                Text(
+                    if (badge > 9) "9+" else badge.toString(),
+                    color = OnAccent, fontSize = 12.sp, fontWeight = FontWeight.Bold,
+                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
+                )
+            }
+            Spacer(Modifier.width(6.dp))
+        }
+        if (value != null) Text(value, fontSize = 13.sp, color = TextSecondary, maxLines = 1)
+        Icon(Icons.Default.ChevronRight, null, tint = TextSecondary.copy(alpha = 0.6f), modifier = Modifier.size(18.dp))
+    }
+}
+
+@Composable
+private fun MenuToggleRow(icon: ImageVector, title: String, checked: Boolean, onChange: (Boolean) -> Unit) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable { onChange(!checked) }
+            .padding(start = 12.dp, end = 10.dp, top = 4.dp, bottom = 4.dp)
+    ) {
+        MenuRowIcon(icon)
+        Spacer(Modifier.width(12.dp))
+        Text(title, fontSize = 15.sp, color = TextPrimary, modifier = Modifier.weight(1f))
+        androidx.compose.material3.Switch(
+            checked = checked,
+            onCheckedChange = onChange,
+            colors = androidx.compose.material3.SwitchDefaults.colors(
+                checkedThumbColor = OnAccent,
+                checkedTrackColor = PrimaryNeon,
+                uncheckedThumbColor = TextSecondary,
+                uncheckedTrackColor = SoftFill,
+                uncheckedBorderColor = LineColor
+            ),
+            modifier = Modifier.scale(0.85f)
+        )
+    }
+}
+
 @Composable
 private fun MenuSection(title: String) {
     Text(
@@ -337,7 +515,7 @@ private fun MenuSection(title: String) {
 }
 
 @Composable
-private fun MenuItem(icon: ImageVector, title: String, subtitle: String?, onClick: () -> Unit) {
+private fun MenuItem(icon: ImageVector, title: String, subtitle: String?, badge: Int? = null, onClick: () -> Unit) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
@@ -347,7 +525,7 @@ private fun MenuItem(icon: ImageVector, title: String, subtitle: String?, onClic
     ) {
         Icon(icon, contentDescription = null, tint = PrimaryNeon, modifier = Modifier.size(20.dp))
         Spacer(Modifier.width(12.dp))
-        Column {
+        Column(Modifier.weight(1f)) {
             Text(title, fontSize = 15.sp, color = TextPrimary)
             if (subtitle != null) Text(
                 subtitle, fontSize = 12.sp, color = TextSecondary, lineHeight = 15.sp,
@@ -355,6 +533,47 @@ private fun MenuItem(icon: ImageVector, title: String, subtitle: String?, onClic
                 style = androidx.compose.ui.text.TextStyle(lineBreak = androidx.compose.ui.text.style.LineBreak.Paragraph)
             )
         }
+        if (badge != null) {
+            Surface(shape = CircleShape, color = PrimaryNeon) {
+                Text(
+                    if (badge > 9) "9+" else badge.toString(),
+                    color = OnAccent, fontSize = 12.sp, fontWeight = FontWeight.Bold,
+                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun MenuSwitch(icon: ImageVector, title: String, subtitle: String?, checked: Boolean, onChange: (Boolean) -> Unit) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable { onChange(!checked) }
+            .padding(start = 16.dp, end = 12.dp, top = 6.dp, bottom = 6.dp)
+    ) {
+        Icon(icon, contentDescription = null, tint = PrimaryNeon, modifier = Modifier.size(20.dp))
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f)) {
+            Text(title, fontSize = 15.sp, color = TextPrimary)
+            if (subtitle != null) Text(
+                subtitle, fontSize = 12.sp, color = TextSecondary, lineHeight = 15.sp,
+                style = androidx.compose.ui.text.TextStyle(lineBreak = androidx.compose.ui.text.style.LineBreak.Paragraph)
+            )
+        }
+        androidx.compose.material3.Switch(
+            checked = checked,
+            onCheckedChange = onChange,
+            colors = androidx.compose.material3.SwitchDefaults.colors(
+                checkedThumbColor = OnAccent,
+                checkedTrackColor = PrimaryNeon,
+                uncheckedThumbColor = TextSecondary,
+                uncheckedTrackColor = CardBackground,
+                uncheckedBorderColor = LineColor
+            )
+        )
     }
 }
 
@@ -380,7 +599,13 @@ private fun HowToSheet(onDismiss: () -> Unit) {
                 .verticalScroll(rememberScrollState())
                 .padding(start = 24.dp, end = 24.dp, bottom = 32.dp)
         ) {
-            Text(stringResource(R.string.menu_howto), fontSize = 22.sp, color = TextPrimary)
+            // Başlık + kapat (kaydırmalı sayfada çıkış hep görünür olsun)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(R.string.menu_howto), fontSize = 22.sp, color = TextPrimary, modifier = Modifier.weight(1f))
+                IconButton(onClick = onDismiss) {
+                    Icon(Icons.Default.Close, contentDescription = stringResource(R.string.cd_close), tint = TextSecondary)
+                }
+            }
             sections.forEach { (icon, t, b) ->
                 Spacer(Modifier.height(16.dp))
                 Row(verticalAlignment = Alignment.Top) {
@@ -398,16 +623,25 @@ private fun HowToSheet(onDismiss: () -> Unit) {
                     }
                 }
             }
+            Spacer(Modifier.height(24.dp))
+            androidx.compose.material3.Button(
+                onClick = onDismiss,
+                shape = androidx.compose.foundation.shape.RoundedCornerShape(14.dp),
+                colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = PrimaryNeon, contentColor = OnAccent),
+                modifier = Modifier.fillMaxWidth().height(50.dp)
+            ) { Text(stringResource(android.R.string.ok), fontSize = 16.sp) }
         }
     }
 }
 
 /** Geri bildirim: tür seç (eksik / öneri / talep) ve yaz. */
 @Composable
-private fun FeedbackDialog(onDismiss: () -> Unit, onSend: (type: String, text: String) -> Unit) {
+private fun FeedbackDialog(onDismiss: () -> Unit, onSend: (type: String, text: String, email: String?) -> Unit) {
     val types = listOf("bug" to R.string.feedback_type_bug, "idea" to R.string.feedback_type_idea, "request" to R.string.feedback_type_request)
     var type by remember { mutableStateOf("bug") }
     var text by remember { mutableStateOf("") }
+    var email by remember { mutableStateOf("") }
+    val accountEmail = com.google.firebase.auth.FirebaseAuth.getInstance().currentUser?.email
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.menu_feedback), color = TextPrimary, fontWeight = FontWeight.Bold) },
@@ -438,6 +672,23 @@ private fun FeedbackDialog(onDismiss: () -> Unit, onSend: (type: String, text: S
                     colors = menuFieldColors(),
                     modifier = Modifier.fillMaxWidth()
                 )
+                Spacer(Modifier.height(8.dp))
+                if (accountEmail != null) {
+                    // Hesapla giriş yapılmış: e-posta kendiliğinden gider, ayrıca sorulmaz
+                    Text(stringResource(R.string.feedback_account_email, accountEmail), fontSize = 12.sp, color = TextSecondary, lineHeight = 16.sp)
+                } else {
+                    // Misafir: isteğe bağlı e-posta
+                    OutlinedTextField(
+                        value = email,
+                        onValueChange = { email = it.take(100) },
+                        label = { Text(stringResource(R.string.feedback_email_optional)) },
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Email),
+                        colors = menuFieldColors(),
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    Text(stringResource(R.string.feedback_email_why), fontSize = 12.sp, color = TextSecondary, lineHeight = 16.sp)
+                }
                 // E-postayla da ulaşılabilsin
                 val ctx = androidx.compose.ui.platform.LocalContext.current
                 Spacer(Modifier.height(10.dp))
@@ -457,7 +708,7 @@ private fun FeedbackDialog(onDismiss: () -> Unit, onSend: (type: String, text: S
             }
         },
         confirmButton = {
-            TextButton(onClick = { onSend(type, text) }, enabled = text.isNotBlank()) {
+            TextButton(onClick = { onSend(type, text, email.takeIf { it.isNotBlank() }) }, enabled = text.isNotBlank()) {
                 Text(stringResource(R.string.feedback_send), color = PrimaryNeon, fontWeight = FontWeight.Bold)
             }
         },

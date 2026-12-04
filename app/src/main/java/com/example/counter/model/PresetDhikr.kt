@@ -26,7 +26,9 @@ data class PresetDhikr(
     /** Kur'an ayeti: mushaf yazısıyla (Amiri Quran) ve süslü ayet sonu işaretiyle gösterilir. */
     val isQuran: Boolean = false,
     /** true: kaynaklarda yerleşik bir hatim sayısı yok; [hatimCount] sadece önerilen bir sayıdır. */
-    val hatimSuggested: Boolean = false
+    val hatimSuggested: Boolean = false,
+    /** Tam sure: başında besmele gösterilir (sayıya girmez). Ayet parçalarında false. */
+    val hasBesmele: Boolean = false
 )
 
 object PresetDhikrRepository {
@@ -34,7 +36,7 @@ object PresetDhikrRepository {
         PresetDhikr(
             id = "tevhid",
             titleRes = R.string.dhikr_tevhid_title,
-            categoryRes = R.string.cat_tevhid,
+            categoryRes = R.string.cat_tesbih,
             arabic = "لَا إِلَهَ إِلَّا اللَّهُ",
             transliterationRes = R.string.dhikr_tevhid_translit,
             meaningRes = R.string.dhikr_tevhid_meaning,
@@ -53,7 +55,8 @@ object PresetDhikrRepository {
             descriptionRes = R.string.dhikr_ihlas_desc,
             targetCount = 1000,
             hatimCount = 1000,
-            isQuran = true
+            isQuran = true,
+            hasBesmele = true
         ),
         PresetDhikr(
             id = "ayetelkursi",
@@ -68,6 +71,17 @@ object PresetDhikrRepository {
             descriptionRes = R.string.dhikr_ayetelkursi_desc,
             targetCount = 313,
             hatimCount = 313,
+            isQuran = true
+        ),
+        PresetDhikr(
+            id = "nazar",
+            titleRes = R.string.dhikr_nazar_title,
+            categoryRes = R.string.cat_kuran,
+            arabic = "وَإِن يَكَادُ الَّذِينَ كَفَرُوا لَيُزْلِقُونَكَ بِأَبْصَارِهِمْ لَمَّا سَمِعُوا الذِّكْرَ وَيَقُولُونَ إِنَّهُ لَمَجْنُونٌ ۝٥١ وَمَا هُوَ إِلَّا ذِكْرٌ لِّلْعَالَمِينَ ۝٥٢",
+            transliterationRes = R.string.dhikr_nazar_translit,
+            meaningRes = R.string.dhikr_nazar_meaning,
+            descriptionRes = R.string.dhikr_nazar_desc,
+            targetCount = 7,
             isQuran = true
         ),
         PresetDhikr(
@@ -133,7 +147,7 @@ object PresetDhikrRepository {
         PresetDhikr(
             id = "zenginlik",
             titleRes = R.string.dhikr_rizik_title,
-            categoryRes = R.string.cat_rizik,
+            categoryRes = R.string.cat_dua,
             arabic = "يَا فَتَّاحُ يَا رَزَّاقُ",
             transliterationRes = R.string.dhikr_rizik_translit,
             meaningRes = R.string.dhikr_rizik_meaning,
@@ -143,9 +157,19 @@ object PresetDhikrRepository {
             hatimCount = 797
         ),
         PresetDhikr(
+            id = "hamid",
+            titleRes = R.string.dhikr_hamid_title,
+            categoryRes = R.string.cat_dua,
+            arabic = "يَا حَمِيدَ الْفِعَالِ ذَا الْمَنِّ عَلَى جَمِيعِ خَلْقِهِ بِلُطْفِهِ",
+            transliterationRes = R.string.dhikr_hamid_translit,
+            meaningRes = R.string.dhikr_hamid_meaning,
+            descriptionRes = R.string.dhikr_hamid_desc,
+            targetCount = 3
+        ),
+        PresetDhikr(
             id = "saglik",
             titleRes = R.string.dhikr_saglik_title,
-            categoryRes = R.string.cat_saglik,
+            categoryRes = R.string.cat_dua,
             arabic = "يَا شَافِي جَلَّ جَلَالُهُ",
             transliterationRes = R.string.dhikr_saglik_translit,
             meaningRes = R.string.dhikr_saglik_meaning,
@@ -157,8 +181,8 @@ object PresetDhikrRepository {
         PresetDhikr(
             id = "tovbe",
             titleRes = R.string.dhikr_tovbe_title,
-            categoryRes = R.string.cat_tovbe,
-            arabic = "أَسْتَغْفِرُ اللَّهَ الْعَظِيمَ وَأَتُوبُ إِلَيْهِ",
+            categoryRes = R.string.cat_dua,
+            arabic = "أَسْتَغْفِرُ اللَّهَ الْعَظِيمَ وَأَتُوبُ إِلَيْكَ",
             transliterationRes = R.string.dhikr_tovbe_translit,
             meaningRes = R.string.dhikr_tovbe_meaning,
             descriptionRes = R.string.dhikr_tovbe_desc,
@@ -169,7 +193,7 @@ object PresetDhikrRepository {
         PresetDhikr(
             id = "huzur",
             titleRes = R.string.dhikr_huzur_title,
-            categoryRes = R.string.cat_huzur,
+            categoryRes = R.string.cat_dua,
             arabic = "لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ الْعَلِيِّ الْعَظِيمِ",
             transliterationRes = R.string.dhikr_huzur_translit,
             meaningRes = R.string.dhikr_huzur_meaning,
@@ -181,7 +205,7 @@ object PresetDhikrRepository {
         PresetDhikr(
             id = "dilek",
             titleRes = R.string.dhikr_dilek_title,
-            categoryRes = R.string.cat_dilek,
+            categoryRes = R.string.cat_dua,
             arabic = "حَسْبُنَا اللَّهُ وَنِعْمَ الْوَكِيلُ",
             transliterationRes = R.string.dhikr_dilek_translit,
             meaningRes = R.string.dhikr_dilek_meaning,
@@ -206,7 +230,7 @@ object PresetDhikrRepository {
         PresetDhikr(
             id = "sukur",
             titleRes = R.string.dhikr_sukur_title,
-            categoryRes = R.string.cat_sukur,
+            categoryRes = R.string.cat_tesbih,
             arabic = "الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ",
             transliterationRes = R.string.dhikr_sukur_translit,
             meaningRes = R.string.dhikr_sukur_meaning,
@@ -215,6 +239,137 @@ object PresetDhikrRepository {
             tagColorHex = 0xFF8C7351,
             hatimCount = 1000,
             hatimSuggested = true
+        ),
+        PresetDhikr(
+            id = "tesbihat",
+            titleRes = R.string.dhikr_tesbihat_title,
+            categoryRes = R.string.cat_tesbih,
+            arabic = "سُبْحَانَ اللَّهِ",
+            transliterationRes = R.string.dhikr_tesbihat_translit,
+            meaningRes = R.string.dhikr_tesbihat_meaning,
+            descriptionRes = R.string.dhikr_tesbihat_desc,
+            targetCount = 99
+        ),
+        PresetDhikr(
+            id = "subhanallah",
+            titleRes = R.string.dhikr_subhanallah_title,
+            categoryRes = R.string.cat_tesbih,
+            arabic = "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ",
+            transliterationRes = R.string.dhikr_subhanallah_translit,
+            meaningRes = R.string.dhikr_subhanallah_meaning,
+            descriptionRes = R.string.dhikr_subhanallah_desc,
+            targetCount = 100,
+            hatimCount = 1000,
+            hatimSuggested = true
+        ),
+        PresetDhikr(
+            id = "tevhidtam",
+            titleRes = R.string.dhikr_tevhidtam_title,
+            categoryRes = R.string.cat_tesbih,
+            arabic = "لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ، وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ",
+            transliterationRes = R.string.dhikr_tevhidtam_translit,
+            meaningRes = R.string.dhikr_tevhidtam_meaning,
+            descriptionRes = R.string.dhikr_tevhidtam_desc,
+            targetCount = 100,
+            hatimCount = 1000,
+            hatimSuggested = true
+        ),
+        PresetDhikr(
+            id = "yunus",
+            titleRes = R.string.dhikr_yunus_title,
+            categoryRes = R.string.cat_kuran,
+            arabic = "لَا إِلَٰهَ إِلَّا أَنتَ سُبْحَانَكَ إِنِّي كُنتُ مِنَ الظَّالِمِينَ",
+            transliterationRes = R.string.dhikr_yunus_translit,
+            meaningRes = R.string.dhikr_yunus_meaning,
+            descriptionRes = R.string.dhikr_yunus_desc,
+            targetCount = 100,
+            isQuran = true,
+            hatimCount = 1000,
+            hatimSuggested = true
+        ),
+        PresetDhikr(
+            id = "rabbena",
+            titleRes = R.string.dhikr_rabbena_title,
+            categoryRes = R.string.cat_dua,
+            arabic = "رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ",
+            transliterationRes = R.string.dhikr_rabbena_translit,
+            meaningRes = R.string.dhikr_rabbena_meaning,
+            descriptionRes = R.string.dhikr_rabbena_desc,
+            targetCount = 100,
+            isQuran = true
+        ),
+        PresetDhikr(
+            id = "rabbenagfirli",
+            titleRes = R.string.dhikr_rabbenagfirli_title,
+            categoryRes = R.string.cat_dua,
+            arabic = "رَبَّنَا اغْفِرْ لِي وَلِوَالِدَيَّ وَلِلْمُؤْمِنِينَ يَوْمَ يَقُومُ الْحِسَابُ",
+            transliterationRes = R.string.dhikr_rabbenagfirli_translit,
+            meaningRes = R.string.dhikr_rabbenagfirli_meaning,
+            descriptionRes = R.string.dhikr_rabbenagfirli_desc,
+            targetCount = 100,
+            isQuran = true
+        ),
+        PresetDhikr(
+            id = "kureys",
+            titleRes = R.string.dhikr_kureys_title,
+            categoryRes = R.string.cat_kuran,
+            arabic = "لِإِيلَافِ قُرَيْشٍ ۝١ إِيلَافِهِمْ رِحْلَةَ الشِّتَاءِ وَالصَّيْفِ ۝٢ فَلْيَعْبُدُوا رَبَّ هَٰذَا الْبَيْتِ ۝٣ الَّذِي أَطْعَمَهُم مِّن جُوعٍ وَآمَنَهُم مِّنْ خَوْفٍ ۝٤",
+            transliterationRes = R.string.dhikr_kureys_translit,
+            meaningRes = R.string.dhikr_kureys_meaning,
+            descriptionRes = R.string.dhikr_kureys_desc,
+            targetCount = 11,
+            isQuran = true,
+            hasBesmele = true
+        ),
+        PresetDhikr(
+            id = "istigfarbuyuk",
+            titleRes = R.string.dhikr_istigfarbuyuk_title,
+            categoryRes = R.string.cat_dua,
+            arabic = "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ سُبْحَانَ اللَّهِ الْعَظِيمِ، أَسْتَغْفِرُ اللَّهَ الْعَظِيمَ وَأَتُوبُ إِلَيْكَ",
+            transliterationRes = R.string.dhikr_istigfarbuyuk_translit,
+            meaningRes = R.string.dhikr_istigfarbuyuk_meaning,
+            descriptionRes = R.string.dhikr_istigfarbuyuk_desc,
+            targetCount = 100
+        ),
+        PresetDhikr(
+            id = "magfiret",
+            titleRes = R.string.dhikr_magfiret_title,
+            categoryRes = R.string.cat_dua,
+            arabic = "اللَّهُمَّ مَغْفِرَتُكَ أَوْسَعُ مِنْ ذُنُوبِي وَرَحْمَتُكَ أَرْجَى عِنْدِي مِنْ عَمَلِي",
+            transliterationRes = R.string.dhikr_magfiret_translit,
+            meaningRes = R.string.dhikr_magfiret_meaning,
+            descriptionRes = R.string.dhikr_magfiret_desc,
+            targetCount = 7
+        ),
+        PresetDhikr(
+            id = "sabahdua",
+            titleRes = R.string.dhikr_sabahdua_title,
+            categoryRes = R.string.cat_dua,
+            arabic = "يَا حَيُّ يَا قَيُّومُ يَا ذَا الْجَلَالِ وَالْإِكْرَامِ، أَسْأَلُكَ أَنْ تُحْيِيَ قَلْبِي بِنُورِ مَعْرِفَتِكَ أَبَدًا، يَا اللَّهُ يَا اللَّهُ يَا اللَّهُ يَا بَدِيعَ السَّمَاوَاتِ وَالْأَرْضِ",
+            transliterationRes = R.string.dhikr_sabahdua_translit,
+            meaningRes = R.string.dhikr_sabahdua_meaning,
+            descriptionRes = R.string.dhikr_sabahdua_desc,
+            targetCount = 3
+        ),
+        PresetDhikr(
+            id = "tahlilsabah",
+            titleRes = R.string.dhikr_tahlilsabah_title,
+            categoryRes = R.string.cat_tesbih,
+            arabic = "لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ يُحْيِي وَيُمِيتُ، وَهُوَ حَيٌّ لَا يَمُوتُ، بِيَدِهِ الْخَيْرُ، وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ",
+            transliterationRes = R.string.dhikr_tahlilsabah_translit,
+            meaningRes = R.string.dhikr_tahlilsabah_meaning,
+            descriptionRes = R.string.dhikr_tahlilsabah_desc,
+            targetCount = 10
+        ),
+        PresetDhikr(
+            id = "mizan",
+            titleRes = R.string.dhikr_mizan_title,
+            categoryRes = R.string.cat_tesbih,
+            arabic = "سُبْحَانَ اللَّهِ مِلْءَ الْمِيزَانِ وَمُنْتَهَى الْعِلْمِ وَمَبْلَغَ الرِّضَا وَزِنَةَ الْعَرْشِ",
+            transliterationRes = R.string.dhikr_mizan_translit,
+            meaningRes = R.string.dhikr_mizan_meaning,
+            descriptionRes = R.string.dhikr_mizan_desc,
+            targetCount = 3
         )
     )
 }

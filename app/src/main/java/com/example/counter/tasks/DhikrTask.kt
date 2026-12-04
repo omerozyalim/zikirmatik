@@ -39,8 +39,25 @@ data class DhikrTask(
     /** Uygulanan dağıtım turu (yönetici yeniden dağıtınca artar). */
     val hatimRound: Int? = null,
     /** Bu tur başladığında okunmuş olan adet; hedef = hatimBase + pay. */
-    val hatimBase: Int = 0
+    val hatimBase: Int = 0,
+    /** Sonradan (kaza olarak) tamamlanan dönemler: takvimde "sonradan" diye gösterilir. */
+    val lateDone: Set<Int> = emptySet()
 ) {
+    /** Verilen günün düştüğü dönem (gün/hafta/ay) sırası. */
+    fun periodIndexOf(date: LocalDate): Int = periodIndex(date)
+
+    /** Görevin, verilen tarihte geçerli olup olmadığı (başlamış ve süresi dolmamış). */
+    fun coversDate(date: LocalDate): Boolean {
+        if (hatim || date.isBefore(startDate)) return false
+        val idx = periodIndex(date)
+        if (durationPeriods != null && idx >= durationPeriods) return false
+        // Elle bitirilen görevde, son kayıtlı dönemden sonrası gösterilmez
+        if (endedManually) {
+            val last = progress.keys.maxOrNull() ?: return false
+            if (idx > last) return false
+        }
+        return true
+    }
     val startDate: LocalDate get() = LocalDate.ofEpochDay(startEpochDay)
 
     /** Bugünün kaçıncı dönem olduğu (0'dan başlar). */

@@ -1,8 +1,47 @@
 {
   "hosting": {
     "public": "public",
-    "ignore": ["firebase.json", "**/.*"],
-    "rewrites": [{ "source": "/j/**", "destination": "/join.html" }],
-    "headers": [{ "source": "**/*.html", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] }]
+    "ignore": [
+      "firebase.json",
+      "**/.*"
+    ],
+    "rewrites": [
+      {
+        "source": "/j/**",
+        "destination": "/join.html"
+      },
+      {
+        "source": "/z",
+        "destination": "/zikir.html"
+      },
+      {
+        "source": "/z/**",
+        "destination": "/zikir.html"
+      },
+      {
+        "source": "/indir",
+        "destination": "/indir.html"
+      }
+    ],
+    "headers": [
+      {
+        "source": "**/*.html",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache"
+          }
+        ]
+      },
+      {
+        "source": "/promo/**",
+        "headers": [
+          {
+            "key": "Access-Control-Allow-Origin",
+            "value": "*"
+          }
+        ]
+      }
+    ]
   }
 }
