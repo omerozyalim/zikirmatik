@@ -26,9 +26,7 @@ kotlin {
     listOf(iosArm64(), iosSimulatorArm64()).forEach { target ->
         target.binaries.framework {
             baseName = "Zikirmatik"
-            isStatic = true
-            // Firebase iOS SDK'sı Xcode tarafında (SPM) bağlanır
-            linkerOpts("-U", "_OBJC_CLASS_\$_FIRApp")
+            isStatic = false
         }
     }
 

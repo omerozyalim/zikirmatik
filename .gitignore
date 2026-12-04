@@ -39,3 +39,8 @@ magaza/*.aab
 magaza/*.apk
 stale-*
 ses-kaynak/
+
+# iPhone
+iosApp/build/
+iosApp/*.xcodeproj/project.xcworkspace/xcuserdata/
+iosApp/*.xcodeproj/xcuserdata/

@@ -1,0 +1,45 @@
+# Zikirmatik'i bulutta Mac'te derleyip TestFlight'a yükler.
+# Android tarafı buradan derlenmez; o bilgisayarda bekçi ile yapılır.
+workflows:
+  ios-testflight:
+    name: Zikirmatik iOS (TestFlight)
+    max_build_duration: 60
+    instance_type: mac_mini_m2
+    environment:
+      groups:
+        - appstore
+      vars:
+        XCODE_PROJECT: "iosApp/Zikirmatik.xcodeproj"
+        XCODE_SCHEME: "Zikirmatik"
+        BUNDLE_ID: "co.appvia.zikirmatik"
+      xcode: latest
+      java: 17
+    scripts:
+      - name: Gradle izinleri
+        script: chmod +x ./gradlew
+      - name: Kotlin tarafını derle (iPhone çerçevesi)
+        script: ./gradlew :app:linkReleaseFrameworkIosArm64 --no-daemon
+      - name: İmza dosyalarını hazırla
+        script: |
+          keychain initialize
+          app-store-connect fetch-signing-files "$BUNDLE_ID" \
+            --type IOS_APP_STORE --create
+          keychain add-certificates
+          xcode-project use-profiles
+      - name: Sürüm numarasını ayarla
+        script: |
+          BUILD_NUMBER=$(app-store-connect get-latest-testflight-build-number "$APP_STORE_APPLE_ID" 2>/dev/null || echo 0)
+          agvtool new-version -all $(($BUILD_NUMBER + 1))
+        working_directory: iosApp
+      - name: Uygulamayı derle
+        script: |
+          xcode-project build-ipa \
+            --project "$XCODE_PROJECT" \
+            --scheme "$XCODE_SCHEME"
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true
