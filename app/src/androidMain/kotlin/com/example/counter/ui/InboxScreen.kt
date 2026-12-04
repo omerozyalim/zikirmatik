@@ -1,0 +1,161 @@
+package com.example.counter.ui
+
+import androidx.compose.ui.platform.LocalContext
+
+import com.example.counter.res.Res
+import com.example.counter.res.*
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.outlined.Campaign
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import org.jetbrains.compose.resources.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import com.example.counter.inbox.Announcement
+import com.example.counter.inbox.AnnouncementRepository
+import com.example.counter.ui.theme.CardBackground
+import com.example.counter.ui.theme.DarkBackground
+import com.example.counter.ui.theme.LineColor
+import com.example.counter.ui.theme.OnAccent
+import com.example.counter.ui.theme.PrimaryNeon
+import com.example.counter.ui.theme.SoftFill
+import com.example.counter.ui.theme.TextPrimary
+import com.example.counter.ui.theme.TextSecondary
+import java.text.DateFormat
+import java.util.Date
+
+/** Duyurular (mesaj kutusu): geliştiriciden gelen mesajlar, en yenisi üstte. */
+@Composable
+fun InboxScreen(onClose: () -> Unit) {
+    val list by AnnouncementRepository.items
+    val loading by AnnouncementRepository.loading
+    // Açıldığı andaki okunmamışlar: bu ekranda "Yeni" olarak vurgulanır
+    val unreadAtOpen = remember { list.filter { !AnnouncementRepository.isRead(it.id) }.map { it.id }.toMutableSet() }
+
+    LaunchedEffect(Unit) {
+        val before = AnnouncementRepository.items.value.map { it.id }.toSet()
+        AnnouncementRepository.refresh()
+        AnnouncementRepository.items.value.forEach { if (it.id !in before && !AnnouncementRepository.isRead(it.id)) unreadAtOpen += it.id }
+        AnnouncementRepository.markAllRead()
+    }
+
+    Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+        Surface(color = DarkBackground, modifier = Modifier.fillMaxSize()) {
+            Column(Modifier.fillMaxSize().safeDrawingPadding()) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 8.dp)
+                ) {
+                    IconButton(onClick = onClose) {
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(Res.string.cd_close), tint = TextPrimary)
+                    }
+                    Text(
+                        stringResource(Res.string.inbox_title),
+                        fontSize = 22.sp, fontWeight = FontWeight.Bold, color = TextPrimary,
+                        modifier = Modifier.weight(1f)
+                    )
+                    if (loading) CircularProgressIndicator(color = PrimaryNeon, strokeWidth = 2.dp, modifier = Modifier.padding(end = 16.dp).size(18.dp))
+                }
+
+                if (list.isEmpty()) {
+                    if (!loading) EmptyInbox()
+                } else {
+                    LazyColumn(
+                        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 24.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        items(list, key = { it.id }) { a -> AnnouncementCard(a, isNew = a.id in unreadAtOpen) }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun AnnouncementCard(a: Announcement, isNew: Boolean) {
+    Surface(
+        shape = RoundedCornerShape(16.dp),
+        color = if (isNew) SoftFill else CardBackground,
+        border = BorderStroke(1.dp, if (isNew) PrimaryNeon.copy(alpha = 0.6f) else LineColor),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Column(Modifier.padding(16.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                if (a.timeMillis > 0) Text(
+                    DateFormat.getDateInstance(DateFormat.LONG).format(Date(a.timeMillis)),
+                    fontSize = 12.sp, color = TextSecondary, modifier = Modifier.weight(1f)
+                ) else Spacer(Modifier.weight(1f))
+                if (isNew) Surface(shape = RoundedCornerShape(50), color = PrimaryNeon) {
+                    Text(
+                        stringResource(Res.string.inbox_new), color = OnAccent, fontSize = 11.sp, fontWeight = FontWeight.Bold,
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
+                    )
+                }
+            }
+            if (a.title.isNotBlank()) {
+                Spacer(Modifier.height(6.dp))
+                Text(a.title, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = TextPrimary, lineHeight = 22.sp)
+            }
+            if (a.body.isNotBlank()) {
+                Spacer(Modifier.height(6.dp))
+                // Uzun basınca kopyalanabilsin (link, kod vb.)
+                SelectionContainer {
+                    Text(a.body, fontSize = 15.sp, color = TextPrimary.copy(alpha = 0.85f), lineHeight = 21.sp)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun EmptyInbox() {
+    Box(Modifier.fillMaxSize().padding(32.dp), contentAlignment = Alignment.Center) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Surface(shape = CircleShape, color = SoftFill, modifier = Modifier.size(72.dp)) {
+                Box(contentAlignment = Alignment.Center) {
+                    Icon(Icons.Outlined.Campaign, null, tint = PrimaryNeon, modifier = Modifier.size(34.dp))
+                }
+            }
+            Spacer(Modifier.height(16.dp))
+            Text(stringResource(Res.string.inbox_empty), fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = TextPrimary)
+            Spacer(Modifier.height(6.dp))
+            Text(stringResource(Res.string.inbox_empty_desc), fontSize = 14.sp, color = TextSecondary, textAlign = TextAlign.Center)
+        }
+    }
+}
+
