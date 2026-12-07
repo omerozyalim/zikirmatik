@@ -32,6 +32,12 @@ if exist gonder.flag (
     call github-gonder.bat
     echo GONDERME_BITTI >> build-log.txt
 )
+if exist gonder2.flag (
+    set "OZEL=1"
+    del /q gonder2.flag
+    call github-yeni.bat
+    echo GONDERME2_BITTI >> build-log.txt
+)
 if exist anahtar.flag (
     set "OZEL=1"
     del /q anahtar.flag

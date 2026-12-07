@@ -1,41 +1,62 @@
-# Zikirmatik'i bulutta Mac'te derleyip TestFlight'a yükler.
+# Zikirmatik iPhone sürümü: bulutta Mac'te derlenir.
 # Android tarafı buradan derlenmez; o bilgisayarda bekçi ile yapılır.
 workflows:
-  ios-testflight:
-    name: Zikirmatik iOS (TestFlight)
+
+  # 1) Deneme derlemesi: imza gerektirmez, sadece kodun derlendiğini gösterir.
+  ios-deneme:
+    name: iPhone deneme derlemesi (imzasiz)
     max_build_duration: 60
     instance_type: mac_mini_m2
     environment:
-      groups:
-        - appstore
-      vars:
-        XCODE_PROJECT: "iosApp/Zikirmatik.xcodeproj"
-        XCODE_SCHEME: "Zikirmatik"
-        BUNDLE_ID: "co.appvia.zikirmatik"
       xcode: latest
       java: 17
     scripts:
       - name: Gradle izinleri
         script: chmod +x ./gradlew
-      - name: Kotlin tarafını derle (iPhone çerçevesi)
+      - name: Kotlin cercevesini derle
+        script: ./gradlew :app:linkDebugFrameworkIosSimulatorArm64 --no-daemon --stacktrace
+      - name: Uygulamayi derle (simulator)
+        script: |
+          xcodebuild \
+            -project iosApp/Zikirmatik.xcodeproj \
+            -scheme Zikirmatik \
+            -sdk iphonesimulator \
+            -configuration Debug \
+            -derivedDataPath build/ios \
+            CODE_SIGNING_ALLOWED=NO \
+            build
+    artifacts:
+      - build/ios/Build/Products/**/*.app
+      - /tmp/xcodebuild_logs/*.log
+
+  # 2) TestFlight: imzalanir ve yuklenir (Apple baglantisi hazir olunca acilacak).
+  ios-testflight:
+    name: iPhone TestFlight
+    max_build_duration: 60
+    instance_type: mac_mini_m2
+    integrations:
+      app_store_connect: Codemagic
+    environment:
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: co.appvia.zikirmatik
+      xcode: latest
+      java: 17
+    scripts:
+      - name: Gradle izinleri
+        script: chmod +x ./gradlew
+      - name: Kotlin cercevesini derle
         script: ./gradlew :app:linkReleaseFrameworkIosArm64 --no-daemon
-      - name: İmza dosyalarını hazırla
+      - name: Imza profillerini kullan
+        script: xcode-project use-profiles
+      - name: Surum numarasi
         script: |
-          keychain initialize
-          app-store-connect fetch-signing-files "$BUNDLE_ID" \
-            --type IOS_APP_STORE --create
-          keychain add-certificates
-          xcode-project use-profiles
-      - name: Sürüm numarasını ayarla
-        script: |
-          BUILD_NUMBER=$(app-store-connect get-latest-testflight-build-number "$APP_STORE_APPLE_ID" 2>/dev/null || echo 0)
-          agvtool new-version -all $(($BUILD_NUMBER + 1))
-        working_directory: iosApp
-      - name: Uygulamayı derle
+          cd iosApp && agvtool new-version -all $PROJECT_BUILD_NUMBER
+      - name: Uygulamayi derle
         script: |
           xcode-project build-ipa \
-            --project "$XCODE_PROJECT" \
-            --scheme "$XCODE_SCHEME"
+            --project iosApp/Zikirmatik.xcodeproj \
+            --scheme Zikirmatik
     artifacts:
       - build/ios/ipa/*.ipa
       - /tmp/xcodebuild_logs/*.log
