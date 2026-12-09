@@ -71,7 +71,7 @@ workflows:
       ios_signing:
         distribution_type: app_store
         bundle_identifier: co.appvia.zikirmatik
-      xcode: 16.2
+      xcode: 26.2
       java: 17
     cache:
       cache_paths:
