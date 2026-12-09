@@ -1,5 +1,5 @@
 import SwiftUI
-import Zikirmatik
+import ComposeApp
 
 /// Uygulamanın iPhone tarafı: ekranı Kotlin tarafındaki Compose arayüzü çizer.
 struct ComposeView: UIViewControllerRepresentable {

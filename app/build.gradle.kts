@@ -25,7 +25,7 @@ kotlin {
     // iPhone: Xcode projesine bağlanan çerçeve (framework)
     listOf(iosArm64(), iosSimulatorArm64()).forEach { target ->
         target.binaries.framework {
-            baseName = "Zikirmatik"
+            baseName = "ComposeApp"
             isStatic = false
         }
     }
