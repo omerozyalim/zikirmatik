@@ -142,7 +142,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "cd \"$SRCROOT/..\"\n./gradlew :app:embedAndSignAppleFrameworkForXcode\n";
+			shellScript = "cd \"$SRCROOT/..\"\necho ENVTANI; env | grep -E '^(BUILT_PRODUCTS_DIR|CONTENTS_FOLDER_PATH|ARCHS|PLATFORM_NAME|SDK_NAME|CONFIGURATION|TARGET_BUILD_DIR)=' | sed 's/^/ENVTANI /'\n./gradlew :app:embedAndSignAppleFrameworkForXcode --stacktrace\n";
 		};
 /* End PBXShellScriptBuildPhase section */
 
