@@ -82,7 +82,18 @@ workflows:
       - name: Gradle izinleri
         script: chmod +x ./gradlew
       - name: Kotlin cercevesini derle
-        script: ./gradlew :app:linkReleaseFrameworkIosArm64 --no-daemon
+        script: |
+          # ld bazen bellek yetersizliginden cokuyor; en fazla 3 kez dener.
+          for deneme in 1 2 3; do
+            echo "=== Deneme $deneme ==="
+            if ./gradlew :app:linkReleaseFrameworkIosArm64 --no-daemon --console=plain; then
+              exit 0
+            fi
+            echo "Basarisiz, tekrar denenecek"
+            ./gradlew --stop || true
+            sleep 10
+          done
+          exit 1
       - name: Imza profillerini kullan
         script: xcode-project use-profiles
       - name: Surum numarasi
