@@ -14,7 +14,14 @@ workflows:
       - name: Gradle izinleri
         script: chmod +x ./gradlew
       - name: Kotlin cercevesini derle
-        script: ./gradlew :app:linkDebugFrameworkIosSimulatorArm64 --no-daemon --stacktrace
+        script: |
+          ./gradlew :app:linkDebugFrameworkIosSimulatorArm64 --no-daemon --console=plain > gradle-out.txt 2>&1 || {
+            echo "=========== HATA OZETI ==========="
+            grep -E "^e: |^w: .*error|What went wrong|Caused by|Execution failed|Could not|Unresolved|error:" -A2 gradle-out.txt | head -120
+            echo "=========== LOG SONU ==========="
+            tail -25 gradle-out.txt
+            exit 1
+          }
       - name: Uygulamayi derle (simulator)
         script: |
           xcodebuild \
