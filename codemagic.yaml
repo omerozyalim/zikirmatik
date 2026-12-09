@@ -12,7 +12,7 @@ workflows:
       java: 17
     scripts:
       - name: Gradle izinleri
-        script: sed -i "s/\r$//" ./gradlew && chmod +x ./gradlew
+        script: chmod +x ./gradlew
       - name: Kotlin cercevesini derle
         script: ./gradlew :app:linkDebugFrameworkIosSimulatorArm64 --no-daemon --stacktrace
       - name: Uygulamayi derle (simulator)
@@ -44,7 +44,7 @@ workflows:
       java: 17
     scripts:
       - name: Gradle izinleri
-        script: sed -i "s/\r$//" ./gradlew && chmod +x ./gradlew
+        script: chmod +x ./gradlew
       - name: Kotlin cercevesini derle
         script: ./gradlew :app:linkReleaseFrameworkIosArm64 --no-daemon
       - name: Imza profillerini kullan
