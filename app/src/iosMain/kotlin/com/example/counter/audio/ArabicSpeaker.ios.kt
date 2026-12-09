@@ -36,13 +36,13 @@ actual class ArabicSpeaker {
         private set
 
     private val speechDelegate = object : NSObject(), AVSpeechSynthesizerDelegateProtocol {
-        @kotlin.native.ObjCSignatureOverride
+        @kotlinx.cinterop.ObjCSignatureOverride
         override fun speechSynthesizer(
             synthesizer: AVSpeechSynthesizer,
             didFinishSpeechUtterance: AVSpeechUtterance
         ) { isSpeaking = false }
 
-        @kotlin.native.ObjCSignatureOverride
+        @kotlinx.cinterop.ObjCSignatureOverride
         override fun speechSynthesizer(
             synthesizer: AVSpeechSynthesizer,
             didCancelSpeechUtterance: AVSpeechUtterance
