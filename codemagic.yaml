@@ -17,7 +17,7 @@ workflows:
         script: |
           ./gradlew :app:linkDebugFrameworkIosSimulatorArm64 --no-daemon --console=plain > gradle-out.txt 2>&1 || {
             echo "=========== HATA OZETI ==========="
-            grep -n "ld invocation reported errors" -B40 gradle-out.txt | cut -c1-300 | head -90
+            sed -n '/Task :app:linkDebugFrameworkIosSimulatorArm64/,/Problems report/p' gradle-out.txt | cut -c1-400 | head -150
             grep -E "^e: " gradle-out.txt | cut -c1-300 | head -30
             xcodebuild -version
             echo "=========== LOG SONU ==========="
