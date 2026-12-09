@@ -100,3 +100,5 @@ actual fun requestStoreReview() {
     runCatching { AppContext.app.startActivity(market) }
         .onFailure { runCatching { AppContext.app.startActivity(web) } }
 }
+
+actual val isIosPlatform: Boolean = false

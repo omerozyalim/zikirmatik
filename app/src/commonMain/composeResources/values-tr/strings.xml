@@ -141,7 +141,7 @@
     <string name="duration_custom_hint">Sayı gir</string>
     <string name="task_section_reminder">Hatırlatma</string>
     <string name="task_reminder_desc">Hedefini tamamlamadıysan seçtiğin saatte hatırlatırız.</string>
-    <string name="task_reminder_time">Saat: %s</string>
+    <string name="task_reminder_time">Saat: %1$s</string>
     <string name="task_pick_time">Saat seç</string>
     <string name="task_ok">Tamam</string>
     <string name="task_start">Zikre başla</string>
@@ -149,9 +149,9 @@
     <string name="task_progress_today">Bugün: %1$s / %2$s</string>
     <string name="task_progress_week">Bu hafta: %1$s / %2$s</string>
     <string name="task_progress_month">Bu ay: %1$s / %2$s</string>
-    <string name="task_target_daily">Her gün %s</string>
-    <string name="task_target_weekly">Haftada %s</string>
-    <string name="task_target_monthly">Ayda %s</string>
+    <string name="task_target_daily">Her gün %1$s</string>
+    <string name="task_target_weekly">Haftada %1$s</string>
+    <string name="task_target_monthly">Ayda %1$s</string>
     <string name="task_day_of">Gün %1$d / %2$d</string>
     <string name="task_week_of">Hafta %1$d / %2$d</string>
     <string name="task_month_of">Ay %1$d / %2$d</string>
@@ -162,35 +162,35 @@
     <string name="task_delete_msg">Bu görev ve geçmişi silinecek.</string>
     <string name="task_finished_section">Biten görevler</string>
     <string name="task_finished_summary">Tamamlanan: %1$d / %2$d</string>
-    <string name="task_active_banner">Görev: %s</string>
+    <string name="task_active_banner">Görev: %1$s</string>
     <string name="task_exit_cd">Görevden çık</string>
     <string name="reminder_channel">Zikir hatırlatmaları</string>
-    <string name="reminder_left_daily">Bugünkü hedefine %s kaldı 🤲</string>
-    <string name="reminder_left_weekly">Bu haftaki hedefine %s kaldı 🤲</string>
-    <string name="reminder_left_monthly">Bu ayki hedefine %s kaldı 🤲</string>
+    <string name="reminder_left_daily">Bugünkü hedefine %1$s kaldı 🤲</string>
+    <string name="reminder_left_weekly">Bu haftaki hedefine %1$s kaldı 🤲</string>
+    <string name="reminder_left_monthly">Bu ayki hedefine %1$s kaldı 🤲</string>
     <plurals name="streak_days">
-        <item quantity="one">🔥 %d gün seri</item>
-        <item quantity="other">🔥 %d gün seri</item>
+        <item quantity="one">🔥 %1$d gün seri</item>
+        <item quantity="other">🔥 %1$d gün seri</item>
     </plurals>
     <plurals name="streak_weeks">
-        <item quantity="one">🔥 %d hafta seri</item>
-        <item quantity="other">🔥 %d hafta seri</item>
+        <item quantity="one">🔥 %1$d hafta seri</item>
+        <item quantity="other">🔥 %1$d hafta seri</item>
     </plurals>
     <plurals name="streak_months">
-        <item quantity="one">🔥 %d ay seri</item>
-        <item quantity="other">🔥 %d ay seri</item>
+        <item quantity="one">🔥 %1$d ay seri</item>
+        <item quantity="other">🔥 %1$d ay seri</item>
     </plurals>
     <plurals name="n_days">
-        <item quantity="one">%d gün</item>
-        <item quantity="other">%d gün</item>
+        <item quantity="one">%1$d gün</item>
+        <item quantity="other">%1$d gün</item>
     </plurals>
     <plurals name="n_weeks">
-        <item quantity="one">%d hafta</item>
-        <item quantity="other">%d hafta</item>
+        <item quantity="one">%1$d hafta</item>
+        <item quantity="other">%1$d hafta</item>
     </plurals>
     <plurals name="n_months">
-        <item quantity="one">%d ay</item>
-        <item quantity="other">%d ay</item>
+        <item quantity="one">%1$d ay</item>
+        <item quantity="other">%1$d ay</item>
     </plurals>
     <plurals name="unit_days">
         <item quantity="one">gün</item>
@@ -214,11 +214,11 @@
     <string name="groups_empty">Henüz bir grupta değilsin. Bir grup kur ya da sana verilen kodla katıl.</string>
     <string name="group_name_label">Grup adı</string>
     <string name="group_name_hint">Örn: Cuma sohbeti</string>
-    <string name="group_total">Grupça toplam %s çekildi</string>
+    <string name="group_total">Grupça toplam %1$s çekildi</string>
     <string name="group_total_caption">bu grupta birlikte çekildi</string>
     <string name="group_done_count">%1$d / %2$d kişi tamamladı</string>
     <string name="group_owner_me">Grubu sen kurdun</string>
-    <string name="group_owner">Kuran: %s</string>
+    <string name="group_owner">Kuran: %1$s</string>
     <string name="group_members">Üyeler</string>
     <string name="group_you">(sen)</string>
     <string name="group_code_label">Davet kodu</string>
@@ -269,12 +269,12 @@
     <string name="home_welcome_button">Tesbihleri gör</string>
     <string name="group_rename">Grup adını değiştir</string>
     <string name="group_kick">Gruptan çıkar</string>
-    <string name="group_kick_confirm">%s gruptan çıkarılsın mı?</string>
+    <string name="group_kick_confirm">%1$s gruptan çıkarılsın mı?</string>
     <string name="account_delete">Hesabımı ve verilerimi sil</string>
     <string name="account_delete_confirm">Adın, kurduğun gruplar ve grup üyeliklerin sunucumuzdan silinecek. Kişisel görevlerin bu telefonda kalır. Bu işlem geri alınamaz.</string>
     <string name="account_deleted">Hesabın ve verilerin silindi.</string>
     <string name="task_completed_title">Görev tamamlandı ✓</string>
-    <string name="task_next">Sıradaki göreve geçiliyor: %s</string>
+    <string name="task_next">Sıradaki göreve geçiliyor: %1$s</string>
     <string name="task_all_done">Bugünkü görevlerin tamamlandı 🤲</string>
 
     <!-- Menü -->
@@ -295,7 +295,7 @@
     <string name="menu_feedback_desc">Hata, öneri ya da istek gönder</string>
     <string name="menu_privacy">Gizlilik politikası</string>
     <string name="menu_section_account">HESAP</string>
-    <string name="menu_version">Sürüm %s</string>
+    <string name="menu_version">Sürüm %1$s</string>
     <string name="feedback_type_bug">Eksik</string>
     <string name="feedback_type_idea">Öneri</string>
     <string name="feedback_type_request">Talep</string>
@@ -331,27 +331,27 @@
     <string name="hatim_dialog_title">Grup hatmi başlat</string>
     <string name="hatim_dialog_desc">Toplam sayı gruptaki kişilere bölünür. Kimseye yarım düşmez: artan kısım ilk katılanlara birer birer eklenir, paylar arasında en fazla 1 fark olur.</string>
     <string name="hatim_total_label">Toplam sayı</string>
-    <string name="hatim_known_count">Bilinen hatim sayısı: %s</string>
+    <string name="hatim_known_count">Bilinen hatim sayısı: %1$s</string>
     <string name="hatim_days_label">Bitirme süresi</string>
-    <string name="hatim_preview">%d kişiye bölünecek</string>
+    <string name="hatim_preview">%1$d kişiye bölünecek</string>
     <string name="hatim_preview_part">%2$d kişi: %1$s</string>
-    <string name="hatim_daily_need">Süreye yetişmek için günde ~%s</string>
+    <string name="hatim_daily_need">Süreye yetişmek için günde ~%1$s</string>
     <string name="hatim_progress">%1$s / %2$s okundu</string>
-    <string name="hatim_total_line">Toplam %s</string>
-    <string name="hatim_my_share">Senin payın: %s</string>
+    <string name="hatim_total_line">Toplam %1$s</string>
+    <string name="hatim_my_share">Senin payın: %1$s</string>
     <string name="hatim_no_share">Sana henüz pay düşmedi; yönetici yeniden dağıtınca payın gelir.</string>
-    <string name="hatim_share_label">Hatim payı: %s</string>
+    <string name="hatim_share_label">Hatim payı: %1$s</string>
     <string name="hatim_redistribute">Yeniden dağıt</string>
     <string name="hatim_redistribute_confirm">Kalan %1$s okuma, payını henüz bitirmemiş %2$d kişiye yeniden bölünecek. Okunmuş olanlar korunur.</string>
     <string name="hatim_redistributed">Yeniden dağıtıldı.</string>
     <string name="hatim_edit_shares">Payları düzenle</string>
     <string name="hatim_shares_sum">Toplam: %1$s / %2$s</string>
-    <string name="hatim_shares_mismatch">Payların toplamı %s olmalı.</string>
+    <string name="hatim_shares_mismatch">Payların toplamı %1$s olmalı.</string>
     <string name="hatim_shares_saved">Paylar güncellendi.</string>
     <string name="hatim_started">Hatim başlatıldı, paylar herkese dağıtıldı.</string>
     <string name="hatim_finished_title">Hatim tamamlandı</string>
     <string name="hatim_finished_text">%1$s grubunda %2$s hatmi tamamlandı. Allah kabul etsin.</string>
-    <string name="reminder_left_hatim">Hatim payından %s kaldı</string>
+    <string name="reminder_left_hatim">Hatim payından %1$s kaldı</string>
     <string name="hatim_personal_note">Tek seferlik: her gün sıfırlanmaz, toplam tamamlanana kadar birikir.</string>
     <string name="dhikr_galib_title">Vallâhü Gâlibün Alâ Emrih</string>
     <string name="dhikr_galib_translit">Vallâhü gâlibün alâ emrih</string>
@@ -359,7 +359,7 @@
     <string name="dhikr_galib_desc">Yusuf suresi 21. ayetten; tevekkül, işleri Allah\'a bırakmak ve zorlukları aşmak için.</string>
     <string name="task_switch">Değiştir</string>
     <string name="task_free_dhikr">Serbest zikir</string>
-    <string name="hatim_suggested_count">Önerilen sayı: %s (yerleşik bir hatim sayısı yok)</string>
+    <string name="hatim_suggested_count">Önerilen sayı: %1$s (yerleşik bir hatim sayısı yok)</string>
     <string name="join_requested">Katılma isteğin grup yöneticilerine gönderildi.</string>
     <string name="group_requests">Katılma istekleri</string>
     <string name="group_request_was_kicked">Bu kişi gruptan daha önce atılmıştı</string>
@@ -370,7 +370,7 @@
     <string name="group_join_approval">Onayımdan geçsin</string>
     <string name="group_approval_desc">Gruptan atılan biri tekrar katılmak isterse her zaman onayın istenir.</string>
     <string name="group_privacy_info">Grup yöneticileriyle sadece adın ve tamamlayıp tamamlamadığın paylaşılır. Kaç tane çektiğini kimse görmez.</string>
-    <string name="feedback_email">Ya da e-posta gönder: %s</string>
+    <string name="feedback_email">Ya da e-posta gönder: %1$s</string>
     <string name="howto_6_t">Hatim</string>
     <string name="howto_6_b">Görev oluştururken hedeflerin başındaki “Hatim” seçeneği, her gün sıfırlanmayan tek seferlik bir toplam açar. Grupta yöneticiler “Hatim başlat” ile toplamı üyelere adilce bölüştürür; herkes kendi payını çeker.</string>
     <string name="theme_classic">Klasik</string>

@@ -94,3 +94,5 @@ actual fun deviceInfo(): String {
     val d = UIDevice.currentDevice
     return "Apple ${d.model} (iOS ${d.systemVersion})"
 }
+
+actual val isIosPlatform: Boolean = true

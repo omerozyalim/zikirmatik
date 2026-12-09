@@ -21,6 +21,9 @@ expect object Prefs {
     fun files(): List<String>
 }
 
+/** iPhone mu? (Arapça yazı tipi gibi küçük görsel farklar için.) */
+expect val isIosPlatform: Boolean
+
 /** Titreşim. [milliseconds] süre, [strong] hedef/aşama titreşimi mi. */
 expect fun vibrate(milliseconds: Long, strong: Boolean)
 

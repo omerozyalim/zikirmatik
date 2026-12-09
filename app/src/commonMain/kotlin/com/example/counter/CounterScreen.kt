@@ -8,6 +8,7 @@ import org.jetbrains.compose.resources.StringResource
 import com.example.counter.platform.Prefs
 import com.example.counter.platform.currentLanguage
 import com.example.counter.platform.formatNumber
+import com.example.counter.platform.isIosPlatform
 import com.example.counter.platform.nowMillis
 import com.example.counter.platform.shareText
 import com.example.counter.platform.today
@@ -699,7 +700,7 @@ internal fun freeCountKey(dhikrId: String) = "free_count_$dhikrId"
 internal val COUNT_BUTTON_SIZE = 150.dp
 
 /** Kur'an ayetleri için mushaf yazısı (Amiri Quran, OFL lisanslı). */
-private val QuranFont: FontFamily
+internal val QuranFont: FontFamily
     @Composable get() = FontFamily(org.jetbrains.compose.resources.Font(Res.font.amiri_quran))
 
 private const val PREFS_NAME = "counter_prefs"
@@ -1004,7 +1005,7 @@ fun SelectedDhikrCard(
                 // Uzun dualar: Okunuş / Arapça / Anlam sekmelerinden yalnızca biri gösterilir
                 LongDhikrText(
                     arabic = displayArabic,
-                    arabicFont = if (dhikr.isQuran) QuranFont else null,
+                    arabicFont = if (dhikr.isQuran || isIosPlatform) QuranFont else null,
                     transliteration = transliteration,
                     meaning = meaning,
                     tabs = tabs,
@@ -1034,7 +1035,7 @@ fun SelectedDhikrCard(
                     Text(
                         text = displayArabic,
                         style = TextStyle(textDirection = TextDirection.Rtl),
-                        fontFamily = if (dhikr.isQuran) QuranFont else null,
+                        fontFamily = if (dhikr.isQuran || isIosPlatform) QuranFont else null,
                         fontSize = 38.sp,
                         lineHeight = 76.sp,
                         fontWeight = FontWeight.Medium,

@@ -106,7 +106,7 @@
     <string name="duration_custom_hint">Masukkan nombor</string>
     <string name="task_section_reminder">Peringatan</string>
     <string name="task_reminder_desc">Jika sasaran belum dicapai, kami akan mengingatkan anda pada waktu ini.</string>
-    <string name="task_reminder_time">Waktu: %s</string>
+    <string name="task_reminder_time">Waktu: %1$s</string>
     <string name="task_pick_time">Pilih waktu</string>
     <string name="task_ok">OK</string>
     <string name="task_start">Mula</string>
@@ -114,9 +114,9 @@
     <string name="task_progress_today">Hari ini: %1$s / %2$s</string>
     <string name="task_progress_week">Minggu ini: %1$s / %2$s</string>
     <string name="task_progress_month">Bulan ini: %1$s / %2$s</string>
-    <string name="task_target_daily">%s setiap hari</string>
-    <string name="task_target_weekly">%s seminggu</string>
-    <string name="task_target_monthly">%s sebulan</string>
+    <string name="task_target_daily">%1$s setiap hari</string>
+    <string name="task_target_weekly">%1$s seminggu</string>
+    <string name="task_target_monthly">%1$s sebulan</string>
     <string name="task_day_of">Hari %1$d daripada %2$d</string>
     <string name="task_week_of">Minggu %1$d daripada %2$d</string>
     <string name="task_month_of">Bulan %1$d daripada %2$d</string>
@@ -127,12 +127,12 @@
     <string name="task_delete_msg">Tugasan ini dan sejarahnya akan dipadam.</string>
     <string name="task_finished_section">Tugasan selesai</string>
     <string name="task_finished_summary">Tercapai: %1$d daripada %2$d</string>
-    <string name="task_active_banner">Tugasan: %s</string>
+    <string name="task_active_banner">Tugasan: %1$s</string>
     <string name="task_exit_cd">Keluar tugasan</string>
     <string name="reminder_channel">Peringatan zikir</string>
-    <string name="reminder_left_daily">Tinggal %s untuk hari ini 🤲</string>
-    <string name="reminder_left_weekly">Tinggal %s untuk minggu ini 🤲</string>
-    <string name="reminder_left_monthly">Tinggal %s untuk bulan ini 🤲</string>
+    <string name="reminder_left_daily">Tinggal %1$s untuk hari ini 🤲</string>
+    <string name="reminder_left_weekly">Tinggal %1$s untuk minggu ini 🤲</string>
+    <string name="reminder_left_monthly">Tinggal %1$s untuk bulan ini 🤲</string>
     <string name="nav_groups">Kumpulan</string>
     <string name="groups_title">Kumpulan saya</string>
     <string name="groups_subtitle">Berzikir bersama rakan atau guru anda.</string>
@@ -141,11 +141,11 @@
     <string name="groups_empty">Anda belum menyertai mana-mana kumpulan. Cipta satu atau sertai dengan kod yang diberi.</string>
     <string name="group_name_label">Nama kumpulan</string>
     <string name="group_name_hint">cth. Majlis Jumaat</string>
-    <string name="group_total">Jumlah bersama: %s</string>
+    <string name="group_total">Jumlah bersama: %1$s</string>
     <string name="group_total_caption">dibaca bersama dalam kumpulan ini</string>
     <string name="group_done_count">%1$d daripada %2$d selesai</string>
     <string name="group_owner_me">Anda mencipta kumpulan ini</string>
-    <string name="group_owner">Dicipta oleh %s</string>
+    <string name="group_owner">Dicipta oleh %1$s</string>
     <string name="group_members">Ahli</string>
     <string name="group_you">(anda)</string>
     <string name="group_code_label">Kod jemputan</string>
@@ -196,27 +196,27 @@
     <string name="home_welcome_button">Lihat zikir</string>
     <string name="group_rename">Tukar nama kumpulan</string>
     <string name="group_kick">Keluarkan daripada kumpulan</string>
-    <string name="group_kick_confirm">Keluarkan %s daripada kumpulan?</string>
+    <string name="group_kick_confirm">Keluarkan %1$s daripada kumpulan?</string>
     <string name="account_delete">Padam akaun dan data saya</string>
     <string name="account_delete_confirm">Nama anda, kumpulan yang anda cipta dan keahlian anda akan dipadam daripada pelayan kami. Tugasan peribadi kekal di telefon ini. Tindakan ini tidak boleh dibatalkan.</string>
     <string name="account_deleted">Akaun dan data anda telah dipadam.</string>
     <plurals name="streak_days">
-        <item quantity="other">🔥 %d hari berturut-turut</item>
+        <item quantity="other">🔥 %1$d hari berturut-turut</item>
     </plurals>
     <plurals name="streak_weeks">
-        <item quantity="other">🔥 %d minggu berturut-turut</item>
+        <item quantity="other">🔥 %1$d minggu berturut-turut</item>
     </plurals>
     <plurals name="streak_months">
-        <item quantity="other">🔥 %d bulan berturut-turut</item>
+        <item quantity="other">🔥 %1$d bulan berturut-turut</item>
     </plurals>
     <plurals name="n_days">
-        <item quantity="other">%d hari</item>
+        <item quantity="other">%1$d hari</item>
     </plurals>
     <plurals name="n_weeks">
-        <item quantity="other">%d minggu</item>
+        <item quantity="other">%1$d minggu</item>
     </plurals>
     <plurals name="n_months">
-        <item quantity="other">%d bulan</item>
+        <item quantity="other">%1$d bulan</item>
     </plurals>
     <plurals name="unit_days">
         <item quantity="other">hari</item>
@@ -228,7 +228,7 @@
         <item quantity="other">bulan</item>
     </plurals>
     <string name="task_completed_title">Tugasan selesai ✓</string>
-    <string name="task_next">Beralih ke tugasan seterusnya: %s</string>
+    <string name="task_next">Beralih ke tugasan seterusnya: %1$s</string>
     <string name="task_all_done">Tugasan hari ini telah selesai 🤲</string>
     <string name="cat_kuran">Al-Quran</string>
     <string name="dhikr_ihlas_title">Surah Al-Ikhlas</string>
@@ -245,27 +245,27 @@
     <string name="hatim_dialog_title">Mulakan khatam berkumpulan</string>
     <string name="hatim_dialog_desc">Jumlah keseluruhan dibahagikan kepada ahli kumpulan. Tiada sesiapa mendapat pecahan: bakinya diberikan satu demi satu kepada ahli yang paling awal menyertai, jadi beza bahagian paling banyak 1.</string>
     <string name="hatim_total_label">Jumlah keseluruhan</string>
-    <string name="hatim_known_count">Bilangan khatam yang dikenali: %s</string>
+    <string name="hatim_known_count">Bilangan khatam yang dikenali: %1$s</string>
     <string name="hatim_days_label">Tempoh untuk selesai</string>
-    <string name="hatim_preview">Dibahagikan kepada %d orang</string>
+    <string name="hatim_preview">Dibahagikan kepada %1$d orang</string>
     <string name="hatim_preview_part">%2$d × %1$s</string>
-    <string name="hatim_daily_need">Kira-kira %s sehari untuk selesai tepat pada masanya</string>
+    <string name="hatim_daily_need">Kira-kira %1$s sehari untuk selesai tepat pada masanya</string>
     <string name="hatim_progress">%1$s / %2$s dibaca</string>
-    <string name="hatim_total_line">Jumlah %s</string>
-    <string name="hatim_my_share">Bahagian anda: %s</string>
+    <string name="hatim_total_line">Jumlah %1$s</string>
+    <string name="hatim_my_share">Bahagian anda: %1$s</string>
     <string name="hatim_no_share">Anda belum mendapat bahagian; ia akan tiba apabila pentadbir membahagi semula.</string>
-    <string name="hatim_share_label">Bahagian khatam: %s</string>
+    <string name="hatim_share_label">Bahagian khatam: %1$s</string>
     <string name="hatim_redistribute">Bahagi semula</string>
     <string name="hatim_redistribute_confirm">Baki %1$s akan dibahagikan semula kepada %2$d orang yang belum menghabiskan bahagian mereka. Yang sudah dibaca dikekalkan.</string>
     <string name="hatim_redistributed">Bahagian telah dibahagi semula.</string>
     <string name="hatim_edit_shares">Ubah bahagian</string>
     <string name="hatim_shares_sum">Jumlah: %1$s / %2$s</string>
-    <string name="hatim_shares_mismatch">Jumlah bahagian mestilah %s.</string>
+    <string name="hatim_shares_mismatch">Jumlah bahagian mestilah %1$s.</string>
     <string name="hatim_shares_saved">Bahagian dikemas kini.</string>
     <string name="hatim_started">Khatam dimulakan; bahagian telah dihantar kepada semua.</string>
     <string name="hatim_finished_title">Khatam selesai</string>
     <string name="hatim_finished_text">Khatam %2$s dalam kumpulan %1$s telah selesai. Semoga Allah menerimanya.</string>
-    <string name="reminder_left_hatim">Baki bahagian khatam anda: %s</string>
+    <string name="reminder_left_hatim">Baki bahagian khatam anda: %1$s</string>
     <string name="hatim_personal_note">Sekali sahaja: tidak ditetapkan semula setiap hari, terus terkumpul sehingga jumlahnya dicapai.</string>
     <string name="menu_title">Menu</string>
     <string name="menu_section_profile">PROFIL</string>
@@ -281,7 +281,7 @@
     <string name="menu_feedback_desc">Laporkan masalah, cadangkan idea atau buat permintaan</string>
     <string name="menu_privacy">Dasar privasi</string>
     <string name="menu_section_account">AKAUN</string>
-    <string name="menu_version">Versi %s</string>
+    <string name="menu_version">Versi %1$s</string>
     <string name="feedback_type_bug">Masalah</string>
     <string name="feedback_type_idea">Idea</string>
     <string name="feedback_type_request">Permintaan</string>
@@ -305,7 +305,7 @@
     <string name="dhikr_galib_desc">Daripada Surah Yusuf (12:21); untuk bertawakal kepada Allah dan melalui masa sukar, kerana ketetapan-Nya sentiasa berlaku.</string>
     <string name="task_switch">Tukar</string>
     <string name="task_free_dhikr">Zikir bebas</string>
-    <string name="hatim_suggested_count">Bilangan dicadangkan: %s (tiada bilangan khatam yang tetap)</string>
+    <string name="hatim_suggested_count">Bilangan dicadangkan: %1$s (tiada bilangan khatam yang tetap)</string>
     <string name="join_requested">Permintaan anda telah dihantar kepada pentadbir kumpulan.</string>
     <string name="group_requests">Permintaan menyertai</string>
     <string name="group_request_was_kicked">Orang ini pernah dikeluarkan daripada kumpulan</string>
@@ -316,7 +316,7 @@
     <string name="group_join_approval">Perlu kelulusan saya</string>
     <string name="group_approval_desc">Orang yang pernah dikeluarkan sentiasa perlu kelulusan untuk menyertai semula.</string>
     <string name="group_privacy_info">Hanya nama anda dan status selesai dikongsi dengan pentadbir kumpulan. Tiada siapa melihat berapa kali anda berzikir.</string>
-    <string name="feedback_email">Atau e-mel kami: %s</string>
+    <string name="feedback_email">Atau e-mel kami: %1$s</string>
     <string name="howto_6_t">Khatam</string>
     <string name="howto_6_b">Semasa mencipta tugas, pilihan “Khatam” di awal sasaran membuat jumlah sekali sahaja yang tidak ditetapkan semula setiap hari. Dalam kumpulan, pentadbir menggunakan “Mulakan khatam” untuk membahagikan jumlah secara adil; setiap orang membaca bahagiannya sendiri.</string>
     <string name="theme_classic">Klasik</string>

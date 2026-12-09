@@ -114,7 +114,7 @@
     <string name="duration_custom_hint">একটি সংখ্যা লিখুন</string>
     <string name="task_section_reminder">রিমাইন্ডার</string>
     <string name="task_reminder_desc">লক্ষ্য পূরণ না হলে এই সময়ে আমরা মনে করিয়ে দেব।</string>
-    <string name="task_reminder_time">সময়: %s</string>
+    <string name="task_reminder_time">সময়: %1$s</string>
     <string name="task_pick_time">সময় বাছুন</string>
     <string name="task_ok">ঠিক আছে</string>
     <string name="task_start">শুরু করুন</string>
@@ -122,9 +122,9 @@
     <string name="task_progress_today">আজ: %1$s / %2$s</string>
     <string name="task_progress_week">এই সপ্তাহ: %1$s / %2$s</string>
     <string name="task_progress_month">এই মাস: %1$s / %2$s</string>
-    <string name="task_target_daily">প্রতিদিন %s</string>
-    <string name="task_target_weekly">সপ্তাহে %s</string>
-    <string name="task_target_monthly">মাসে %s</string>
+    <string name="task_target_daily">প্রতিদিন %1$s</string>
+    <string name="task_target_weekly">সপ্তাহে %1$s</string>
+    <string name="task_target_monthly">মাসে %1$s</string>
     <string name="task_day_of">দিন %1$d / %2$d</string>
     <string name="task_week_of">সপ্তাহ %1$d / %2$d</string>
     <string name="task_month_of">মাস %1$d / %2$d</string>
@@ -135,12 +135,12 @@
     <string name="task_delete_msg">এই কাজ ও এর ইতিহাস মুছে যাবে।</string>
     <string name="task_finished_section">শেষ হওয়া কাজ</string>
     <string name="task_finished_summary">সম্পন্ন: %1$d / %2$d</string>
-    <string name="task_active_banner">কাজ: %s</string>
+    <string name="task_active_banner">কাজ: %1$s</string>
     <string name="task_exit_cd">কাজ থেকে বের হন</string>
     <string name="reminder_channel">জিকিরের রিমাইন্ডার</string>
-    <string name="reminder_left_daily">আজকের লক্ষ্যে বাকি %s 🤲</string>
-    <string name="reminder_left_weekly">এই সপ্তাহের লক্ষ্যে বাকি %s 🤲</string>
-    <string name="reminder_left_monthly">এই মাসের লক্ষ্যে বাকি %s 🤲</string>
+    <string name="reminder_left_daily">আজকের লক্ষ্যে বাকি %1$s 🤲</string>
+    <string name="reminder_left_weekly">এই সপ্তাহের লক্ষ্যে বাকি %1$s 🤲</string>
+    <string name="reminder_left_monthly">এই মাসের লক্ষ্যে বাকি %1$s 🤲</string>
     <string name="nav_groups">গ্রুপ</string>
     <string name="groups_title">আমার গ্রুপ</string>
     <string name="groups_subtitle">বন্ধু বা উস্তাদের সাথে একসাথে জিকির করুন।</string>
@@ -149,11 +149,11 @@
     <string name="groups_empty">আপনি এখনও কোনো গ্রুপে নেই। একটি গ্রুপ তৈরি করুন বা পাওয়া কোড দিয়ে যোগ দিন।</string>
     <string name="group_name_label">গ্রুপের নাম</string>
     <string name="group_name_hint">যেমন: জুমার হালকা</string>
-    <string name="group_total">গ্রুপের মোট: %s</string>
+    <string name="group_total">গ্রুপের মোট: %1$s</string>
     <string name="group_total_caption">এই গ্রুপে একসাথে পড়া হয়েছে</string>
     <string name="group_done_count">%2$d জনের মধ্যে %1$d জন সম্পন্ন করেছেন</string>
     <string name="group_owner_me">গ্রুপটি আপনি তৈরি করেছেন</string>
-    <string name="group_owner">তৈরি করেছেন: %s</string>
+    <string name="group_owner">তৈরি করেছেন: %1$s</string>
     <string name="group_members">সদস্য</string>
     <string name="group_you">(আপনি)</string>
     <string name="group_code_label">আমন্ত্রণ কোড</string>
@@ -204,33 +204,33 @@
     <string name="home_welcome_button">জিকির দেখুন</string>
     <string name="group_rename">গ্রুপের নাম বদলান</string>
     <string name="group_kick">গ্রুপ থেকে সরান</string>
-    <string name="group_kick_confirm">%s-কে গ্রুপ থেকে সরাবেন?</string>
+    <string name="group_kick_confirm">%1$s-কে গ্রুপ থেকে সরাবেন?</string>
     <string name="account_delete">আমার অ্যাকাউন্ট ও ডেটা মুছুন</string>
     <string name="account_delete_confirm">আপনার নাম, আপনার তৈরি গ্রুপ ও সদস্যপদ আমাদের সার্ভার থেকে মুছে যাবে। ব্যক্তিগত কাজ এই ফোনেই থাকবে। এটি আর ফেরানো যাবে না।</string>
     <string name="account_deleted">আপনার অ্যাকাউন্ট ও ডেটা মুছে ফেলা হয়েছে।</string>
     <plurals name="streak_days">
-        <item quantity="one">🔥 টানা %d দিন</item>
-        <item quantity="other">🔥 টানা %d দিন</item>
+        <item quantity="one">🔥 টানা %1$d দিন</item>
+        <item quantity="other">🔥 টানা %1$d দিন</item>
     </plurals>
     <plurals name="streak_weeks">
-        <item quantity="one">🔥 টানা %d সপ্তাহ</item>
-        <item quantity="other">🔥 টানা %d সপ্তাহ</item>
+        <item quantity="one">🔥 টানা %1$d সপ্তাহ</item>
+        <item quantity="other">🔥 টানা %1$d সপ্তাহ</item>
     </plurals>
     <plurals name="streak_months">
-        <item quantity="one">🔥 টানা %d মাস</item>
-        <item quantity="other">🔥 টানা %d মাস</item>
+        <item quantity="one">🔥 টানা %1$d মাস</item>
+        <item quantity="other">🔥 টানা %1$d মাস</item>
     </plurals>
     <plurals name="n_days">
-        <item quantity="one">%d দিন</item>
-        <item quantity="other">%d দিন</item>
+        <item quantity="one">%1$d দিন</item>
+        <item quantity="other">%1$d দিন</item>
     </plurals>
     <plurals name="n_weeks">
-        <item quantity="one">%d সপ্তাহ</item>
-        <item quantity="other">%d সপ্তাহ</item>
+        <item quantity="one">%1$d সপ্তাহ</item>
+        <item quantity="other">%1$d সপ্তাহ</item>
     </plurals>
     <plurals name="n_months">
-        <item quantity="one">%d মাস</item>
-        <item quantity="other">%d মাস</item>
+        <item quantity="one">%1$d মাস</item>
+        <item quantity="other">%1$d মাস</item>
     </plurals>
     <plurals name="unit_days">
         <item quantity="one">দিন</item>
@@ -245,7 +245,7 @@
         <item quantity="other">মাস</item>
     </plurals>
     <string name="task_completed_title">কাজ সম্পন্ন ✓</string>
-    <string name="task_next">পরের কাজে যাওয়া হচ্ছে: %s</string>
+    <string name="task_next">পরের কাজে যাওয়া হচ্ছে: %1$s</string>
     <string name="task_all_done">আজকের কাজ শেষ 🤲</string>
     <string name="cat_kuran">কুরআন</string>
     <string name="dhikr_ihlas_title">সূরা ইখলাস</string>
@@ -263,27 +263,27 @@
     <string name="hatim_dialog_title">গ্রুপ খতম শুরু করুন</string>
     <string name="hatim_dialog_desc">মোট সংখ্যা গ্রুপের সদস্যদের মধ্যে ভাগ করা হয়। কেউ ভগ্নাংশ পায় না: অতিরিক্তগুলো একে একে সবার আগে যোগ দেওয়া সদস্যদের দেওয়া হয়, তাই ভাগের পার্থক্য সর্বোচ্চ ১।</string>
     <string name="hatim_total_label">মোট সংখ্যা</string>
-    <string name="hatim_known_count">প্রচলিত খতম সংখ্যা: %s</string>
+    <string name="hatim_known_count">প্রচলিত খতম সংখ্যা: %1$s</string>
     <string name="hatim_days_label">শেষ করার সময়</string>
-    <string name="hatim_preview">%d জনের মধ্যে ভাগ হবে</string>
+    <string name="hatim_preview">%1$d জনের মধ্যে ভাগ হবে</string>
     <string name="hatim_preview_part">%2$d × %1$s</string>
-    <string name="hatim_daily_need">সময়মতো শেষ করতে দৈনিক প্রায় %s</string>
+    <string name="hatim_daily_need">সময়মতো শেষ করতে দৈনিক প্রায় %1$s</string>
     <string name="hatim_progress">%2$s এর মধ্যে %1$s পড়া হয়েছে</string>
-    <string name="hatim_total_line">মোট %s</string>
-    <string name="hatim_my_share">আপনার ভাগ: %s</string>
+    <string name="hatim_total_line">মোট %1$s</string>
+    <string name="hatim_my_share">আপনার ভাগ: %1$s</string>
     <string name="hatim_no_share">আপনার এখনও কোনো ভাগ নেই; অ্যাডমিন পুনরায় ভাগ করলে আপনার ভাগ আসবে।</string>
-    <string name="hatim_share_label">খতমের ভাগ: %s</string>
+    <string name="hatim_share_label">খতমের ভাগ: %1$s</string>
     <string name="hatim_redistribute">পুনরায় ভাগ করুন</string>
     <string name="hatim_redistribute_confirm">বাকি %1$s আবার সেই %2$d জনের মধ্যে ভাগ হবে যারা নিজের ভাগ শেষ করেননি। যা পড়া হয়েছে তা থেকে যাবে।</string>
     <string name="hatim_redistributed">পুনরায় ভাগ করা হয়েছে।</string>
     <string name="hatim_edit_shares">ভাগ সম্পাদনা</string>
     <string name="hatim_shares_sum">মোট: %1$s / %2$s</string>
-    <string name="hatim_shares_mismatch">ভাগগুলোর যোগফল %s হতে হবে।</string>
+    <string name="hatim_shares_mismatch">ভাগগুলোর যোগফল %1$s হতে হবে।</string>
     <string name="hatim_shares_saved">ভাগ হালনাগাদ হয়েছে।</string>
     <string name="hatim_started">খতম শুরু হয়েছে; সবার কাছে ভাগ পাঠানো হয়েছে।</string>
     <string name="hatim_finished_title">খতম সম্পন্ন</string>
     <string name="hatim_finished_text">%1$s গ্রুপে %2$s খতম সম্পন্ন হয়েছে। আল্লাহ কবুল করুন।</string>
-    <string name="reminder_left_hatim">আপনার খতমের ভাগে %s বাকি</string>
+    <string name="reminder_left_hatim">আপনার খতমের ভাগে %1$s বাকি</string>
     <string name="hatim_personal_note">একবারের জন্য: প্রতিদিন শূন্য হয় না, মোট পূরণ না হওয়া পর্যন্ত জমতে থাকে।</string>
     <string name="menu_title">মেনু</string>
     <string name="menu_section_profile">প্রোফাইল</string>
@@ -299,7 +299,7 @@
     <string name="menu_feedback_desc">সমস্যা জানান, আইডিয়া দিন বা অনুরোধ করুন</string>
     <string name="menu_privacy">গোপনীয়তা নীতি</string>
     <string name="menu_section_account">অ্যাকাউন্ট</string>
-    <string name="menu_version">সংস্করণ %s</string>
+    <string name="menu_version">সংস্করণ %1$s</string>
     <string name="feedback_type_bug">সমস্যা</string>
     <string name="feedback_type_idea">আইডিয়া</string>
     <string name="feedback_type_request">অনুরোধ</string>
@@ -323,7 +323,7 @@
     <string name="dhikr_galib_desc">সূরা ইউসুফ (১২:২১) থেকে; আল্লাহর ওপর ভরসা ও কঠিন সময় পার হওয়ার জন্য, কারণ তাঁর সিদ্ধান্তই সবসময় বাস্তবায়িত হয়।</string>
     <string name="task_switch">বদলান</string>
     <string name="task_free_dhikr">মুক্ত জিকির</string>
-    <string name="hatim_suggested_count">প্রস্তাবিত সংখ্যা: %s (প্রচলিত কোনো খতম সংখ্যা নেই)</string>
+    <string name="hatim_suggested_count">প্রস্তাবিত সংখ্যা: %1$s (প্রচলিত কোনো খতম সংখ্যা নেই)</string>
     <string name="join_requested">আপনার অনুরোধ গ্রুপ অ্যাডমিনদের কাছে পাঠানো হয়েছে।</string>
     <string name="group_requests">যোগদানের অনুরোধ</string>
     <string name="group_request_was_kicked">এই ব্যক্তিকে আগে গ্রুপ থেকে বের করা হয়েছিল</string>
@@ -334,7 +334,7 @@
     <string name="group_join_approval">আমার অনুমোদনে</string>
     <string name="group_approval_desc">গ্রুপ থেকে বের করা কেউ আবার যোগ দিতে চাইলে সবসময় অনুমোদন লাগে।</string>
     <string name="group_privacy_info">গ্রুপ অ্যাডমিনদের সাথে শুধু আপনার নাম ও সম্পন্ন করেছেন কি না তা শেয়ার হয়। আপনি কতবার পড়েছেন কেউ দেখে না।</string>
-    <string name="feedback_email">অথবা ইমেইল করুন: %s</string>
+    <string name="feedback_email">অথবা ইমেইল করুন: %1$s</string>
     <string name="howto_6_t">খতম</string>
     <string name="howto_6_b">কাজ তৈরির সময় লক্ষ্যের শুরুতে “খতম” বিকল্পটি একবারের মোট সংখ্যা তৈরি করে যা প্রতিদিন শূন্য হয় না। গ্রুপে অ্যাডমিনরা “খতম শুরু করুন” দিয়ে মোট সংখ্যা সদস্যদের মধ্যে ন্যায্যভাবে ভাগ করেন; প্রত্যেকে নিজের ভাগ পড়েন।</string>
     <string name="theme_classic">ক্লাসিক</string>

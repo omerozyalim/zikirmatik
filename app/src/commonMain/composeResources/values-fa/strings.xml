@@ -116,7 +116,7 @@
     <string name="duration_custom_hint">عددی وارد کنید</string>
     <string name="task_section_reminder">یادآوری</string>
     <string name="task_reminder_desc">اگر به هدف نرسیده باشید، در این ساعت یادآوری می‌کنیم.</string>
-    <string name="task_reminder_time">ساعت: %s</string>
+    <string name="task_reminder_time">ساعت: %1$s</string>
     <string name="task_pick_time">انتخاب ساعت</string>
     <string name="task_ok">باشه</string>
     <string name="task_start">شروع</string>
@@ -124,9 +124,9 @@
     <string name="task_progress_today">امروز: %1$s / %2$s</string>
     <string name="task_progress_week">این هفته: %1$s / %2$s</string>
     <string name="task_progress_month">این ماه: %1$s / %2$s</string>
-    <string name="task_target_daily">هر روز %s</string>
-    <string name="task_target_weekly">هفته‌ای %s</string>
-    <string name="task_target_monthly">ماهی %s</string>
+    <string name="task_target_daily">هر روز %1$s</string>
+    <string name="task_target_weekly">هفته‌ای %1$s</string>
+    <string name="task_target_monthly">ماهی %1$s</string>
     <string name="task_day_of">روز %1$d از %2$d</string>
     <string name="task_week_of">هفته %1$d از %2$d</string>
     <string name="task_month_of">ماه %1$d از %2$d</string>
@@ -137,12 +137,12 @@
     <string name="task_delete_msg">این وظیفه و سابقه‌اش حذف می‌شود.</string>
     <string name="task_finished_section">وظایف پایان‌یافته</string>
     <string name="task_finished_summary">انجام‌شده: %1$d از %2$d</string>
-    <string name="task_active_banner">وظیفه: %s</string>
+    <string name="task_active_banner">وظیفه: %1$s</string>
     <string name="task_exit_cd">خروج از وظیفه</string>
     <string name="reminder_channel">یادآوری‌های ذکر</string>
-    <string name="reminder_left_daily">%s تا هدف امروز مانده 🤲</string>
-    <string name="reminder_left_weekly">%s تا هدف این هفته مانده 🤲</string>
-    <string name="reminder_left_monthly">%s تا هدف این ماه مانده 🤲</string>
+    <string name="reminder_left_daily">%1$s تا هدف امروز مانده 🤲</string>
+    <string name="reminder_left_weekly">%1$s تا هدف این هفته مانده 🤲</string>
+    <string name="reminder_left_monthly">%1$s تا هدف این ماه مانده 🤲</string>
     <string name="nav_groups">گروه‌ها</string>
     <string name="groups_title">گروه‌های من</string>
     <string name="groups_subtitle">همراه دوستان یا استادتان ذکر بگویید.</string>
@@ -151,11 +151,11 @@
     <string name="groups_empty">هنوز در هیچ گروهی نیستید. گروهی بسازید یا با کدی که گرفته‌اید بپیوندید.</string>
     <string name="group_name_label">نام گروه</string>
     <string name="group_name_hint">مثلاً: حلقه جمعه</string>
-    <string name="group_total">مجموع گروه: %s</string>
+    <string name="group_total">مجموع گروه: %1$s</string>
     <string name="group_total_caption">با هم در این گروه گفته شد</string>
     <string name="group_done_count">%1$d از %2$d نفر انجام دادند</string>
     <string name="group_owner_me">شما این گروه را ساختید</string>
-    <string name="group_owner">سازنده: %s</string>
+    <string name="group_owner">سازنده: %1$s</string>
     <string name="group_members">اعضا</string>
     <string name="group_you">(شما)</string>
     <string name="group_code_label">کد دعوت</string>
@@ -206,33 +206,33 @@
     <string name="home_welcome_button">دیدن اذکار</string>
     <string name="group_rename">تغییر نام گروه</string>
     <string name="group_kick">حذف از گروه</string>
-    <string name="group_kick_confirm">%s از گروه حذف شود؟</string>
+    <string name="group_kick_confirm">%1$s از گروه حذف شود؟</string>
     <string name="account_delete">حذف حساب و داده‌هایم</string>
     <string name="account_delete_confirm">نام شما، گروه‌هایی که ساخته‌اید و عضویت‌هایتان از سرور ما حذف می‌شود. وظایف شخصی روی همین گوشی می‌ماند. این کار برگشت‌پذیر نیست.</string>
     <string name="account_deleted">حساب و داده‌های شما حذف شد.</string>
     <plurals name="streak_days">
-        <item quantity="one">🔥 %d روز پیاپی</item>
-        <item quantity="other">🔥 %d روز پیاپی</item>
+        <item quantity="one">🔥 %1$d روز پیاپی</item>
+        <item quantity="other">🔥 %1$d روز پیاپی</item>
     </plurals>
     <plurals name="streak_weeks">
-        <item quantity="one">🔥 %d هفته پیاپی</item>
-        <item quantity="other">🔥 %d هفته پیاپی</item>
+        <item quantity="one">🔥 %1$d هفته پیاپی</item>
+        <item quantity="other">🔥 %1$d هفته پیاپی</item>
     </plurals>
     <plurals name="streak_months">
-        <item quantity="one">🔥 %d ماه پیاپی</item>
-        <item quantity="other">🔥 %d ماه پیاپی</item>
+        <item quantity="one">🔥 %1$d ماه پیاپی</item>
+        <item quantity="other">🔥 %1$d ماه پیاپی</item>
     </plurals>
     <plurals name="n_days">
-        <item quantity="one">%d روز</item>
-        <item quantity="other">%d روز</item>
+        <item quantity="one">%1$d روز</item>
+        <item quantity="other">%1$d روز</item>
     </plurals>
     <plurals name="n_weeks">
-        <item quantity="one">%d هفته</item>
-        <item quantity="other">%d هفته</item>
+        <item quantity="one">%1$d هفته</item>
+        <item quantity="other">%1$d هفته</item>
     </plurals>
     <plurals name="n_months">
-        <item quantity="one">%d ماه</item>
-        <item quantity="other">%d ماه</item>
+        <item quantity="one">%1$d ماه</item>
+        <item quantity="other">%1$d ماه</item>
     </plurals>
     <plurals name="unit_days">
         <item quantity="one">روز</item>
@@ -247,7 +247,7 @@
         <item quantity="other">ماه</item>
     </plurals>
     <string name="task_completed_title">وظیفه انجام شد ✓</string>
-    <string name="task_next">رفتن به وظیفه بعدی: %s</string>
+    <string name="task_next">رفتن به وظیفه بعدی: %1$s</string>
     <string name="task_all_done">وظایف امروز انجام شد 🤲</string>
     <string name="cat_kuran">قرآن</string>
     <string name="dhikr_ihlas_title">سوره اخلاص</string>
@@ -267,27 +267,27 @@
     <string name="hatim_dialog_title">شروع ختم گروهی</string>
     <string name="hatim_dialog_desc">عدد کل میان اعضای گروه تقسیم می‌شود. به کسی کسر نمی‌رسد: باقی‌مانده یکی‌یکی به نخستین اعضا داده می‌شود، پس تفاوت سهم‌ها حداکثر ۱ است.</string>
     <string name="hatim_total_label">عدد کل</string>
-    <string name="hatim_known_count">عدد ختم شناخته‌شده: %s</string>
+    <string name="hatim_known_count">عدد ختم شناخته‌شده: %1$s</string>
     <string name="hatim_days_label">مدت پایان</string>
-    <string name="hatim_preview">میان %d نفر تقسیم می‌شود</string>
+    <string name="hatim_preview">میان %1$d نفر تقسیم می‌شود</string>
     <string name="hatim_preview_part">%2$d × %1$s</string>
-    <string name="hatim_daily_need">برای پایان به‌موقع روزانه حدود %s</string>
+    <string name="hatim_daily_need">برای پایان به‌موقع روزانه حدود %1$s</string>
     <string name="hatim_progress">%1$s از %2$s خوانده شد</string>
-    <string name="hatim_total_line">مجموع %s</string>
-    <string name="hatim_my_share">سهم شما: %s</string>
+    <string name="hatim_total_line">مجموع %1$s</string>
+    <string name="hatim_my_share">سهم شما: %1$s</string>
     <string name="hatim_no_share">هنوز سهمی ندارید؛ وقتی مدیر دوباره تقسیم کند سهم شما می‌رسد.</string>
-    <string name="hatim_share_label">سهم ختم: %s</string>
+    <string name="hatim_share_label">سهم ختم: %1$s</string>
     <string name="hatim_redistribute">تقسیم دوباره</string>
     <string name="hatim_redistribute_confirm">%1$s باقی‌مانده دوباره میان %2$d نفری که سهم خود را تمام نکرده‌اند تقسیم می‌شود. آنچه خوانده شده حفظ می‌شود.</string>
     <string name="hatim_redistributed">دوباره تقسیم شد.</string>
     <string name="hatim_edit_shares">ویرایش سهم‌ها</string>
     <string name="hatim_shares_sum">مجموع: %1$s / %2$s</string>
-    <string name="hatim_shares_mismatch">مجموع سهم‌ها باید %s باشد.</string>
+    <string name="hatim_shares_mismatch">مجموع سهم‌ها باید %1$s باشد.</string>
     <string name="hatim_shares_saved">سهم‌ها به‌روز شد.</string>
     <string name="hatim_started">ختم شروع شد و سهم‌ها برای همه فرستاده شد.</string>
     <string name="hatim_finished_title">ختم کامل شد</string>
     <string name="hatim_finished_text">ختم %2$s در گروه %1$s کامل شد. خداوند قبول کند.</string>
-    <string name="reminder_left_hatim">%s از سهم ختم شما مانده است</string>
+    <string name="reminder_left_hatim">%1$s از سهم ختم شما مانده است</string>
     <string name="hatim_personal_note">یک‌باره: هر روز صفر نمی‌شود و تا رسیدن به عدد کل جمع می‌شود.</string>
     <string name="menu_title">منو</string>
     <string name="menu_section_profile">نمایه</string>
@@ -303,7 +303,7 @@
     <string name="menu_feedback_desc">گزارش مشکل، پیشنهاد ایده یا ثبت درخواست</string>
     <string name="menu_privacy">سیاست حریم خصوصی</string>
     <string name="menu_section_account">حساب</string>
-    <string name="menu_version">نسخه %s</string>
+    <string name="menu_version">نسخه %1$s</string>
     <string name="feedback_type_bug">مشکل</string>
     <string name="feedback_type_idea">ایده</string>
     <string name="feedback_type_request">درخواست</string>
@@ -327,7 +327,7 @@
     <string name="dhikr_galib_desc">از سوره یوسف (۱۲:۲۱)؛ برای توکل بر خدا و گذر از سختی‌ها، که فرمان او همیشه چیره است.</string>
     <string name="task_switch">تغییر</string>
     <string name="task_free_dhikr">ذکر آزاد</string>
-    <string name="hatim_suggested_count">عدد پیشنهادی: %s (عدد ختم مشخصی ندارد)</string>
+    <string name="hatim_suggested_count">عدد پیشنهادی: %1$s (عدد ختم مشخصی ندارد)</string>
     <string name="join_requested">درخواست شما برای مدیران گروه فرستاده شد.</string>
     <string name="group_requests">درخواست‌های عضویت</string>
     <string name="group_request_was_kicked">این شخص قبلاً از گروه حذف شده بود</string>
@@ -338,7 +338,7 @@
     <string name="group_join_approval">با تأیید من</string>
     <string name="group_approval_desc">کسی که از گروه حذف شده برای بازگشت همیشه به تأیید نیاز دارد.</string>
     <string name="group_privacy_info">فقط نام شما و اینکه تمام کرده‌اید یا نه با مدیران گروه به اشتراک گذاشته می‌شود. هیچ‌کس نمی‌بیند چند بار ذکر گفته‌اید.</string>
-    <string name="feedback_email">یا ایمیل بزنید: %s</string>
+    <string name="feedback_email">یا ایمیل بزنید: %1$s</string>
     <string name="howto_6_t">ختم</string>
     <string name="howto_6_b">هنگام ساخت کار، گزینهٔ «ختم» در ابتدای هدف‌ها یک عدد کل یک‌باره می‌سازد که هر روز صفر نمی‌شود. در گروه‌ها مدیران با «شروع ختم» عدد کل را عادلانه میان اعضا تقسیم می‌کنند؛ هر کس سهم خود را می‌خواند.</string>
     <string name="theme_classic">کلاسیک</string>

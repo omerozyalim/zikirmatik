@@ -1,6 +1,8 @@
 package com.example.counter.ui
 
+import com.example.counter.QuranFont
 import com.example.counter.platform.formatNumber
+import com.example.counter.platform.isIosPlatform
 
 import com.example.counter.res.Res
 import com.example.counter.res.*
@@ -128,6 +130,7 @@ private fun WelcomeCard(onOpenList: () -> Unit) {
             Text(
                 text = "سُبْحَانَ اللّٰهِ",
                 style = TextStyle(textDirection = TextDirection.Rtl),
+                fontFamily = if (isIosPlatform) QuranFont else null,
                 fontSize = 34.sp,
                 lineHeight = 54.sp,
                 color = TextPrimary,
