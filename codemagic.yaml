@@ -10,6 +10,20 @@ workflows:
     environment:
       xcode: 16.2
       java: 17
+    cache:
+      cache_paths:
+        - $HOME/.gradle/caches
+        - $HOME/.gradle/wrapper
+        - $HOME/.konan
+        - $CM_BUILD_DIR/build
+        - $CM_BUILD_DIR/app/build
+    triggering:
+      events:
+        - push
+      branch_patterns:
+        - pattern: ios
+          include: true
+          source: true
     scripts:
       - name: Gradle izinleri
         script: chmod +x ./gradlew
