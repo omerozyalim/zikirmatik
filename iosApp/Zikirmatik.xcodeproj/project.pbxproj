@@ -142,7 +142,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "cd \"$SRCROOT/..\"\necho ENVTANI; env | grep -E '^(BUILT_PRODUCTS_DIR|CONTENTS_FOLDER_PATH|ARCHS|PLATFORM_NAME|SDK_NAME|CONFIGURATION|TARGET_BUILD_DIR)=' | sed 's/^/ENVTANI /'\n./gradlew :app:embedAndSignAppleFrameworkForXcode --stacktrace\n";
+			shellScript = "cd \"$SRCROOT/..\"\necho \"ENVTANI ISIMLER: $(env | cut -d= -f1 | grep -E 'SDK|PLATFORM|CONFIG|ARCH|BUILT|CONTENTS' | sort | tr '\\n' ' ')\"\nif [ -z \"$SDK_NAME\" ]; then export SDK_NAME=iphonesimulator; fi\nif [ -z \"$PLATFORM_NAME\" ]; then export PLATFORM_NAME=\"${SDK_NAME%%[0-9.]*}\"; fi\nif [ -z \"$CONFIGURATION\" ]; then export CONFIGURATION=Debug; fi\necho \"ENVTANI KULLANILAN: SDK=$SDK_NAME PLATFORM=$PLATFORM_NAME CONFIG=$CONFIGURATION\"\n./gradlew :app:embedAndSignAppleFrameworkForXcode --stacktrace\n";
 		};
 /* End PBXShellScriptBuildPhase section */
 
