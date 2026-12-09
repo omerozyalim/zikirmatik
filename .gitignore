@@ -44,3 +44,8 @@ ses-kaynak/
 iosApp/build/
 iosApp/*.xcodeproj/project.xcworkspace/xcuserdata/
 iosApp/*.xcodeproj/xcuserdata/
+
+# iPhone imza anahtari: ASLA GitHub a gitmesin
+ios-anahtar/
+*.pem
+ios_distribution_private_key*
