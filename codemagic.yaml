@@ -73,6 +73,11 @@ workflows:
         bundle_identifier: co.appvia.zikirmatik
       xcode: 16.2
       java: 17
+    cache:
+      cache_paths:
+        - $HOME/.gradle/caches
+        - $HOME/.gradle/wrapper
+        - $HOME/.konan
     scripts:
       - name: Gradle izinleri
         script: chmod +x ./gradlew
