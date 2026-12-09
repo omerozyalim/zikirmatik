@@ -24,6 +24,7 @@ expect object Cloud {
 
     // Kullanıcı
     fun userName(): String?
+    fun userEmail(): String?
     suspend fun renameUser(name: String)
     suspend fun deleteAccount()
 

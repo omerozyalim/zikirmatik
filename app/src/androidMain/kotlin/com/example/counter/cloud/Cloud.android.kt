@@ -24,6 +24,7 @@ actual object Cloud {
     actual fun onAccountDeleted() = AuthRepository.onAccountDeleted()
 
     actual fun userName(): String? = GroupRepository.userName()
+    actual fun userEmail(): String? = com.google.firebase.auth.FirebaseAuth.getInstance().currentUser?.email
     actual suspend fun renameUser(name: String) = GroupRepository.renameUser(name)
     actual suspend fun deleteAccount() = GroupRepository.deleteAccount()
 

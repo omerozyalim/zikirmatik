@@ -15,8 +15,6 @@ import com.example.counter.platform.formatTime
 import com.example.counter.res.Res
 import com.example.counter.res.*
 
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement

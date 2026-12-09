@@ -21,6 +21,7 @@ actual object Cloud {
     actual fun onAccountDeleted() {}
 
     actual fun userName(): String? = null
+    actual fun userEmail(): String? = null
     actual suspend fun renameUser(name: String) {}
     actual suspend fun deleteAccount() {}
 

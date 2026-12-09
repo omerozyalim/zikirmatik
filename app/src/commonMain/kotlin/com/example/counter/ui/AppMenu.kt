@@ -640,7 +640,7 @@ private fun FeedbackDialog(onDismiss: () -> Unit, onSend: (type: String, text: S
     var type by remember { mutableStateOf("bug") }
     var text by remember { mutableStateOf("") }
     var email by remember { mutableStateOf("") }
-    val accountEmail = com.google.firebase.auth.FirebaseAuth.getInstance().currentUser?.email
+    val accountEmail = Cloud.userEmail()
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(Res.string.menu_feedback), color = TextPrimary, fontWeight = FontWeight.Bold) },

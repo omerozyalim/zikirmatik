@@ -1,3 +1,5 @@
+@file:OptIn(kotlinx.cinterop.ExperimentalForeignApi::class, kotlin.experimental.ExperimentalObjCName::class)
+
 package com.example.counter.audio
 
 import androidx.compose.runtime.Composable
@@ -34,11 +36,13 @@ actual class ArabicSpeaker {
         private set
 
     private val speechDelegate = object : NSObject(), AVSpeechSynthesizerDelegateProtocol {
+        @kotlin.native.ObjCSignatureOverride
         override fun speechSynthesizer(
             synthesizer: AVSpeechSynthesizer,
             didFinishSpeechUtterance: AVSpeechUtterance
         ) { isSpeaking = false }
 
+        @kotlin.native.ObjCSignatureOverride
         override fun speechSynthesizer(
             synthesizer: AVSpeechSynthesizer,
             didCancelSpeechUtterance: AVSpeechUtterance
