@@ -68,10 +68,9 @@ workflows:
     integrations:
       app_store_connect: Codemagic
     environment:
-      groups:
-        - code-signing
-      vars:
-        BUNDLE_ID: co.appvia.zikirmatik
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: co.appvia.zikirmatik
       xcode: 16.2
       java: 17
     cache:
@@ -84,15 +83,6 @@ workflows:
         script: chmod +x ./gradlew
       - name: Kotlin cercevesini derle
         script: ./gradlew :app:linkReleaseFrameworkIosArm64 --no-daemon
-      - name: Anahtar zinciri
-        script: keychain initialize
-      - name: Imza dosyalarini Apple'dan al/olustur
-        script: |
-          app-store-connect fetch-signing-files "$BUNDLE_ID" \
-            --type IOS_APP_STORE \
-            --create
-      - name: Sertifikayi ekle
-        script: keychain add-certificates
       - name: Imza profillerini kullan
         script: xcode-project use-profiles
       - name: Surum numarasi
