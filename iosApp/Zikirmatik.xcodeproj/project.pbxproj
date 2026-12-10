@@ -10,6 +10,9 @@
 		A10000110000000000000010 /* iOSApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000010000000000000010 /* iOSApp.swift */; };
 		A10000120000000000000020 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A10000020000000000000020 /* Assets.xcassets */; };
 		A10000130000000000000030 /* ses in Resources */ = {isa = PBXBuildFile; fileRef = A10000030000000000000030 /* ses */; };
+		A10000140000000000000040 /* FirebaseCore in Frameworks */ = {isa = PBXBuildFile; productRef = A10000900000000000000010 /* FirebaseCore */; };
+		A10000150000000000000050 /* FirebaseAuth in Frameworks */ = {isa = PBXBuildFile; productRef = A10000900000000000000020 /* FirebaseAuth */; };
+		A10000160000000000000060 /* FirebaseFirestore in Frameworks */ = {isa = PBXBuildFile; productRef = A10000900000000000000030 /* FirebaseFirestore */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -25,6 +28,9 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				A10000140000000000000040 /* FirebaseCore in Frameworks */,
+				A10000150000000000000050 /* FirebaseAuth in Frameworks */,
+				A10000160000000000000060 /* FirebaseFirestore in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -75,6 +81,11 @@
 			dependencies = (
 			);
 			name = Zikirmatik;
+			packageProductDependencies = (
+				A10000900000000000000010 /* FirebaseCore */,
+				A10000900000000000000020 /* FirebaseAuth */,
+				A10000900000000000000030 /* FirebaseFirestore */,
+			);
 			productName = Zikirmatik;
 			productReference = A10000050000000000000050 /* Zikirmatik.app */;
 			productType = "com.apple.product-type.application";
@@ -103,6 +114,9 @@
 				Base,
 			);
 			mainGroup = A10000300000000000000010;
+			packageReferences = (
+				A10000910000000000000010 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */,
+			);
 			productRefGroup = A10000320000000000000030 /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
@@ -156,6 +170,35 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		A10000910000000000000010 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/firebase/firebase-ios-sdk";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 11.0.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		A10000900000000000000010 /* FirebaseCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A10000910000000000000010 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseCore;
+		};
+		A10000900000000000000020 /* FirebaseAuth */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A10000910000000000000010 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseAuth;
+		};
+		A10000900000000000000030 /* FirebaseFirestore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A10000910000000000000010 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseFirestore;
+		};
+/* End XCSwiftPackageProductDependency section */
 
 /* Begin XCBuildConfiguration section */
 		A10000800000000000000010 /* Debug */ = {
@@ -211,6 +254,10 @@
 					"$(SRCROOT)/../app/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)",
 				);
 				GENERATE_INFOPLIST_FILE = NO;
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-ObjC",
+				);
 				INFOPLIST_FILE = Zikirmatik/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -237,6 +284,10 @@
 					"$(SRCROOT)/../app/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)",
 				);
 				GENERATE_INFOPLIST_FILE = NO;
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-ObjC",
+				);
 				INFOPLIST_FILE = Zikirmatik/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",

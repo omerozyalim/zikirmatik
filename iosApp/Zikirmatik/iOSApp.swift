@@ -1,5 +1,6 @@
 import SwiftUI
 import ComposeApp
+import FirebaseCore
 
 /// Uygulamanın iPhone tarafı: ekranı Kotlin tarafındaki Compose arayüzü çizer.
 struct ComposeView: UIViewControllerRepresentable {
@@ -47,6 +48,13 @@ struct RootView: View {
 
 @main
 struct ZikirmatikApp: App {
+    init() {
+        // Firebase yapılandırma dosyası pakette varsa başlat (grup/hesap özellikleri için)
+        if Bundle.main.path(forResource: "GoogleService-Info", ofType: "plist") != nil {
+            FirebaseApp.configure()
+        }
+    }
+
     var body: some Scene {
         WindowGroup {
             RootView()
