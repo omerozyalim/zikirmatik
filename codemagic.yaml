@@ -51,7 +51,7 @@ workflows:
             ONLY_ACTIVE_ARCH=YES \
             build > xcode-out.txt 2>&1 || {
               echo "=========== XCODE HATA OZETI ==========="
-              grep -E "ENVTANI|error:|Caused by|What went wrong|Exception" -A3 xcode-out.txt | cut -c1-300 | head -100
+              grep -E " error:|ENVTANI|Caused by|What went wrong" -A2 xcode-out.txt | grep -v "RegisterExecutionPolicy" | cut -c1-300 | head -60
               echo "=========== XCODE LOG SONU ==========="
               tail -15 xcode-out.txt | cut -c1-300
               exit 1
