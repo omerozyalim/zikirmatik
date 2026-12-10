@@ -48,7 +48,7 @@ class MainActivity : ComponentActivity() {
         // Ağır işler ilk ekran çizildikten sonra: açılış (splash) kısa sürsün
         lifecycleScope.launch {
             delay(250)
-            com.example.counter.group.GroupRepository.init(this@MainActivity)
+            com.example.counter.group.GroupRepository.init()
             com.example.counter.inbox.AnnouncementRepository.init()
             com.example.counter.share.InviteAndroid.checkInstallReferrer(applicationContext)
             com.example.counter.inbox.AnnouncementRepository.refresh()

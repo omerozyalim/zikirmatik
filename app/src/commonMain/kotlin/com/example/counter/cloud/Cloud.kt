@@ -14,6 +14,9 @@ expect object Cloud {
     /** Bu platformda gruplar/hesap var mı. */
     val available: Boolean
 
+    /** Gruplar sekmesi bu platformda hazır mı (giriş/duyuru hazır olsa bile gruplar sonra gelebilir). */
+    val groupsAvailable: Boolean
+
     // Hesap
     val choiceDone: MutableState<Boolean>
     val showLogin: MutableState<Boolean>

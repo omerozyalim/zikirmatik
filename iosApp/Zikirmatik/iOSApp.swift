@@ -52,6 +52,8 @@ struct ZikirmatikApp: App {
         // Firebase yapılandırma dosyası pakette varsa başlat (grup/hesap özellikleri için)
         if Bundle.main.path(forResource: "GoogleService-Info", ofType: "plist") != nil {
             FirebaseApp.configure()
+            // Kotlin tarafı Firestore ve hesap işleri için bu köprüyü kullanır
+            IosBridge.shared.impl = FirebaseBridgeImpl()
         }
     }
 

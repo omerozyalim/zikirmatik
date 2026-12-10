@@ -2,43 +2,68 @@ package com.example.counter.cloud
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
+import com.example.counter.group.GroupRepository
+import com.example.counter.inbox.AnnouncementRepository
+import com.example.counter.platform.currentLanguage
 import com.example.counter.tasks.DhikrTask
+import com.example.counter.ui.GroupsScreen
+import com.example.counter.ui.InboxScreen
+import platform.UIKit.UIDevice
 
-/**
- * iPhone'un ilk sürümünde gruplar, hesapla giriş ve duyurular yok.
- * Uygulama misafir olarak açılır; bu işlevlerin hiçbiri çağrılmaz.
- */
+/** iPhone: gruplar, hesapla giriş (Apple / e-posta / misafir) ve duyurular. */
 actual object Cloud {
-    actual val available: Boolean = false
+    actual val available: Boolean = true
+    actual val groupsAvailable: Boolean = true
 
-    actual val choiceDone: MutableState<Boolean> = mutableStateOf(true)
-    actual val showLogin: MutableState<Boolean> = mutableStateOf(false)
-    actual val isGuest: MutableState<Boolean> = mutableStateOf(true)
-    actual val accountLabel: MutableState<String?> = mutableStateOf(null)
-    actual suspend fun signOut() {}
-    actual fun onAccountDeleted() {}
+    actual val choiceDone: MutableState<Boolean> get() = IosAuth.choiceDone
+    actual val showLogin: MutableState<Boolean> get() = IosAuth.showLogin
+    actual val isGuest: MutableState<Boolean> get() = IosAuth.isGuest
+    actual val accountLabel: MutableState<String?> get() = IosAuth.accountLabel
+    actual suspend fun signOut() = IosAuth.signOut()
+    actual fun onAccountDeleted() = IosAuth.onAccountDeleted()
 
-    actual fun userName(): String? = null
-    actual fun userEmail(): String? = null
-    actual suspend fun renameUser(name: String) {}
-    actual suspend fun deleteAccount() {}
+    actual fun userName(): String? = GroupRepository.userName()
+    actual fun userEmail(): String? = IosAuth.userEmail()
+    actual suspend fun renameUser(name: String) = GroupRepository.renameUser(name)
+    actual suspend fun deleteAccount() = GroupRepository.deleteAccount()
 
-    actual fun groupName(groupId: String): String? = null
-    actual fun onLocalProgress(groupId: String, groupTaskId: String?, delta: Int, completedPeriod: Int?) {}
-    actual fun flushAll() {}
+    actual fun groupName(groupId: String): String? = GroupRepository.groups[groupId]?.name
+
+    actual fun onLocalProgress(groupId: String, groupTaskId: String?, delta: Int, completedPeriod: Int?) =
+        GroupRepository.onLocalProgress(groupId, groupTaskId, delta, completedPeriod)
+
+    actual fun flushAll() = GroupRepository.flushAll()
 
     actual suspend fun sendFeedback(
         type: String, text: String, name: String?, appVersion: String, email: String?
-    ) {}
+    ) {
+        val uid = FbAuth.ensureSignedIn()
+        val mail = (email?.trim()?.takeIf { it.contains("@") } ?: IosAuth.userEmail())?.take(254)
+        val id = (1..20).map { "abcdefghijklmnopqrstuvwxyz0123456789".random() }.joinToString("")
+        val device = UIDevice.currentDevice
+        Fs.set(
+            "feedback/$id",
+            mapOf(
+                "email" to (mail ?: ""),
+                "type" to type,
+                "text" to text.trim().take(2000),
+                "uid" to uid,
+                "name" to (name ?: ""),
+                "appVersion" to appVersion,
+                "lang" to currentLanguage(),
+                "device" to "${device.model} (iOS ${device.systemVersion})",
+                "createdAt" to FsValue.serverTimestamp()
+            )
+        )
+    }
 
-    actual val inboxOpen: MutableState<Boolean> = mutableStateOf(false)
-    actual val unreadCount: Int = 0
+    actual val inboxOpen: MutableState<Boolean> get() = AnnouncementRepository.inboxOpen
+    actual val unreadCount: Int get() = AnnouncementRepository.unread.value
 }
 
 @Composable
-actual fun LoginGate(fromMenu: Boolean, onClose: () -> Unit) {}
+actual fun LoginGate(fromMenu: Boolean, onClose: () -> Unit) = IosLoginScreen(fromMenu = fromMenu, onClose = onClose)
 
 @Composable
 actual fun GroupsPage(
@@ -47,7 +72,13 @@ actual fun GroupsPage(
     incomingCode: String?,
     onIncomingHandled: () -> Unit,
     onStartTask: (DhikrTask) -> Unit
-) {}
+) = GroupsScreen(
+    modifier = modifier,
+    onOpenMenu = onOpenMenu,
+    incomingCode = incomingCode,
+    onIncomingHandled = onIncomingHandled,
+    onStartTask = onStartTask
+)
 
 @Composable
-actual fun InboxSheet(onClose: () -> Unit) {}
+actual fun InboxSheet(onClose: () -> Unit) = InboxScreen(onClose = onClose)

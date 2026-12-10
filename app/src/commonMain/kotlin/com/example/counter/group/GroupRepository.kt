@@ -1,30 +1,27 @@
 package com.example.counter.group
 
-import com.example.counter.platform.today
-
-import android.content.Context
-
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateMapOf
+import com.example.counter.cloud.FbAuth
+import com.example.counter.cloud.Fs
+import com.example.counter.cloud.FsDoc
+import com.example.counter.cloud.FsHandle
+import com.example.counter.cloud.FsOp
+import com.example.counter.cloud.FsValue
+import com.example.counter.cloud.notifyHatimFinished
+import com.example.counter.platform.Prefs
+import com.example.counter.platform.today
 import com.example.counter.tasks.DhikrTask
 import com.example.counter.tasks.TaskPeriod
 import com.example.counter.tasks.TaskRepository
-import com.example.counter.tasks.ReminderScheduler
-import com.example.counter.tasks.showHatimFinished
-import com.google.firebase.auth.FirebaseAuth
-import com.google.firebase.firestore.DocumentSnapshot
-import com.google.firebase.firestore.FieldValue
-import com.google.firebase.firestore.FirebaseFirestore
-import com.google.firebase.firestore.ListenerRegistration
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
-import kotlinx.coroutines.tasks.await
 
 /** Grubun içindeki bir zikir (ör. Kelime-i Tevhid, Salât-ı Münciye). */
 data class GroupTask(
@@ -106,7 +103,7 @@ data class GroupMember(val uid: String, val name: String, val done: Map<String, 
 }
 
 /**
- * Gruplar: Firebase Firestore.
+ * Gruplar: Firebase Firestore (Android ve iPhone'da aynı kod, [Fs] katmanı üzerinden).
  *  groups/{id}                 → name, ownerId, ownerName, code
  *  groups/{id}/tasks/{taskId}  → zikir ayarları + totalCount (grubun o zikirdeki toplamı)
  *  groups/{id}/members/{uid}   → name, joinedAt, done {taskId: dönem}
@@ -121,20 +118,19 @@ object GroupRepository {
     /** Sunucu kuralı tek yazımda en fazla bu kadar artışa izin verir. */
     private const val MAX_INCREMENT = 2000L
     private const val CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
+    private const val ID_CHARS = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
 
-    private val db by lazy { FirebaseFirestore.getInstance() }
-    private val auth by lazy { FirebaseAuth.getInstance() }
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
-    private lateinit var appContext: Context
+    private var ready = false
 
     /** Ekranların izlediği canlı veriler. */
     val groups = mutableStateMapOf<String, GroupInfo>()
     val groupTasks = mutableStateMapOf<String, List<GroupTask>>()
     val joinedIds = mutableStateListOf<String>()
-    private val listeners = mutableMapOf<String, List<ListenerRegistration>>()
+    private val listeners = mutableMapOf<String, List<FsHandle>>()
 
-    fun init(context: Context) {
-        appContext = context.applicationContext
+    fun init() {
+        ready = true
         joinedIds.clear(); joinedIds.addAll(joinedGroupIds())
         scope.launch {
             runCatching { ensureSignedIn() }
@@ -144,36 +140,28 @@ object GroupRepository {
     }
 
     // ---- Kullanıcı ----
-    fun userName(): String? =
-        appContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY_NAME, null)
+    fun userName(): String? = Prefs.getString(PREFS, KEY_NAME)
 
     fun setUserName(name: String) {
-        appContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(KEY_NAME, name.trim()).apply()
+        Prefs.putString(PREFS, KEY_NAME, name.trim())
         syncUserDoc()
     }
 
     /** Adı değiştirir; üye olunan gruplardaki görünen ad da güncellenir. */
     suspend fun renameUser(name: String) {
         setUserName(name)
-        val me = auth.currentUser?.uid ?: return
+        val me = FbAuth.uid ?: return
         joinedIds.toList().forEach { gid ->
-            runCatching {
-                db.collection("groups").document(gid).collection("members").document(me)
-                    .update("name", name.trim()).await()
-            }
+            runCatching { Fs.update("groups/$gid/members/$me", mapOf("name" to name.trim())) }
         }
     }
 
-    val uid: String? get() = auth.currentUser?.uid
+    val uid: String? get() = FbAuth.uid
 
-    suspend fun ensureSignedIn(): String {
-        auth.currentUser?.let { return it.uid }
-        return auth.signInAnonymously().await().user!!.uid
-    }
+    suspend fun ensureSignedIn(): String = FbAuth.ensureSignedIn()
 
     private fun joinedGroupIds(): List<String> =
-        appContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-            .getString(KEY_GROUPS, "")!!.split(",").filter { it.isNotBlank() }
+        (Prefs.getString(PREFS, KEY_GROUPS) ?: "").split(",").filter { it.isNotBlank() }
 
     private fun addJoined(id: String) {
         if (id !in joinedIds) joinedIds.add(id)
@@ -182,41 +170,36 @@ object GroupRepository {
     }
 
     private fun saveJoined() {
-        appContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
-            .putString(KEY_GROUPS, joinedIds.distinct().joinToString(",")).apply()
+        Prefs.putString(PREFS, KEY_GROUPS, joinedIds.distinct().joinToString(","))
         syncUserDoc()
     }
 
-    // ---- Hesap (Google / e-posta) ----
+    // ---- Hesap (Google / Apple / e-posta) ----
     /** Hesaplı kullanıcının adı ve grup listesi sunucuda da durur; telefon değişince geri gelir. Misafirde yazılmaz. */
     /** Telefondaki kayıtlar silinirken hesaptaki liste boşaltılmasın. */
     private var syncPaused = false
 
     private fun syncUserDoc() {
-        if (syncPaused) return
-        val user = auth.currentUser ?: return
-        if (user.isAnonymous || !::appContext.isInitialized) return
-        db.collection("users").document(user.uid).set(
-            mapOf(
-                "name" to userName().orEmpty().take(30),
-                "groups" to joinedIds.distinct().take(200)
-            )
+        if (syncPaused || !ready) return
+        val me = FbAuth.uid ?: return
+        if (FbAuth.isAnonymous) return
+        val data = mapOf(
+            "name" to userName().orEmpty().take(30),
+            "groups" to joinedIds.distinct().take(200)
         )
+        scope.launch { runCatching { Fs.set("users/$me", data) } }
     }
 
     /** Hesapla giriş yapılınca: hesaptaki gruplar (hâlâ üyeyse) bu telefona gelir, liste birleştirilip kaydedilir. */
     suspend fun onAccountReady() {
-        if (!::appContext.isInitialized) return
-        val me = auth.currentUser?.uid ?: return
-        val doc = runCatching { db.collection("users").document(me).get().await() }.getOrNull()
-        if (doc != null && doc.exists()) {
-            if (userName().isNullOrBlank()) doc.getString("name")?.takeIf { it.isNotBlank() }?.let { setUserName(it) }
-            @Suppress("UNCHECKED_CAST")
-            val saved = (doc.get("groups") as? List<String>).orEmpty()
+        if (!ready) return
+        val me = FbAuth.uid ?: return
+        val doc = runCatching { Fs.get("users/$me") }.getOrNull()
+        if (doc != null && doc.exists) {
+            if (userName().isNullOrBlank()) doc.string("name")?.takeIf { it.isNotBlank() }?.let { setUserName(it) }
+            val saved = doc.list("groups")?.filterIsInstance<String>().orEmpty()
             saved.filter { it !in joinedIds }.forEach { gid ->
-                val stillMember = runCatching {
-                    db.collection("groups").document(gid).collection("members").document(me).get().await().exists()
-                }.getOrDefault(false)
+                val stillMember = runCatching { Fs.get("groups/$gid/members/$me").exists }.getOrDefault(false)
                 if (stillMember) addJoined(gid)
             }
         }
@@ -225,7 +208,7 @@ object GroupRepository {
 
     /** Hesap değişince/çıkışta: bu telefondaki grup kayıtları kaldırılır (sunucudaki üyelik durur). */
     fun clearLocalGroups() {
-        if (!::appContext.isInitialized) return
+        if (!ready) return
         syncPaused = true
         try {
             joinedIds.toList().forEach { removeLocal(it) }
@@ -254,37 +237,42 @@ object GroupRepository {
         "startEpochDay" to today().toEpochDays().toLong(),
         "reminderMinutes" to f.reminderMinutes,
         "totalCount" to 0L,
-        "createdAt" to FieldValue.serverTimestamp()
+        "createdAt" to FsValue.serverTimestamp()
     )
+
+    private fun newId(): String = (1..20).map { ID_CHARS.random() }.joinToString("")
 
     // ---- Grup kur: sadece isim; zikirleri sonra yöneticiler ekler ----
     suspend fun createGroup(groupName: String): String {
         val me = ensureSignedIn()
         val myName = userName().orEmpty().take(30)
         val code = newUniqueCode()
-        val groupRef = db.collection("groups").document()
-        db.runBatch { b ->
-            b.set(
-                groupRef, hashMapOf(
-                    "name" to groupName.trim().take(40),
-                    "ownerId" to me,
-                    "ownerName" to myName,
-                    "code" to code,
-                    "totalCount" to 0L,
-                    "createdAt" to FieldValue.serverTimestamp()
-                )
+        val groupId = newId()
+        val groupPath = "groups/$groupId"
+        Fs.batch(
+            listOf(
+                FsOp.Set(
+                    groupPath, hashMapOf(
+                        "name" to groupName.trim().take(40),
+                        "ownerId" to me,
+                        "ownerName" to myName,
+                        "code" to code,
+                        "totalCount" to 0L,
+                        "createdAt" to FsValue.serverTimestamp()
+                    )
+                ),
+                FsOp.Set("codes/$code", mapOf("groupId" to groupId)),
+                FsOp.Set("$groupPath/members/$me", memberData(myName))
             )
-            b.set(db.collection("codes").document(code), mapOf("groupId" to groupRef.id))
-            b.set(groupRef.collection("members").document(me), memberData(myName))
-        }.await()
-        addJoined(groupRef.id)
-        return groupRef.id
+        )
+        addJoined(groupId)
+        return groupId
     }
 
     /** Grubu kuran kişi gruba yeni zikir ekler; herkesin görevlerine düşer. */
     suspend fun addGroupTask(groupId: String, fields: TaskFields) {
         ensureSignedIn()
-        db.collection("groups").document(groupId).collection("tasks").document().set(taskData(fields)).await()
+        Fs.set("groups/$groupId/tasks/${newId()}", taskData(fields))
     }
 
     private val legacyKeys = listOf(
@@ -305,7 +293,7 @@ object GroupRepository {
         data["hatim"] = true
         data["round"] = 0
         data["shares"] = splitShares(total, order)
-        db.collection("groups").document(groupId).collection("tasks").document().set(data).await()
+        Fs.set("groups/$groupId/tasks/${newId()}", data)
     }
 
     /**
@@ -319,27 +307,27 @@ object GroupRepository {
         if (eligible.isEmpty()) eligible = members
         val order = eligible.sortedBy { it.joinedAt }.map { it.uid }
         val remaining = task.hatimRemaining.coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
-        db.collection("groups").document(task.groupId).collection("tasks").document(taskId)
-            .update(mapOf("shares" to splitShares(remaining, order), "round" to task.round + 1)).await()
+        Fs.update(
+            "groups/${task.groupId}/tasks/$taskId",
+            mapOf("shares" to splitShares(remaining, order), "round" to task.round + 1)
+        )
     }
 
     /** Yönetici payları elle değiştirir (toplam aynı kalmalı). */
     suspend fun setHatimShares(task: GroupTask, shares: Map<String, Int>) {
         ensureSignedIn()
         val taskId = task.id ?: return
-        db.collection("groups").document(task.groupId).collection("tasks").document(taskId)
-            .update("shares", shares.filterValues { it > 0 }).await()
+        Fs.update("groups/${task.groupId}/tasks/$taskId", mapOf("shares" to shares.filterValues { it > 0 }))
     }
 
     /** Zikri gruptan siler; herkesin görevlerinden de kalkar. */
     suspend fun removeGroupTask(groupId: String, task: GroupTask) {
         ensureSignedIn()
-        val groupRef = db.collection("groups").document(groupId)
         if (task.id == null) {
             // eski gruplarda zikir grup belgesinin içinde: o alanları sil
-            groupRef.update(legacyKeys.associateWith { FieldValue.delete() }).await()
+            Fs.update("groups/$groupId", legacyKeys.associateWith { FsValue.delete() })
         } else {
-            groupRef.collection("tasks").document(task.id).delete().await()
+            Fs.delete("groups/$groupId/tasks/${task.id}")
         }
     }
 
@@ -353,9 +341,8 @@ object GroupRepository {
             "durationPeriods" to f.durationPeriods,
             "reminderMinutes" to f.reminderMinutes
         )
-        val groupRef = db.collection("groups").document(groupId)
-        val ref = if (task.id == null) groupRef else groupRef.collection("tasks").document(task.id)
-        ref.update(data).await()
+        val path = if (task.id == null) "groups/$groupId" else "groups/$groupId/tasks/${task.id}"
+        Fs.update(path, data)
     }
 
     /**
@@ -365,14 +352,12 @@ object GroupRepository {
     suspend fun deleteAccount() {
         val me = ensureSignedIn()
         joinedIds.toList().forEach { gid ->
-            val ownerId = runCatching {
-                db.collection("groups").document(gid).get().await().getString("ownerId")
-            }.getOrNull()
+            val ownerId = runCatching { Fs.get("groups/$gid").string("ownerId") }.getOrNull()
             runCatching { if (ownerId == me) deleteGroup(gid) else leaveGroup(gid) }
         }
-        runCatching { db.collection("users").document(me).delete().await() }
-        auth.currentUser?.delete()?.await()
-        appContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().clear().apply()
+        runCatching { Fs.delete("users/$me") }
+        FbAuth.deleteUser()
+        Prefs.clear(PREFS)
         joinedIds.clear()
         groups.clear()
         groupTasks.clear()
@@ -384,95 +369,98 @@ object GroupRepository {
      */
     suspend fun removeMember(groupId: String, uid: String) {
         ensureSignedIn()
-        val groupRef = db.collection("groups").document(groupId)
-        db.runBatch { b ->
-            b.delete(groupRef.collection("members").document(uid))
-            b.update(groupRef, mapOf(
-                "admins" to FieldValue.arrayRemove(uid),
-                "banned" to FieldValue.arrayUnion(uid)
-            ))
-        }.await()
+        Fs.batch(
+            listOf(
+                FsOp.Delete("groups/$groupId/members/$uid"),
+                FsOp.Update(
+                    "groups/$groupId", mapOf(
+                        "admins" to FsValue.arrayRemove(uid),
+                        "banned" to FsValue.arrayUnion(uid)
+                    )
+                )
+            )
+        )
     }
 
     /** Yönetici: herkes onayla mı katılsın. */
     suspend fun setApproval(groupId: String, on: Boolean) {
         ensureSignedIn()
-        db.collection("groups").document(groupId).update("approval", on).await()
+        Fs.update("groups/$groupId", mapOf("approval" to on))
     }
 
     /** Katılma isteği (atılan biri ya da onaylı grup). */
     data class JoinRequest(val uid: String, val name: String)
 
-    fun listenRequests(groupId: String, onChange: (List<JoinRequest>) -> Unit): ListenerRegistration =
-        db.collection("groups").document(groupId).collection("requests").addSnapshotListener { snap, _ ->
-            onChange(snap?.documents?.map { JoinRequest(it.id, it.getString("name").orEmpty()) } ?: emptyList())
+    fun listenRequests(groupId: String, onChange: (List<JoinRequest>) -> Unit): FsHandle =
+        Fs.listenCollection("groups/$groupId/requests") { docs ->
+            onChange(docs.map { JoinRequest(it.id, it.string("name").orEmpty()) })
         }
 
     /** Yönetici isteği kabul eder: kişi üye olur, atılanlar listesinden çıkar. */
     suspend fun approveRequest(groupId: String, req: JoinRequest) {
         ensureSignedIn()
-        val groupRef = db.collection("groups").document(groupId)
-        db.runBatch { b ->
-            b.set(groupRef.collection("members").document(req.uid), memberData(req.name))
-            b.delete(groupRef.collection("requests").document(req.uid))
-            b.update(groupRef, "banned", FieldValue.arrayRemove(req.uid))
-        }.await()
+        Fs.batch(
+            listOf(
+                FsOp.Set("groups/$groupId/members/${req.uid}", memberData(req.name)),
+                FsOp.Delete("groups/$groupId/requests/${req.uid}"),
+                FsOp.Update("groups/$groupId", mapOf("banned" to FsValue.arrayRemove(req.uid)))
+            )
+        )
     }
 
     suspend fun rejectRequest(groupId: String, req: JoinRequest) {
         ensureSignedIn()
-        db.collection("groups").document(groupId).collection("requests").document(req.uid).delete().await()
+        Fs.delete("groups/$groupId/requests/${req.uid}")
     }
 
     // ---- Onay bekleyen katılmalar: kabul edilince grup kendiliğinden eklenir ----
-    private val pendingListeners = mutableMapOf<String, ListenerRegistration>()
+    private val pendingListeners = mutableMapOf<String, FsHandle>()
 
     private fun pendingIds(): List<String> =
-        appContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-            .getString(KEY_PENDING, "")!!.split(",").filter { it.isNotBlank() }
+        (Prefs.getString(PREFS, KEY_PENDING) ?: "").split(",").filter { it.isNotBlank() }
 
     private fun savePending(ids: List<String>) {
-        appContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
-            .putString(KEY_PENDING, ids.distinct().joinToString(",")).apply()
+        Prefs.putString(PREFS, KEY_PENDING, ids.distinct().joinToString(","))
     }
 
     private fun watchPending(groupId: String) {
-        val me = auth.currentUser?.uid ?: return
+        val me = FbAuth.uid ?: return
         if (pendingListeners.containsKey(groupId)) return
-        pendingListeners[groupId] = db.collection("groups").document(groupId).collection("members").document(me)
-            .addSnapshotListener { snap, err ->
-                if (err == null && snap != null && snap.exists()) {
-                    pendingListeners.remove(groupId)?.remove()
-                    savePending(pendingIds() - groupId)
-                    addJoined(groupId)
-                }
+        pendingListeners[groupId] = Fs.listenDoc("groups/$groupId/members/$me") { snap ->
+            if (snap.exists) {
+                pendingListeners.remove(groupId)?.remove()
+                savePending(pendingIds() - groupId)
+                addJoined(groupId)
             }
+        }
     }
 
     /** Yönetici grubun adını değiştirir (grup kapanmadan). */
     suspend fun renameGroup(groupId: String, name: String) {
         ensureSignedIn()
-        db.collection("groups").document(groupId).update("name", name.trim()).await()
+        Fs.update("groups/$groupId", mapOf("name" to name.trim()))
     }
 
     /** Kurucu ya da bir yönetici, bir üyeyi yönetici yapar ya da yöneticiliğini alır. */
     suspend fun setAdmin(groupId: String, uid: String, admin: Boolean) {
         ensureSignedIn()
-        db.collection("groups").document(groupId)
-            .update("admins", if (admin) FieldValue.arrayUnion(uid) else FieldValue.arrayRemove(uid)).await()
+        Fs.update(
+            "groups/$groupId",
+            mapOf("admins" to if (admin) FsValue.arrayUnion(uid) else FsValue.arrayRemove(uid))
+        )
     }
 
     private suspend fun newUniqueCode(): String {
         repeat(10) {
             val code = (1..6).map { CODE_CHARS.random() }.joinToString("")
-            if (!db.collection("codes").document(code).get().await().exists()) return code
+            if (!Fs.get("codes/$code").exists) return code
         }
         error("Kod üretilemedi")
     }
 
-    private fun memberData(name: String) = hashMapOf<String, Any>(
+    private fun memberData(name: String) = hashMapOf<String, Any?>(
         "name" to name,
-        "joinedAt" to FieldValue.serverTimestamp(),
+        "joinedAt" to FsValue.serverTimestamp(),
         "done" to emptyMap<String, Int>()
     )
 
@@ -488,23 +476,23 @@ object GroupRepository {
     suspend fun joinByCode(rawCode: String): JoinResult {
         val me = ensureSignedIn()
         val code = rawCode.trim().uppercase()
-        val groupId = db.collection("codes").document(code).get().await().getString("groupId")
-            ?: return JoinResult.NotFound
+        val groupId = Fs.get("codes/$code").string("groupId") ?: return JoinResult.NotFound
         if (groupId in joinedIds) return JoinResult.AlreadyMember
-        val groupSnap = db.collection("groups").document(groupId).get().await()
-        if (!groupSnap.exists()) return JoinResult.NotFound
+        val groupSnap = Fs.get("groups/$groupId")
+        if (!groupSnap.exists) return JoinResult.NotFound
         val info = groupSnap.toGroupInfo()
         val myName = userName().orEmpty().take(30)
         if (me in info.banned || info.approval) {
             // Atılmış ya da grup onaylı: yöneticiye katılma isteği gider
-            db.collection("groups").document(groupId).collection("requests").document(me)
-                .set(mapOf("name" to myName, "createdAt" to FieldValue.serverTimestamp())).await()
+            Fs.set(
+                "groups/$groupId/requests/$me",
+                mapOf("name" to myName, "createdAt" to FsValue.serverTimestamp())
+            )
             savePending(pendingIds() + groupId)
             watchPending(groupId)
             return JoinResult.Requested
         }
-        db.collection("groups").document(groupId).collection("members").document(me)
-            .set(memberData(myName)).await()
+        Fs.set("groups/$groupId/members/$me", memberData(myName))
         addJoined(groupId)
         return JoinResult.Joined(groupId)
     }
@@ -512,24 +500,22 @@ object GroupRepository {
     // ---- Ayrıl / sil ----
     suspend fun leaveGroup(groupId: String) {
         val me = ensureSignedIn()
-        runCatching {
-            db.collection("groups").document(groupId).collection("members").document(me).delete().await()
-        }
+        runCatching { Fs.delete("groups/$groupId/members/$me") }
         removeLocal(groupId)
     }
 
     suspend fun deleteGroup(groupId: String) {
         ensureSignedIn()
-        val groupRef = db.collection("groups").document(groupId)
-        val tasks = groupRef.collection("tasks").get().await()
-        val members = groupRef.collection("members").get().await()
-        val requests = runCatching { groupRef.collection("requests").get().await().documents }.getOrDefault(emptyList())
-        db.runBatch { b ->
-            tasks.documents.forEach { b.delete(it.reference) }
-            members.documents.forEach { b.delete(it.reference) }
-            requests.forEach { b.delete(it.reference) }
-            b.delete(groupRef)
-        }.await()
+        val groupPath = "groups/$groupId"
+        val tasks = Fs.list("$groupPath/tasks")
+        val members = Fs.list("$groupPath/members")
+        val requests = runCatching { Fs.list("$groupPath/requests") }.getOrDefault(emptyList())
+        val ops = mutableListOf<FsOp>()
+        tasks.forEach { ops.add(FsOp.Delete("$groupPath/tasks/${it.id}")) }
+        members.forEach { ops.add(FsOp.Delete("$groupPath/members/${it.id}")) }
+        requests.forEach { ops.add(FsOp.Delete("$groupPath/requests/${it.id}")) }
+        ops.add(FsOp.Delete(groupPath))
+        Fs.batch(ops)
         removeLocal(groupId)
     }
 
@@ -547,27 +533,24 @@ object GroupRepository {
 
     private fun startListening(groupId: String) {
         if (listeners.containsKey(groupId)) return
-        val ref = db.collection("groups").document(groupId)
-        val groupReg = ref.addSnapshotListener { snap, err ->
-            if (err != null || snap == null) return@addSnapshotListener
-            if (!snap.exists()) {
+        val path = "groups/$groupId"
+        val groupReg = Fs.listenDoc(path) { snap ->
+            if (!snap.exists) {
                 // Grup silinmiş (sunucudan gelen kesin bilgiyse)
-                if (!snap.metadata.isFromCache) removeLocal(groupId)
-                return@addSnapshotListener
+                if (!snap.fromCache) removeLocal(groupId)
+                return@listenDoc
             }
             groups[groupId] = snap.toGroupInfo()
             publish(groupId)
         }
-        val tasksReg = ref.collection("tasks").addSnapshotListener { snap, err ->
-            if (err != null || snap == null) return@addSnapshotListener
-            subTasks[groupId] = snap.documents.mapNotNull { it.toGroupTask(groupId) }
-                .sortedBy { it.startEpochDay }
+        val tasksReg = Fs.listenCollection("$path/tasks") { docs ->
+            subTasks[groupId] = docs.mapNotNull { it.toGroupTask(groupId) }.sortedBy { it.startEpochDay }
             publish(groupId)
         }
         // Kendi üyelik kaydım: gruptan çıkarıldıysam grup ve görevleri telefonumdan kalksın
-        val me = auth.currentUser?.uid
-        val selfReg = if (me != null) ref.collection("members").document(me).addSnapshotListener { snap, err ->
-            if (err == null && snap != null && !snap.exists() && !snap.metadata.isFromCache) removeLocal(groupId)
+        val me = FbAuth.uid
+        val selfReg = if (me != null) Fs.listenDoc("$path/members/$me") { snap ->
+            if (!snap.exists && !snap.fromCache) removeLocal(groupId)
         } else null
         listeners[groupId] = listOfNotNull(groupReg, tasksReg, selfReg)
     }
@@ -577,13 +560,13 @@ object GroupRepository {
         val list = listOfNotNull(info.legacyTask) + (subTasks[groupId] ?: emptyList())
         groupTasks[groupId] = list
         reconcile(groupId, list)
-        if (::appContext.isInitialized) notifyFinishedHatims(list)
+        if (ready) notifyFinishedHatims(list)
     }
 
     /** Gruptaki her zikir telefonda bir görev olsun; eklenen eklenir, silinen silinir, değişen güncellenir. */
     private fun reconcile(groupId: String, list: List<GroupTask>) {
-        if (!::appContext.isInitialized) return
-        val me = auth.currentUser?.uid
+        if (!ready) return
+        val me = FbAuth.uid
         list.forEach { gt ->
             val local = TaskRepository.findByGroupTask(groupId, gt.id)
             if (gt.hatim) {
@@ -635,71 +618,68 @@ object GroupRepository {
 
     /** Hatim bittiğinde bir kere "Hatim tamamlandı" bildirimi. */
     private fun notifyFinishedHatims(list: List<GroupTask>) {
-        val prefs = appContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         list.filter { it.hatimFinished && it.id != null }.forEach { gt ->
             val key = "hatim_done_${gt.groupId}_${gt.id}"
-            if (!prefs.getBoolean(key, false)) {
-                prefs.edit().putBoolean(key, true).apply()
-                ReminderScheduler.showHatimFinished(appContext, gt.asTask(), groups[gt.groupId]?.name.orEmpty())
+            if (!Prefs.getBoolean(PREFS, key, false)) {
+                Prefs.putBoolean(PREFS, key, true)
+                notifyHatimFinished(gt.asTask(), groups[gt.groupId]?.name.orEmpty())
             }
         }
     }
 
-    fun listenMembers(groupId: String, onChange: (List<GroupMember>) -> Unit): ListenerRegistration =
-        db.collection("groups").document(groupId).collection("members").addSnapshotListener { snap, _ ->
+    fun listenMembers(groupId: String, onChange: (List<GroupMember>) -> Unit): FsHandle =
+        Fs.listenCollection("groups/$groupId/members") { docs ->
             onChange(
-                snap?.documents?.map { d ->
-                    @Suppress("UNCHECKED_CAST")
-                    val doneMap = (d.get("done") as? Map<String, Any?>).orEmpty()
-                        .mapNotNull { (k, v) -> (v as? Number)?.let { k to it.toInt() } }.toMap().toMutableMap()
+                docs.map { d ->
+                    val doneMap = d.map("done").orEmpty()
+                        .mapNotNull { (k, v) -> (k as? String)?.let { key -> (v as? Number)?.let { key to it.toInt() } } }
+                        .toMap().toMutableMap()
                     // eski tek zikirli gruplar
-                    d.getLong("donePeriod")?.let { if (it >= 0) doneMap.putIfAbsent("main", it.toInt()) }
-                    GroupMember(
-                        d.id, d.getString("name").orEmpty(), doneMap,
-                        d.getTimestamp("joinedAt")?.toDate()?.time ?: Long.MAX_VALUE
-                    )
-                }?.sortedBy { it.name.lowercase() } ?: emptyList()
+                    val legacyDone = d.long("donePeriod")
+                    if (legacyDone != null && legacyDone >= 0 && !doneMap.containsKey("main")) doneMap["main"] = legacyDone.toInt()
+                    GroupMember(d.id, d.string("name").orEmpty(), doneMap, d.long("joinedAt") ?: Long.MAX_VALUE)
+                }.sortedBy { it.name.lowercase() }
             )
         }
 
-    private fun DocumentSnapshot.toGroupInfo(): GroupInfo {
-        val legacy = if (contains("target")) GroupTask(
+    private fun FsDoc.toGroupInfo(): GroupInfo {
+        val legacy = if (has("target")) GroupTask(
             groupId = id, id = null,
-            presetId = getString("presetId"), customName = getString("customName"),
-            target = (getLong("target") ?: 1L).toInt(),
-            period = runCatching { TaskPeriod.valueOf(getString("period") ?: "DAILY") }.getOrDefault(TaskPeriod.DAILY),
-            durationPeriods = getLong("durationPeriods")?.toInt(),
-            startEpochDay = getLong("startEpochDay") ?: today().toEpochDays().toLong(),
-            reminderMinutes = getLong("reminderMinutes")?.toInt(),
-            totalCount = getLong("totalCount") ?: 0L
+            presetId = string("presetId"), customName = string("customName"),
+            target = (long("target") ?: 1L).toInt(),
+            period = runCatching { TaskPeriod.valueOf(string("period") ?: "DAILY") }.getOrDefault(TaskPeriod.DAILY),
+            durationPeriods = long("durationPeriods")?.toInt(),
+            startEpochDay = long("startEpochDay") ?: today().toEpochDays().toLong(),
+            reminderMinutes = long("reminderMinutes")?.toInt(),
+            totalCount = long("totalCount") ?: 0L
         ) else null
         return GroupInfo(
             id = id,
-            name = getString("name").orEmpty(),
-            ownerId = getString("ownerId").orEmpty(),
-            ownerName = getString("ownerName").orEmpty(),
-            code = getString("code").orEmpty(),
+            name = string("name").orEmpty(),
+            ownerId = string("ownerId").orEmpty(),
+            ownerName = string("ownerName").orEmpty(),
+            code = string("code").orEmpty(),
             legacyTask = legacy,
-            admins = (get("admins") as? List<*>)?.filterIsInstance<String>().orEmpty(),
-            banned = (get("banned") as? List<*>)?.filterIsInstance<String>().orEmpty(),
-            approval = getBoolean("approval") == true
+            admins = list("admins")?.filterIsInstance<String>().orEmpty(),
+            banned = list("banned")?.filterIsInstance<String>().orEmpty(),
+            approval = bool("approval") == true
         )
     }
 
-    private fun DocumentSnapshot.toGroupTask(groupId: String): GroupTask? = runCatching {
+    private fun FsDoc.toGroupTask(groupId: String): GroupTask? = runCatching {
         GroupTask(
             groupId = groupId, id = id,
-            presetId = getString("presetId"), customName = getString("customName"),
-            target = (getLong("target") ?: 1L).toInt(),
-            period = TaskPeriod.valueOf(getString("period") ?: "DAILY"),
-            durationPeriods = getLong("durationPeriods")?.toInt(),
-            startEpochDay = getLong("startEpochDay") ?: today().toEpochDays().toLong(),
-            reminderMinutes = getLong("reminderMinutes")?.toInt(),
-            totalCount = getLong("totalCount") ?: 0L,
-            hatim = getBoolean("hatim") == true,
-            shares = (get("shares") as? Map<*, *>).orEmpty()
+            presetId = string("presetId"), customName = string("customName"),
+            target = (long("target") ?: 1L).toInt(),
+            period = TaskPeriod.valueOf(string("period") ?: "DAILY"),
+            durationPeriods = long("durationPeriods")?.toInt(),
+            startEpochDay = long("startEpochDay") ?: today().toEpochDays().toLong(),
+            reminderMinutes = long("reminderMinutes")?.toInt(),
+            totalCount = long("totalCount") ?: 0L,
+            hatim = bool("hatim") == true,
+            shares = map("shares").orEmpty()
                 .mapNotNull { (k, v) -> (k as? String)?.let { key -> (v as? Number)?.let { key to it.toInt() } } }.toMap(),
-            round = (getLong("round") ?: 0L).toInt()
+            round = (long("round") ?: 0L).toInt()
         )
     }.getOrNull()
 
@@ -713,7 +693,7 @@ object GroupRepository {
      * o zikrin grup toplamına eklenir. Hedef dolunca "tamamladı" işaretlenir.
      */
     fun onLocalProgress(groupId: String, groupTaskId: String?, delta: Int, completedPeriod: Int?) {
-        if (!::appContext.isInitialized) return
+        if (!ready) return
         val key = "$groupId|${groupTaskId ?: ""}"
         if (delta < 0) {
             // geri alma: henüz gönderilmemiş artıştan düş
@@ -732,11 +712,11 @@ object GroupRepository {
             scope.launch {
                 runCatching {
                     val me = ensureSignedIn()
-                    val memberRef = db.collection("groups").document(groupId).collection("members").document(me)
+                    val memberPath = "groups/$groupId/members/$me"
                     if (groupTaskId == null) {
-                        memberRef.update("donePeriod", completedPeriod, "done.main", completedPeriod).await()
+                        Fs.update(memberPath, mapOf("donePeriod" to completedPeriod, "done.main" to completedPeriod))
                     } else {
-                        memberRef.update("done.$groupTaskId", completedPeriod).await()
+                        Fs.update(memberPath, mapOf("done.$groupTaskId" to completedPeriod))
                     }
                 }
             }
@@ -751,12 +731,13 @@ object GroupRepository {
             pendingDelta[key] = (pendingDelta[key] ?: 0L) + (total - amount)
             scope.launch { delay(500); flush(key) }
         }
-        val (groupId, taskId) = key.split("|", limit = 2)
+        val parts = key.split("|", limit = 2)
+        val groupId = parts[0]
+        val taskId = parts.getOrElse(1) { "" }
         runCatching {
             ensureSignedIn()
-            val ref = if (taskId.isEmpty()) db.collection("groups").document(groupId)
-            else db.collection("groups").document(groupId).collection("tasks").document(taskId)
-            ref.update("totalCount", FieldValue.increment(amount)).await()
+            val path = if (taskId.isEmpty()) "groups/$groupId" else "groups/$groupId/tasks/$taskId"
+            Fs.update(path, mapOf("totalCount" to FsValue.increment(amount)))
         }.onFailure { e ->
             if (e is kotlinx.coroutines.CancellationException) throw e
             pendingDelta[key] = (pendingDelta[key] ?: 0L) + amount

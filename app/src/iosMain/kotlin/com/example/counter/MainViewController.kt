@@ -1,11 +1,17 @@
 package com.example.counter
 
 import androidx.compose.ui.window.ComposeUIViewController
+import com.example.counter.cloud.IosAuth
+import com.example.counter.group.GroupRepository
+import com.example.counter.inbox.AnnouncementRepository
 import com.example.counter.settings.AppSettings
 import com.example.counter.tasks.Reminders
 import com.example.counter.ui.AppRoot
 import com.example.counter.ui.theme.CounterTheme
 import kotlinx.cinterop.ExperimentalForeignApi
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import platform.Foundation.NSDocumentDirectory
 import platform.Foundation.NSSearchPathForDirectoriesInDomains
 import platform.Foundation.NSString
@@ -37,6 +43,10 @@ fun MainViewController(): UIViewController {
     installCrashReporter()
     AppSettings.applyTheme()
     Reminders.rescheduleAll()
+    // Hesap, gruplar ve duyurular (Firebase köprüsü Swift tarafında hazırlanır)
+    IosAuth.refresh()
+    GroupRepository.init()
+    CoroutineScope(Dispatchers.Main).launch { runCatching { AnnouncementRepository.refresh() } }
     return ComposeUIViewController {
         CounterTheme {
             AppRoot(

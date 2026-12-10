@@ -4,10 +4,6 @@ import com.example.counter.platform.formatNumber
 import com.example.counter.platform.shareText
 import org.jetbrains.compose.resources.pluralStringResource
 
-import android.content.Context
-import android.content.Intent
-import android.widget.Toast
-import androidx.compose.ui.platform.LocalContext
 
 import org.jetbrains.compose.resources.StringResource
 

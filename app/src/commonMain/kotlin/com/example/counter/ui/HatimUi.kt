@@ -2,7 +2,6 @@ package com.example.counter.ui
 
 import com.example.counter.platform.formatNumber
 
-import androidx.compose.ui.platform.LocalContext
 
 import org.jetbrains.compose.resources.StringResource
 

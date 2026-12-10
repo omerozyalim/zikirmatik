@@ -15,6 +15,7 @@ import com.example.counter.ui.LoginScreen
 
 actual object Cloud {
     actual val available: Boolean = true
+    actual val groupsAvailable: Boolean = true
 
     actual val choiceDone: MutableState<Boolean> get() = AuthRepository.choiceDone
     actual val showLogin: MutableState<Boolean> get() = AuthRepository.showLogin

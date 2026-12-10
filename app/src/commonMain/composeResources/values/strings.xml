@@ -393,6 +393,7 @@
     <string name="summary_title">Today: %1$d/%2$d tasks done</string>
     <string name="login_welcome">Welcome to Tasbih Counter</string>
     <string name="login_desc">Sign in to keep your groups and progress even if you change phones.</string>
+    <string name="login_apple">Continue with Apple</string>
     <string name="login_google">Continue with Google</string>
     <string name="login_email">Continue with email</string>
     <string name="login_guest">Continue as guest</string>

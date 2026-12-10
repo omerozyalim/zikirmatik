@@ -73,7 +73,7 @@ enum class AppTab(val labelRes: StringResource) {
 
     companion object {
         /** Bu platformda gösterilen sekmeler (gruplar sadece desteklenen yerde). */
-        val visible: List<AppTab> get() = if (Cloud.available) entries else listOf(COUNTER, TASKS)
+        val visible: List<AppTab> get() = if (Cloud.groupsAvailable) entries else listOf(COUNTER, TASKS)
     }
 }
 
