@@ -68,7 +68,7 @@ final class FirebaseBridgeImpl: NSObject, FirebaseBridge {
 
     // MARK: Firestore
 
-    func fsGet(path: String, completion: @escaping (String?, String?) -> KotlinUnit) {
+    func fsGet(path: String, completion: @escaping (String?, String?) -> Void) {
         db.document(path).getDocument { snap, err in
             if let err = err { _ = completion(nil, self.errString(err)); return }
             guard let snap = snap, let j = self.toJSON(self.docJSON(snap)) else { _ = completion(nil, "0|bad"); return }
@@ -76,7 +76,7 @@ final class FirebaseBridgeImpl: NSObject, FirebaseBridge {
         }
     }
 
-    func fsList(path: String, completion: @escaping (String?, String?) -> KotlinUnit) {
+    func fsList(path: String, completion: @escaping (String?, String?) -> Void) {
         db.collection(path).getDocuments { snap, err in
             if let err = err { _ = completion(nil, self.errString(err)); return }
             let arr = (snap?.documents ?? []).map { self.docJSON($0) }
@@ -84,25 +84,25 @@ final class FirebaseBridgeImpl: NSObject, FirebaseBridge {
         }
     }
 
-    func fsSet(path: String, json: String, completion: @escaping (String?) -> KotlinUnit) {
+    func fsSet(path: String, json: String, completion: @escaping (String?) -> Void) {
         db.document(path).setData(dataFrom(fromJSON(json))) { err in
             _ = completion(err.map { self.errString($0) })
         }
     }
 
-    func fsUpdate(path: String, json: String, completion: @escaping (String?) -> KotlinUnit) {
+    func fsUpdate(path: String, json: String, completion: @escaping (String?) -> Void) {
         db.document(path).updateData(dataFrom(fromJSON(json))) { err in
             _ = completion(err.map { self.errString($0) })
         }
     }
 
-    func fsDelete(path: String, completion: @escaping (String?) -> KotlinUnit) {
+    func fsDelete(path: String, completion: @escaping (String?) -> Void) {
         db.document(path).delete { err in
             _ = completion(err.map { self.errString($0) })
         }
     }
 
-    func fsBatch(json: String, completion: @escaping (String?) -> KotlinUnit) {
+    func fsBatch(json: String, completion: @escaping (String?) -> Void) {
         guard let ops = fromJSON(json) as? [[String: Any]] else { _ = completion("0|bad"); return }
         let batch = db.batch()
         for op in ops {
@@ -119,7 +119,7 @@ final class FirebaseBridgeImpl: NSObject, FirebaseBridge {
         }
     }
 
-    func fsListenDoc(path: String, onChange: @escaping (String) -> KotlinUnit) -> String {
+    func fsListenDoc(path: String, onChange: @escaping (String) -> Void) -> String {
         counter += 1
         let id = "l\(counter)"
         listeners[id] = db.document(path).addSnapshotListener { snap, err in
@@ -129,7 +129,7 @@ final class FirebaseBridgeImpl: NSObject, FirebaseBridge {
         return id
     }
 
-    func fsListenCollection(path: String, onChange: @escaping (String) -> KotlinUnit) -> String {
+    func fsListenCollection(path: String, onChange: @escaping (String) -> Void) -> String {
         counter += 1
         let id = "l\(counter)"
         listeners[id] = db.collection(path).addSnapshotListener { snap, err in
@@ -151,7 +151,7 @@ final class FirebaseBridgeImpl: NSObject, FirebaseBridge {
     func authEmail() -> String? { Auth.auth().currentUser?.email }
     func authDisplayName() -> String? { Auth.auth().currentUser?.displayName }
 
-    func authSignInAnonymously(completion: @escaping (String?, String?) -> KotlinUnit) {
+    func authSignInAnonymously(completion: @escaping (String?, String?) -> Void) {
         Auth.auth().signInAnonymously { res, err in
             if let err = err { _ = completion(nil, self.errString(err)); return }
             _ = completion(res?.user.uid, nil)
@@ -162,12 +162,12 @@ final class FirebaseBridgeImpl: NSObject, FirebaseBridge {
         do { try Auth.auth().signOut(); return nil } catch { return errString(error) }
     }
 
-    func authDelete(completion: @escaping (String?) -> KotlinUnit) {
+    func authDelete(completion: @escaping (String?) -> Void) {
         guard let u = Auth.auth().currentUser else { _ = completion(nil); return }
         u.delete { err in _ = completion(err.map { self.errString($0) }) }
     }
 
-    func authApple(idToken: String, rawNonce: String, link: Bool, completion: @escaping (String?) -> KotlinUnit) {
+    func authApple(idToken: String, rawNonce: String, link: Bool, completion: @escaping (String?) -> Void) {
         let cred = OAuthProvider.appleCredential(withIDToken: idToken, rawNonce: rawNonce, fullName: nil)
         if link, let u = Auth.auth().currentUser {
             u.link(with: cred) { _, err in _ = completion(err.map { self.errString($0) }) }
@@ -176,7 +176,7 @@ final class FirebaseBridgeImpl: NSObject, FirebaseBridge {
         }
     }
 
-    func authEmailRegister(email: String, password: String, link: Bool, completion: @escaping (String?) -> KotlinUnit) {
+    func authEmailRegister(email: String, password: String, link: Bool, completion: @escaping (String?) -> Void) {
         if link, let u = Auth.auth().currentUser {
             let cred = EmailAuthProvider.credential(withEmail: email, password: password)
             u.link(with: cred) { _, err in _ = completion(err.map { self.errString($0) }) }
@@ -187,13 +187,13 @@ final class FirebaseBridgeImpl: NSObject, FirebaseBridge {
         }
     }
 
-    func authEmailSignIn(email: String, password: String, completion: @escaping (String?) -> KotlinUnit) {
+    func authEmailSignIn(email: String, password: String, completion: @escaping (String?) -> Void) {
         Auth.auth().signIn(withEmail: email, password: password) { _, err in
             _ = completion(err.map { self.errString($0) })
         }
     }
 
-    func authPasswordReset(email: String, completion: @escaping (String?) -> KotlinUnit) {
+    func authPasswordReset(email: String, completion: @escaping (String?) -> Void) {
         Auth.auth().sendPasswordReset(withEmail: email) { err in
             _ = completion(err.map { self.errString($0) })
         }
