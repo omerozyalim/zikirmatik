@@ -17,7 +17,7 @@ import com.example.counter.res.tts_unavailable
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import org.jetbrains.compose.resources.getString
+import com.example.counter.platform.getString
 import java.util.Locale
 
 /**

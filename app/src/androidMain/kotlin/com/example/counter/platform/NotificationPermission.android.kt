@@ -29,7 +29,7 @@ import com.example.counter.ui.theme.CardBackground
 import com.example.counter.ui.theme.PrimaryNeon
 import com.example.counter.ui.theme.TextPrimary
 import com.example.counter.ui.theme.TextSecondary
-import org.jetbrains.compose.resources.stringResource
+import com.example.counter.platform.stringResource
 
 @Composable
 actual fun rememberNotificationPermissionRequest(): () -> Unit {

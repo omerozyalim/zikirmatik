@@ -5,7 +5,7 @@ import androidx.compose.ui.platform.LocalContext
 
 import com.example.counter.platform.showToast
 import com.example.counter.platform.appVersionName
-import org.jetbrains.compose.resources.getString
+import com.example.counter.platform.getString
 
 import com.example.counter.res.Res
 import com.example.counter.res.*
@@ -55,7 +55,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import org.jetbrains.compose.resources.painterResource
-import org.jetbrains.compose.resources.stringResource
+import com.example.counter.platform.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation

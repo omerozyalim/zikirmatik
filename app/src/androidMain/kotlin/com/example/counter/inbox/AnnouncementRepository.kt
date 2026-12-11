@@ -7,7 +7,7 @@ import android.os.Build
 import android.content.pm.PackageManager
 import com.example.counter.R
 
-import org.jetbrains.compose.resources.getString
+import com.example.counter.platform.getString
 
 import android.content.Context
 import android.content.Intent

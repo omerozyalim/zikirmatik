@@ -4,7 +4,7 @@ import com.example.counter.platform.formatNumber
 import com.example.counter.platform.rememberNotificationPermissionRequest
 import com.example.counter.platform.shareText
 import com.example.counter.platform.today
-import org.jetbrains.compose.resources.pluralStringResource
+import com.example.counter.platform.pluralStringResource
 
 import com.example.counter.cloud.Cloud
 
@@ -95,7 +95,7 @@ import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.History
-import org.jetbrains.compose.resources.stringResource
+import com.example.counter.platform.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign

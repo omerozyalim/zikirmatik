@@ -2,14 +2,14 @@ package com.example.counter.ui
 
 import com.example.counter.platform.formatNumber
 import com.example.counter.platform.shareText
-import org.jetbrains.compose.resources.pluralStringResource
+import com.example.counter.platform.pluralStringResource
 
 
 import org.jetbrains.compose.resources.StringResource
 
 import com.example.counter.platform.showToast
 import com.example.counter.platform.appVersionName
-import org.jetbrains.compose.resources.getString
+import com.example.counter.platform.getString
 
 import com.example.counter.res.Res
 import com.example.counter.res.*
@@ -77,7 +77,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import org.jetbrains.compose.resources.stringResource
+import com.example.counter.platform.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardCapitalization

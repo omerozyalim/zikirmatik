@@ -3,7 +3,7 @@ package com.example.counter.tasks
 import androidx.compose.runtime.Composable
 import com.example.counter.model.PresetDhikrRepository
 import com.example.counter.res.Res
-import org.jetbrains.compose.resources.stringResource
+import com.example.counter.platform.stringResource
 
 /** Görevin ekranda görünen adı (hazır zikrin adı ya da kullanıcının yazdığı ad). */
 @Composable

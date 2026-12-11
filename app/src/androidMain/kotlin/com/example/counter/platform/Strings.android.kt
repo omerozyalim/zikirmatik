@@ -3,7 +3,7 @@ package com.example.counter.platform
 import com.example.counter.res.Res
 import kotlinx.coroutines.runBlocking
 import org.jetbrains.compose.resources.StringResource
-import org.jetbrains.compose.resources.getString
+import com.example.counter.platform.getString
 
 /**
  * Bildirim gibi Compose dışındaki yerlerde metni okur.
