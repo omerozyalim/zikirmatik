@@ -167,6 +167,22 @@ final class FirebaseBridgeImpl: NSObject, FirebaseBridge {
         u.delete { err in _ = completion(err.map { self.errString($0) }) }
     }
 
+    func authIsApple() -> Bool {
+        return Auth.auth().currentUser?.providerData.contains { $0.providerID == "apple.com" } ?? false
+    }
+
+    func authDeleteApple(idToken: String, rawNonce: String, authCode: String, completion: @escaping (String?) -> Void) {
+        guard let u = Auth.auth().currentUser else { completion(nil); return }
+        let cred = OAuthProvider.appleCredential(withIDToken: idToken, rawNonce: rawNonce, fullName: nil)
+        u.reauthenticate(with: cred) { _, err in
+            if let err = err { completion(self.errString(err)); return }
+            // Apple'daki yetkiyi iptal et (App Store kuralı); başarısız olsa da hesabı silmeye devam et
+            Auth.auth().revokeToken(withAuthorizationCode: authCode) { _ in
+                u.delete { err in completion(err.map { self.errString($0) }) }
+            }
+        }
+    }
+
     func authApple(idToken: String, rawNonce: String, link: Bool, completion: @escaping (String?) -> Void) {
         let cred = OAuthProvider.appleCredential(withIDToken: idToken, rawNonce: rawNonce, fullName: nil)
         if link, let u = Auth.auth().currentUser {

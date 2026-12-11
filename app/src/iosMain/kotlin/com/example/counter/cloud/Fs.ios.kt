@@ -137,7 +137,15 @@ actual object FbAuth {
             }
         }
     }
-    actual suspend fun deleteUser() = callUnit { bridge().authDelete(it) }
+    actual suspend fun deleteUser() {
+        val apple = IosAuth.pendingApple
+        IosAuth.pendingApple = null
+        if (apple != null && apple.authCode != null) {
+            callUnit { bridge().authDeleteApple(apple.idToken, apple.rawNonce, apple.authCode, it) }
+        } else {
+            callUnit { bridge().authDelete(it) }
+        }
+    }
 }
 
 actual fun notifyHatimFinished(task: DhikrTask, groupName: String) {

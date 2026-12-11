@@ -34,6 +34,18 @@ object IosAuth {
         class Error(val message: StringResource) : Result
     }
 
+    /** Hesap silerken Apple ile yeniden doğrulamadan gelen bilgi (FbAuth.deleteUser kullanır). */
+    var pendingApple: AppleIdentity? = null
+
+    /** Hesap silmeden önce: Apple hesabıysa Apple ile yeniden doğrulat. false = vazgeçildi/başarısız. */
+    suspend fun prepareDelete(): Boolean {
+        if (IosBridge.impl?.authIsApple() != true) return true
+        return when (val o = appleSignIn()) {
+            is AppleOutcome.Ok -> { pendingApple = o.identity; true }
+            else -> false
+        }
+    }
+
     fun refresh() {
         val b = IosBridge.impl
         val anon = b?.authIsAnonymous() ?: true

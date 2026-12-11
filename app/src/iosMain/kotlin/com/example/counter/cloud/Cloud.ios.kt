@@ -26,7 +26,10 @@ actual object Cloud {
     actual fun userName(): String? = GroupRepository.userName()
     actual fun userEmail(): String? = IosAuth.userEmail()
     actual suspend fun renameUser(name: String) = GroupRepository.renameUser(name)
-    actual suspend fun deleteAccount() = GroupRepository.deleteAccount()
+    actual suspend fun deleteAccount() {
+        if (!IosAuth.prepareDelete()) error("Apple dogrulamasi tamamlanmadi")
+        GroupRepository.deleteAccount()
+    }
 
     actual fun groupName(groupId: String): String? = GroupRepository.groups[groupId]?.name
 

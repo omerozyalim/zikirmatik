@@ -24,7 +24,7 @@ import platform.darwin.NSObject
 import kotlin.coroutines.resume
 
 /** Apple ile girişten dönen bilgi. [rawNonce] Firebase'e olduğu gibi verilir. */
-class AppleIdentity(val idToken: String, val rawNonce: String, val givenName: String?)
+class AppleIdentity(val idToken: String, val rawNonce: String, val givenName: String?, val authCode: String? = null)
 
 sealed interface AppleOutcome {
     class Ok(val identity: AppleIdentity) : AppleOutcome
@@ -50,11 +50,12 @@ private class AppleDelegate(
         val cred = didCompleteWithAuthorization.credential as? ASAuthorizationAppleIDCredential
         val tokenData = cred?.identityToken
         val token = tokenData?.let { NSString.create(data = it, encoding = NSUTF8StringEncoding)?.toString() }
+        val code = cred?.authorizationCode?.let { NSString.create(data = it, encoding = NSUTF8StringEncoding)?.toString() }
         activeDelegate = null
         if (cred == null || token.isNullOrEmpty()) {
             onDone(AppleOutcome.Failed("no token"))
         } else {
-            onDone(AppleOutcome.Ok(AppleIdentity(token, rawNonce, cred.fullName?.givenName)))
+            onDone(AppleOutcome.Ok(AppleIdentity(token, rawNonce, cred.fullName?.givenName, code)))
         }
     }
 

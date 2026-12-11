@@ -27,6 +27,9 @@ interface FirebaseBridge {
     fun authSignInAnonymously(completion: (String?, String?) -> Unit)
     fun authSignOut(): String?
     fun authDelete(completion: (String?) -> Unit)
+    fun authIsApple(): Boolean
+    /** Apple hesabı: yeniden doğrula, Apple'daki yetkiyi iptal et, sonra hesabı sil. */
+    fun authDeleteApple(idToken: String, rawNonce: String, authCode: String, completion: (String?) -> Unit)
     /** link=true: oturum açık misafir hesabına bağlar. */
     fun authApple(idToken: String, rawNonce: String, link: Boolean, completion: (String?) -> Unit)
     fun authEmailRegister(email: String, password: String, link: Boolean, completion: (String?) -> Unit)
