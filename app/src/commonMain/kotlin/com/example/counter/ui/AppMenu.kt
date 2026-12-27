@@ -1,6 +1,8 @@
 package com.example.counter.ui
 
 import com.example.counter.platform.openUrl
+import com.example.counter.platform.openStoreReviewPage
+import androidx.compose.material.icons.filled.Star
 import com.example.counter.tasks.Summary
 import org.jetbrains.compose.resources.StringResource
 
@@ -212,6 +214,7 @@ fun AppMenuDrawer(onClose: () -> Unit) {
 
             MenuGroup(stringResource(Res.string.menu_section_support)) {
                 MenuRow(Icons.Default.ChatBubbleOutline, stringResource(Res.string.menu_feedback)) { showFeedback = true }
+                MenuRow(Icons.Default.Star, stringResource(Res.string.menu_rate)) { openStoreReviewPage() }
                 MenuRow(Icons.Default.PrivacyTip, stringResource(Res.string.menu_privacy)) {
                     openUrl(PRIVACY_URL)
                 }

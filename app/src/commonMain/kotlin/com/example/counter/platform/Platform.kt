@@ -42,6 +42,9 @@ expect fun formatNumber(value: Int): String
 /** Mağaza yorum penceresi (uygunsa). */
 expect fun requestStoreReview()
 
+/** Mağaza sayfasını yorum yazılabilecek şekilde açar (ayarlardaki "Bizi değerlendir"). */
+expect fun openStoreReviewPage()
+
 /** Uygulamanın sürüm adı ("1.2.0"). */
 expect fun appVersionName(): String
 

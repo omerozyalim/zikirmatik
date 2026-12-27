@@ -347,6 +347,7 @@
     <string name="menu_section_support">الدعم</string>
     <string name="menu_feedback">إرسال ملاحظات</string>
     <string name="menu_feedback_desc">أبلغ عن مشكلة أو اقترح فكرة أو قدّم طلبًا</string>
+    <string name="menu_rate">قيّم التطبيق</string>
     <string name="menu_privacy">سياسة الخصوصية</string>
     <string name="menu_section_account">الحساب</string>
     <string name="menu_version">الإصدار %1$s</string>

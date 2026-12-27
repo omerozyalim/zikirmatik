@@ -109,11 +109,6 @@ fun LoginScreen(fromMenu: Boolean, onClose: () -> Unit) {
             .safeDrawingPadding()
             .imePadding()
     ) {
-        if (fromMenu || emailMode) {
-            IconButton(onClick = { if (emailMode) emailMode = false else onClose() }, modifier = Modifier.padding(4.dp)) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(Res.string.cd_close), tint = TextPrimary)
-            }
-        }
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
             modifier = Modifier
@@ -207,6 +202,12 @@ fun LoginScreen(fromMenu: Boolean, onClose: () -> Unit) {
                 stringResource(Res.string.login_privacy),
                 fontSize = 12.sp, color = TextSecondary, textAlign = TextAlign.Center, lineHeight = 16.sp
             )
+        }
+        // Geri düğmesi kaydırılabilir içeriğin ÜSTÜNDE olmalı; altta kalınca dokunuşu Column yutuyordu.
+        if (fromMenu || emailMode) {
+            IconButton(onClick = { if (emailMode) emailMode = false else onClose() }, modifier = Modifier.padding(4.dp)) {
+                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(Res.string.cd_close), tint = TextPrimary)
+            }
         }
     }
 

@@ -301,6 +301,7 @@
     <string name="menu_section_support">معاونت</string>
     <string name="menu_feedback">رائے بھیجیں</string>
     <string name="menu_feedback_desc">مسئلہ بتائیں، خیال دیں یا درخواست کریں</string>
+    <string name="menu_rate">ایپ کو ریٹنگ دیں</string>
     <string name="menu_privacy">رازداری کی پالیسی</string>
     <string name="menu_section_account">اکاؤنٹ</string>
     <string name="menu_version">ورژن %1$s</string>

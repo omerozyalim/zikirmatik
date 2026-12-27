@@ -17,7 +17,11 @@ import platform.Foundation.currentLocale
 import platform.Foundation.countryCode
 
 /** Geliştiriciden gelen bir duyuru. */
-data class Announcement(val id: String, val title: String, val body: String, val timeMillis: Long)
+data class Announcement(
+    val id: String, val title: String, val body: String, val timeMillis: Long,
+    /** İsteğe bağlı bağlantı: "yorum" = mağaza yorum sayfası, aksi halde adres. */
+    val link: String = "", val linkLabel: String = ""
+)
 
 /**
  * Duyurular (mesaj kutusu), iPhone sürümü. Geliştirici Firebase konsolunda "duyurular" koleksiyonuna belge ekler
@@ -60,7 +64,7 @@ object AnnouncementRepository {
                 val title = localized(d, "baslik", lang)
                 val body = localized(d, "metin", lang)
                 if (title.isBlank() && body.isBlank()) return@mapNotNull null
-                Announcement(d.id, title, body.replace("\\n", "\n"), parseDate(d.data["tarih"]))
+                Announcement(d.id, title, body.replace("\\n", "\n"), parseDate(d.data["tarih"]), d.string("link")?.trim().orEmpty(), localized(d, "buton", lang))
             }.sortedByDescending { it.timeMillis }.take(30)
             items.value = list
             recount()

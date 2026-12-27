@@ -74,8 +74,8 @@ android {
         applicationId = "co.appvia.zikirmatik"
         minSdk = 26
         targetSdk = 36
-        versionCode = 7
-        versionName = "1.2.0"
+        versionCode = 10
+        versionName = "1.2.2"
 
         // Telefondaki ad: dile göre (Zikirmatik, Tasbih Counter...)
         manifestPlaceholders["appLabel"] = "@string/launcher_name"

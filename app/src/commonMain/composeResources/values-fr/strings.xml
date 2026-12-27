@@ -297,6 +297,7 @@
     <string name="menu_section_support">ASSISTANCE</string>
     <string name="menu_feedback">Envoyer un avis</string>
     <string name="menu_feedback_desc">Signaler un problème, proposer une idée ou faire une demande</string>
+    <string name="menu_rate">Noter l\'application</string>
     <string name="menu_privacy">Politique de confidentialité</string>
     <string name="menu_section_account">COMPTE</string>
     <string name="menu_version">Version %1$s</string>

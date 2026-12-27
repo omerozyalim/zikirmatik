@@ -90,7 +90,9 @@ actual fun deviceInfo(): String = "${Build.MANUFACTURER} ${Build.MODEL} (Android
 
 private const val STORE_PACKAGE = "co.appvia.zikirmatik"
 
-actual fun requestStoreReview() {
+actual fun requestStoreReview() = openStoreReviewPage()
+
+actual fun openStoreReviewPage() {
     val market = Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=$STORE_PACKAGE"))
         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
     val web = Intent(

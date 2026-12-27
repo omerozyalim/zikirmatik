@@ -37,7 +37,11 @@ import kotlinx.coroutines.tasks.await
 import java.util.concurrent.TimeUnit
 
 /** Geliştiriciden gelen bir duyuru. */
-data class Announcement(val id: String, val title: String, val body: String, val timeMillis: Long)
+data class Announcement(
+    val id: String, val title: String, val body: String, val timeMillis: Long,
+    /** İsteğe bağlı bağlantı: "yorum" = mağaza yorum sayfası, aksi halde adres. */
+    val link: String = "", val linkLabel: String = ""
+)
 
 /**
  * Duyurular (mesaj kutusu).
@@ -87,7 +91,7 @@ object AnnouncementRepository {
             val arr = org.json.JSONArray(raw)
             items.value = (0 until arr.length()).map { i ->
                 val o = arr.getJSONObject(i)
-                Announcement(o.getString("id"), o.getString("t"), o.getString("b"), o.getLong("w"))
+                Announcement(o.getString("id"), o.getString("t"), o.getString("b"), o.getLong("w"), o.optString("l", ""), o.optString("lb", ""))
             }
             recount()
         }
@@ -96,7 +100,7 @@ object AnnouncementRepository {
     private fun saveCache(list: List<Announcement>) {
         val arr = org.json.JSONArray()
         list.forEach { a ->
-            arr.put(org.json.JSONObject().put("id", a.id).put("t", a.title).put("b", a.body).put("w", a.timeMillis))
+            arr.put(org.json.JSONObject().put("id", a.id).put("t", a.title).put("b", a.body).put("w", a.timeMillis).put("l", a.link).put("lb", a.linkLabel))
         }
         prefs().edit().putString("cache", arr.toString()).apply()
     }
@@ -128,7 +132,9 @@ object AnnouncementRepository {
                     id = d.id,
                     title = title,
                     body = body.replace("\\n", "\n"),
-                    timeMillis = parseDate(d.get("tarih"))
+                    timeMillis = parseDate(d.get("tarih")),
+                    link = d.getString("link")?.trim().orEmpty(),
+                    linkLabel = localized(d, "buton", lang)
                 )
             }.sortedByDescending { it.timeMillis }.take(30)
             items.value = list

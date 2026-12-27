@@ -45,6 +45,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import androidx.compose.foundation.clickable
+import com.example.counter.platform.openStoreReviewPage
+import com.example.counter.platform.openUrl
 import com.example.counter.inbox.Announcement
 import com.example.counter.inbox.AnnouncementRepository
 import com.example.counter.ui.theme.CardBackground
@@ -136,6 +139,35 @@ private fun AnnouncementCard(a: Announcement, isNew: Boolean) {
                 // Uzun basınca kopyalanabilsin (link, kod vb.)
                 SelectionContainer {
                     Text(a.body, fontSize = 15.sp, color = TextPrimary.copy(alpha = 0.85f), lineHeight = 21.sp)
+                }
+            }
+            if (a.link.isNotBlank()) {
+                Spacer(Modifier.height(14.dp))
+                // 5 yıldız sadece yorum isteyen duyurularda (link = "yorum")
+                if (a.link.equals("yorum", ignoreCase = true)) {
+                    Text(
+                        "★★★★★",
+                        fontSize = 30.sp, letterSpacing = 4.sp,
+                        color = androidx.compose.ui.graphics.Color(0xFFC9A24A),
+                        textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    Spacer(Modifier.height(10.dp))
+                }
+                Surface(
+                    shape = RoundedCornerShape(50),
+                    color = PrimaryNeon,
+                    shadowElevation = 6.dp,
+                    modifier = Modifier.fillMaxWidth().clickable {
+                        if (a.link.equals("yorum", ignoreCase = true)) openStoreReviewPage() else openUrl(a.link)
+                    }
+                ) {
+                    Text(
+                        a.linkLabel.ifBlank { stringResource(Res.string.menu_rate) },
+                        color = OnAccent, fontSize = 15.sp, fontWeight = FontWeight.Bold,
+                        textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                        modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp)
+                    )
                 }
             }
         }

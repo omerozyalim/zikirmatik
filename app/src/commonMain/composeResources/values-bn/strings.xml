@@ -297,6 +297,7 @@
     <string name="menu_section_support">সহায়তা</string>
     <string name="menu_feedback">মতামত পাঠান</string>
     <string name="menu_feedback_desc">সমস্যা জানান, আইডিয়া দিন বা অনুরোধ করুন</string>
+    <string name="menu_rate">অ্যাপটি রেটিং দিন</string>
     <string name="menu_privacy">গোপনীয়তা নীতি</string>
     <string name="menu_section_account">অ্যাকাউন্ট</string>
     <string name="menu_version">সংস্করণ %1$s</string>

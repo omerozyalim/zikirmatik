@@ -320,6 +320,7 @@
     <string name="menu_section_support">DUKUNGAN</string>
     <string name="menu_feedback">Kirim masukan</string>
     <string name="menu_feedback_desc">Laporkan masalah, sampaikan ide atau ajukan permintaan</string>
+    <string name="menu_rate">Beri nilai aplikasi</string>
     <string name="menu_privacy">Kebijakan privasi</string>
     <string name="menu_section_account">AKUN</string>
     <string name="menu_version">Versi %1$s</string>

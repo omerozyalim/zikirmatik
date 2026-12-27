@@ -279,6 +279,7 @@
     <string name="menu_section_support">SOKONGAN</string>
     <string name="menu_feedback">Hantar maklum balas</string>
     <string name="menu_feedback_desc">Laporkan masalah, cadangkan idea atau buat permintaan</string>
+    <string name="menu_rate">Nilaikan aplikasi</string>
     <string name="menu_privacy">Dasar privasi</string>
     <string name="menu_section_account">AKAUN</string>
     <string name="menu_version">Versi %1$s</string>

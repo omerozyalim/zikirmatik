@@ -87,6 +87,10 @@ actual fun requestStoreReview() {
     SKStoreReviewController.requestReviewInScene(scene)
 }
 
+actual fun openStoreReviewPage() {
+    openUrl("https://apps.apple.com/app/id6844951498?action=write-review")
+}
+
 actual fun appVersionName(): String =
     (NSBundle.mainBundle.objectForInfoDictionaryKey("CFBundleShortVersionString") as? String) ?: "?"
 

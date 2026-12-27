@@ -28,6 +28,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        AppContext.init(this)
         // Test sürümü: bir kereye mahsus sıfırdan kurulmuş gibi açılır (Play sürümünde etkisiz)
         if (com.example.counter.tasks.DebugReset.resetIfNeeded(this)) {
             // Bellekte eski veri kalmasın: uygulamayı temiz olarak yeniden başlat

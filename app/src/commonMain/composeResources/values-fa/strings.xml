@@ -301,6 +301,7 @@
     <string name="menu_section_support">پشتیبانی</string>
     <string name="menu_feedback">ارسال بازخورد</string>
     <string name="menu_feedback_desc">گزارش مشکل، پیشنهاد ایده یا ثبت درخواست</string>
+    <string name="menu_rate">امتیاز به برنامه</string>
     <string name="menu_privacy">سیاست حریم خصوصی</string>
     <string name="menu_section_account">حساب</string>
     <string name="menu_version">نسخه %1$s</string>
