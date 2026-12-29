@@ -83,8 +83,9 @@ actual fun formatNumber(value: Int): String {
 }
 
 actual fun requestStoreReview() {
-    val scene = UIApplication.sharedApplication.connectedScenes.firstOrNull() as? UIWindowScene ?: return
-    SKStoreReviewController.requestReviewInScene(scene)
+    // Apple'in kendi puan penceresi yilda 3 kez ile sinirli ve sessizce hic acilmayabiliyor;
+    // bu yuzden dogrudan App Store yorum sayfasini aciyoruz.
+    openStoreReviewPage()
 }
 
 actual fun openStoreReviewPage() {
