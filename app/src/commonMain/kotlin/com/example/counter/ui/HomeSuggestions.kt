@@ -15,6 +15,7 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.border
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Path
@@ -29,6 +30,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -76,6 +78,8 @@ fun HomeSuggestions(
 
     Column(Modifier.fillMaxWidth()) {
         if (showWelcome) WelcomeCard(onOpenList)
+        // İlk açılış: sağ alttan "Tesbihleri gör" butonuna doğru kıvrılan ok
+        if (showWelcome && com.example.counter.Onboarding.pickHint.value) HintArrow()
 
         if (pendingTasks.isNotEmpty()) {
             Spacer(Modifier.height(16.dp))
@@ -129,8 +133,8 @@ private fun WelcomeCard(onOpenList: () -> Unit) {
         ) {
             Text(
                 text = "سُبْحَانَ اللّٰهِ",
-                style = TextStyle(textDirection = TextDirection.Rtl),
-                fontFamily = if (isIosPlatform) QuranFont else null,
+                style = TextStyle(textDirection = TextDirection.Rtl, fontFeatureSettings = "cv62"),
+                fontFamily = QuranFont,
                 fontSize = 34.sp,
                 lineHeight = 54.sp,
                 color = TextPrimary,
@@ -153,13 +157,68 @@ private fun WelcomeCard(onOpenList: () -> Unit) {
                 textAlign = TextAlign.Center
             )
             Spacer(Modifier.height(18.dp))
+            val hint = com.example.counter.Onboarding.pickHint.value
+            val pulse = rememberInfiniteTransition(label = "pickHint")
+            val ringAlpha by pulse.animateFloat(
+                initialValue = 0.2f, targetValue = 1f,
+                animationSpec = infiniteRepeatable(tween(900, easing = FastOutSlowInEasing), RepeatMode.Reverse),
+                label = "ringAlpha"
+            )
             Button(
-                onClick = onOpenList,
+                onClick = { com.example.counter.Onboarding.pickDone(); onOpenList() },
                 shape = RoundedCornerShape(AppStyle.ButtonRadius),
                 colors = ButtonDefaults.buttonColors(containerColor = PrimaryNeon, contentColor = OnAccent),
-                contentPadding = PaddingValues(horizontal = 28.dp, vertical = 12.dp)
+                contentPadding = PaddingValues(horizontal = 28.dp, vertical = 12.dp),
+                modifier = if (hint) Modifier
+                    .border(2.dp, com.example.counter.ui.theme.GoldYellow.copy(alpha = ringAlpha), RoundedCornerShape(AppStyle.ButtonRadius))
+                    .padding(3.dp)
+                else Modifier
             ) {
                 Text(stringResource(Res.string.home_welcome_button), fontSize = 15.sp, fontWeight = FontWeight.Bold)
+            }
+        }
+    }
+}
+
+/** Sağ alttan, "Tesbihleri gör" butonuna doğru yukarı çıkan yavaşça yanıp sönen ok. */
+@Composable
+private fun HintArrow() {
+    val pulse = rememberInfiniteTransition(label = "arrow")
+    val alpha by pulse.animateFloat(
+        initialValue = 0.35f, targetValue = 1f,
+        animationSpec = infiniteRepeatable(tween(900, easing = FastOutSlowInEasing), RepeatMode.Reverse),
+        label = "arrowAlpha"
+    )
+    androidx.compose.foundation.layout.Box(Modifier.fillMaxWidth().height(130.dp)) {
+        Canvas(
+            Modifier
+                .align(Alignment.TopCenter)
+                .offset(x = 70.dp, y = (-14).dp)
+                .size(width = 140.dp, height = 120.dp)
+        ) {
+            val w = size.width
+            val h = size.height
+            val color = com.example.counter.ui.theme.GoldYellow.copy(alpha = alpha)
+            val start = Offset(w - 6.dp.toPx(), h)
+            val ctrl = Offset(w * 0.12f, h * 0.85f)
+            val tip = Offset(w * 0.06f, 8.dp.toPx())
+            val path = Path().apply {
+                moveTo(start.x, start.y)
+                quadraticBezierTo(ctrl.x, ctrl.y, tip.x, tip.y)
+            }
+            drawPath(path, color, style = Stroke(width = 3.dp.toPx(), cap = StrokeCap.Round))
+            // Ok başı: son yönün tersine ±30°
+            val ang = kotlin.math.atan2(tip.y - ctrl.y, tip.x - ctrl.x)
+            val len = 14.dp.toPx()
+            val spread = 0.52f
+            listOf(spread, -spread).forEach { d ->
+                val a2 = ang + kotlin.math.PI.toFloat() + d
+                drawLine(
+                    color,
+                    tip,
+                    Offset(tip.x + len * kotlin.math.cos(a2), tip.y + len * kotlin.math.sin(a2)),
+                    strokeWidth = 3.dp.toPx(), cap = StrokeCap.Round
+                )
             }
         }
     }

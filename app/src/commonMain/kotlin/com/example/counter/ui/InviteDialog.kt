@@ -60,7 +60,8 @@ fun InviteDialog(invite: Invite, onDismiss: () -> Unit, onStarted: (String) -> U
     val title = preset?.let { stringResource(it.titleRes) } ?: invite.name.orEmpty()
     val regular = invite.period ?: TaskPeriod.DAILY
     // false = sadece bugün, true = düzenli
-    var repeat by remember { mutableStateOf(invite.period != null) }
+    // Sıklık linkten gelir (p=d/w/m); seçim yok. Link'te yoksa tek günlük görev.
+    val repeat = invite.period != null
 
     Dialog(onDismissRequest = onDismiss) {
         Surface(shape = RoundedCornerShape(24.dp), color = CardBackground, modifier = Modifier.fillMaxWidth()) {
@@ -89,20 +90,6 @@ fun InviteDialog(invite: Invite, onDismiss: () -> Unit, onStarted: (String) -> U
                 }
                 Spacer(Modifier.height(14.dp))
 
-                // Ne sıklıkla?
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                    InviteChip(stringResource(Res.string.invite_today), !repeat, Modifier.weight(1f)) { repeat = false }
-                    InviteChip(
-                        stringResource(when (regular) {
-                            TaskPeriod.DAILY -> Res.string.period_daily
-                            TaskPeriod.WEEKLY -> Res.string.period_weekly
-                            TaskPeriod.MONTHLY -> Res.string.period_monthly
-                        }),
-                        repeat, Modifier.weight(1f)
-                    ) { repeat = true }
-                }
-                Spacer(Modifier.height(8.dp))
-                Text(stringResource(Res.string.invite_note), fontSize = 12.sp, color = TextSecondary, textAlign = TextAlign.Center)
                 Spacer(Modifier.height(18.dp))
 
                 Button(

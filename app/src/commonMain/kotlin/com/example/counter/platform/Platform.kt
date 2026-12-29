@@ -45,6 +45,9 @@ expect fun requestStoreReview()
 /** Mağaza sayfasını yorum yazılabilecek şekilde açar (ayarlardaki "Bizi değerlendir"). */
 expect fun openStoreReviewPage()
 
+/** İnternetten görsel indirir (duyurulardaki "gorsel" alanı). Sadece https. Başarısızsa null. */
+expect suspend fun loadRemoteImage(url: String): androidx.compose.ui.graphics.ImageBitmap?
+
 /** Uygulamanın sürüm adı ("1.2.0"). */
 expect fun appVersionName(): String
 

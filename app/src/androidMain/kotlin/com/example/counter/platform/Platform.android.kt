@@ -1,5 +1,6 @@
 package com.example.counter.platform
 
+import androidx.compose.ui.graphics.asImageBitmap
 import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
@@ -99,8 +100,27 @@ actual fun openStoreReviewPage() {
         Intent.ACTION_VIEW,
         Uri.parse("https://play.google.com/store/apps/details?id=$STORE_PACKAGE")
     ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-    runCatching { AppContext.app.startActivity(market) }
+    // Birden fazla mağaza uygulaması (GetApps vb.) varsa seçim ekranı çıkmasın: doğrudan Google Play
+    val play = Intent(market).setPackage("com.android.vending")
+    runCatching { AppContext.app.startActivity(play) }
+        .recoverCatching { AppContext.app.startActivity(market) }
         .onFailure { runCatching { AppContext.app.startActivity(web) } }
 }
 
 actual val isIosPlatform: Boolean = false
+
+
+private val imageCache = HashMap<String, androidx.compose.ui.graphics.ImageBitmap>()
+
+actual suspend fun loadRemoteImage(url: String): androidx.compose.ui.graphics.ImageBitmap? {
+    if (!url.startsWith("https://")) return null
+    imageCache[url]?.let { return it }
+    return kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+        runCatching {
+            val conn = java.net.URL(url).openConnection() as java.net.HttpURLConnection
+            conn.connectTimeout = 8000
+            conn.readTimeout = 10000
+            conn.inputStream.use { android.graphics.BitmapFactory.decodeStream(it) }?.asImageBitmap()
+        }.getOrNull()?.also { imageCache[url] = it }
+    }
+}

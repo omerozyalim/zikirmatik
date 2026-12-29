@@ -39,7 +39,7 @@ object PresetDhikrRepository {
             id = "tevhid",
             titleRes = Res.string.dhikr_tevhid_title,
             categoryRes = Res.string.cat_tesbih,
-            arabic = "لَا إِلَهَ إِلَّا اللَّهُ",
+            arabic = "لَا إِلَهَ إِلَّا اللَّهُ",
             transliterationRes = Res.string.dhikr_tevhid_translit,
             meaningRes = Res.string.dhikr_tevhid_meaning,
             descriptionRes = Res.string.dhikr_tevhid_desc,
@@ -51,7 +51,7 @@ object PresetDhikrRepository {
             id = "ihlas",
             titleRes = Res.string.dhikr_ihlas_title,
             categoryRes = Res.string.cat_kuran,
-            arabic = "قُلْ هُوَ اللَّهُ أَحَدٌ ۝١ اللَّهُ الصَّمَدُ ۝٢ لَمْ يَلِدْ وَلَمْ يُولَدْ ۝٣ وَلَمْ يَكُنْ لَهُ كُفُوًا أَحَدٌ ۝٤",
+            arabic = "قُلْ هُوَ اللَّهُ أَحَدٌ ۝١ اللَّهُ الصَّمَدُ ۝٢ لَمْ يَلِدْ وَلَمْ يُولَدْ ۝٣ وَلَمْ يَكُنْ لَهُ كُفُوًا أَحَدٌ ۝٤",
             transliterationRes = Res.string.dhikr_ihlas_translit,
             meaningRes = Res.string.dhikr_ihlas_meaning,
             descriptionRes = Res.string.dhikr_ihlas_desc,
@@ -64,10 +64,10 @@ object PresetDhikrRepository {
             id = "ayetelkursi",
             titleRes = Res.string.dhikr_ayetelkursi_title,
             categoryRes = Res.string.cat_kuran,
-            arabic = "اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ ۚ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ ۚ " +
-                "لَهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ ۗ مَنْ ذَا الَّذِي يَشْفَعُ عِنْدَهُ إِلَّا بِإِذْنِهِ ۚ " +
-                "يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ ۖ وَلَا يُحِيطُونَ بِشَيْءٍ مِنْ عِلْمِهِ إِلَّا بِمَا شَاءَ ۚ " +
-                "وَسِعَ كُرْسِيُّهُ السَّمَاوَاتِ وَالْأَرْضَ ۖ وَلَا يَئُودُهُ حِفْظُهُمَا ۚ وَهُوَ الْعَلِيُّ الْعَظِيمُ ۝٢٥٥",
+            arabic = "اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ  ۚ  لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ  ۚ  " +
+                "لَهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ  ۗ  مَنْ ذَا الَّذِي يَشْفَعُ عِنْدَهُ إِلَّا بِإِذْنِهِ  ۚ  " +
+                "يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ  ۖ  وَلَا يُحِيطُونَ بِشَيْءٍ مِنْ عِلْمِهِ إِلَّا بِمَا شَاءَ  ۚ  " +
+                "وَسِعَ كُرْسِيُّهُ السَّمَاوَاتِ وَالْأَرْضَ  ۖ  وَلَا يَئُودُهُ حِفْظُهُمَا  ۚ  وَهُوَ الْعَلِيُّ الْعَظِيمُ ۝٢٥٥",
             transliterationRes = Res.string.dhikr_ayetelkursi_translit,
             meaningRes = Res.string.dhikr_ayetelkursi_meaning,
             descriptionRes = Res.string.dhikr_ayetelkursi_desc,
@@ -79,7 +79,7 @@ object PresetDhikrRepository {
             id = "nazar",
             titleRes = Res.string.dhikr_nazar_title,
             categoryRes = Res.string.cat_kuran,
-            arabic = "وَإِن يَكَادُ الَّذِينَ كَفَرُوا لَيُزْلِقُونَكَ بِأَبْصَارِهِمْ لَمَّا سَمِعُوا الذِّكْرَ وَيَقُولُونَ إِنَّهُ لَمَجْنُونٌ ۝٥١ وَمَا هُوَ إِلَّا ذِكْرٌ لِّلْعَالَمِينَ ۝٥٢",
+            arabic = "وَإِن يَكَادُ الَّذِينَ كَفَرُوا لَيُزْلِقُونَكَ بِأَبْصَارِهِمْ لَمَّا سَمِعُوا الذِّكْرَ وَيَقُولُونَ إِنَّهُ لَمَجْنُونٌ ۝٥١ وَمَا هُوَ إِلَّا ذِكْرٌ لِّلْعَالَمِينَ ۝٥٢",
             transliterationRes = Res.string.dhikr_nazar_translit,
             meaningRes = Res.string.dhikr_nazar_meaning,
             descriptionRes = Res.string.dhikr_nazar_desc,
@@ -90,7 +90,7 @@ object PresetDhikrRepository {
             id = "salavat",
             titleRes = Res.string.dhikr_salavat_title,
             categoryRes = Res.string.cat_salavat,
-            arabic = "اللَّهُمَّ صَلِّ عَلَى سَيِّدِنَا مُحَمَّدٍ",
+            arabic = "اللَّهُمَّ صَلِّ عَلَى سَيِّدِنَا مُحَمَّدٍ",
             transliterationRes = Res.string.dhikr_salavat_translit,
             meaningRes = Res.string.dhikr_salavat_meaning,
             descriptionRes = Res.string.dhikr_salavat_desc,
@@ -102,9 +102,9 @@ object PresetDhikrRepository {
             id = "fethiye",
             titleRes = Res.string.dhikr_fethiye_title,
             categoryRes = Res.string.cat_salavat,
-            arabic = "اللَّهُمَّ صَلِّ وَسَلِّمْ وَبَارِكْ عَلَى سَيِّدِنَا مُحَمَّدٍ الْفَاتِحِ لِمَا أُغْلِقَ، " +
-                "وَالْخَاتِمِ لِمَا سَبَقَ، نَاصِرِ الْحَقِّ بِالْحَقِّ، وَالْهَادِي إِلَى صِرَاطِكَ الْمُسْتَقِيمِ، " +
-                "وَعَلَى آلِهِ حَقَّ قَدْرِهِ وَمِقْدَارِهِ الْعَظِيمِ",
+            arabic = "اللَّهُمَّ صَلِّ وَسَلِّمْ وَبَارِكْ عَلَى سَيِّدِنَا مُحَمَّدٍ الْفَاتِحِ لِمَا أُغْلِقَ، " +
+                "وَالْخَاتِمِ لِمَا سَبَقَ، نَاصِرِ الْحَقِّ بِالْحَقِّ، وَالْهَادِي إِلَى صِرَاطِكَ الْمُسْتَقِيمِ، " +
+                "وَعَلَى آلِهِ حَقَّ قَدْرِهِ وَمِقْدَارِهِ الْعَظِيمِ",
             transliterationRes = Res.string.dhikr_fethiye_translit,
             meaningRes = Res.string.dhikr_fethiye_meaning,
             descriptionRes = Res.string.dhikr_fethiye_desc,
@@ -116,14 +116,14 @@ object PresetDhikrRepository {
             id = "munciye",
             titleRes = Res.string.dhikr_munciye_title,
             categoryRes = Res.string.cat_salavat,
-            arabic = "اللَّهُمَّ صَلِّ عَلَى سَيِّدِنَا مُحَمَّدٍ وَعَلَى آلِ سَيِّدِنَا مُحَمَّدٍ، " +
+            arabic = "اللَّهُمَّ صَلِّ عَلَى سَيِّدِنَا مُحَمَّدٍ وَعَلَى آلِ سَيِّدِنَا مُحَمَّدٍ، " +
                 "صَلَاةً تُنْجِينَا بِهَا مِنْ جَمِيعِ الْأَهْوَالِ وَالْآفَاتِ، " +
                 "وَتَقْضِي لَنَا بِهَا جَمِيعَ الْحَاجَاتِ، " +
-                "وَتُطَهِّرُنَا بِهَا مِنْ جَمِيعِ السَّيِّئَاتِ، " +
-                "وَتَرْفَعُنَا بِهَا عِنْدَكَ أَعْلَى الدَّرَجَاتِ، " +
-                "وَتُبَلِّغُنَا بِهَا أَقْصَى الْغَايَاتِ، " +
+                "وَتُطَهِّرُنَا بِهَا مِنْ جَمِيعِ السَّيِّئَاتِ، " +
+                "وَتَرْفَعُنَا بِهَا عِنْدَكَ أَعْلَى الدَّرَجَاتِ، " +
+                "وَتُبَلِّغُنَا بِهَا أَقْصَى الْغَايَاتِ، " +
                 "مِنْ جَمِيعِ الْخَيْرَاتِ فِي الْحَيَاةِ وَبَعْدَ الْمَمَاتِ، " +
-                "إِنَّكَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ",
+                "إِنَّكَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ",
             transliterationRes = Res.string.dhikr_munciye_translit,
             meaningRes = Res.string.dhikr_munciye_meaning,
             descriptionRes = Res.string.dhikr_munciye_desc,
@@ -135,10 +135,10 @@ object PresetDhikrRepository {
             id = "nariye",
             titleRes = Res.string.dhikr_nariye_title,
             categoryRes = Res.string.cat_salavat,
-            arabic = "اللَّهُمَّ صَلِّ صَلَاةً كَامِلَةً وَسَلِّمْ سَلَامًا تَامًّا عَلَى سَيِّدِنَا مُحَمَّدٍ " +
-                "الَّذِي تَنْحَلُّ بِهِ الْعُقَدُ، وَتَنْفَرِجُ بِهِ الْكُرَبُ، وَتُقْضَى بِهِ الْحَوَائِجُ، " +
-                "وَتُنَالُ بِهِ الرَّغَائِبُ وَحُسْنُ الْخَوَاتِيمِ، وَيُسْتَسْقَى الْغَمَامُ بِوَجْهِهِ الْكَرِيمِ، " +
-                "وَعَلَى آلِهِ وَصَحْبِهِ فِي كُلِّ لَمْحَةٍ وَنَفَسٍ بِعَدَدِ كُلِّ مَعْلُومٍ لَكَ",
+            arabic = "اللَّهُمَّ صَلِّ صَلَاةً كَامِلَةً وَسَلِّمْ سَلَامًا تَامًّا عَلَى سَيِّدِنَا مُحَمَّدٍ " +
+                "الَّذِي تَنْحَلُّ بِهِ الْعُقَدُ، وَتَنْفَرِجُ بِهِ الْكُرَبُ، وَتُقْضَى بِهِ الْحَوَائِجُ، " +
+                "وَتُنَالُ بِهِ الرَّغَائِبُ وَحُسْنُ الْخَوَاتِيمِ، وَيُسْتَسْقَى الْغَمَامُ بِوَجْهِهِ الْكَرِيمِ، " +
+                "وَعَلَى آلِهِ وَصَحْبِهِ فِي كُلِّ لَمْحَةٍ وَنَفَسٍ بِعَدَدِ كُلِّ مَعْلُومٍ لَكَ",
             transliterationRes = Res.string.dhikr_nariye_translit,
             meaningRes = Res.string.dhikr_nariye_meaning,
             descriptionRes = Res.string.dhikr_nariye_desc,
@@ -150,7 +150,7 @@ object PresetDhikrRepository {
             id = "zenginlik",
             titleRes = Res.string.dhikr_rizik_title,
             categoryRes = Res.string.cat_dua,
-            arabic = "يَا فَتَّاحُ يَا رَزَّاقُ",
+            arabic = "يَا فَتَّاحُ يَا رَزَّاقُ",
             transliterationRes = Res.string.dhikr_rizik_translit,
             meaningRes = Res.string.dhikr_rizik_meaning,
             descriptionRes = Res.string.dhikr_rizik_desc,
@@ -162,7 +162,7 @@ object PresetDhikrRepository {
             id = "hamid",
             titleRes = Res.string.dhikr_hamid_title,
             categoryRes = Res.string.cat_dua,
-            arabic = "يَا حَمِيدَ الْفِعَالِ ذَا الْمَنِّ عَلَى جَمِيعِ خَلْقِهِ بِلُطْفِهِ",
+            arabic = "يَا حَمِيدَ الْفِعَالِ ذَا الْمَنِّ عَلَى جَمِيعِ خَلْقِهِ بِلُطْفِهِ",
             transliterationRes = Res.string.dhikr_hamid_translit,
             meaningRes = Res.string.dhikr_hamid_meaning,
             descriptionRes = Res.string.dhikr_hamid_desc,
@@ -172,7 +172,7 @@ object PresetDhikrRepository {
             id = "saglik",
             titleRes = Res.string.dhikr_saglik_title,
             categoryRes = Res.string.cat_dua,
-            arabic = "يَا شَافِي جَلَّ جَلَالُهُ",
+            arabic = "يَا شَافِي جَلَّ جَلَالُهُ",
             transliterationRes = Res.string.dhikr_saglik_translit,
             meaningRes = Res.string.dhikr_saglik_meaning,
             descriptionRes = Res.string.dhikr_saglik_desc,
@@ -184,7 +184,7 @@ object PresetDhikrRepository {
             id = "tovbe",
             titleRes = Res.string.dhikr_tovbe_title,
             categoryRes = Res.string.cat_dua,
-            arabic = "أَسْتَغْفِرُ اللَّهَ الْعَظِيمَ وَأَتُوبُ إِلَيْكَ",
+            arabic = "أَسْتَغْفِرُ اللَّهَ الْعَظِيمَ وَأَتُوبُ إِلَيْكَ",
             transliterationRes = Res.string.dhikr_tovbe_translit,
             meaningRes = Res.string.dhikr_tovbe_meaning,
             descriptionRes = Res.string.dhikr_tovbe_desc,
@@ -196,7 +196,7 @@ object PresetDhikrRepository {
             id = "huzur",
             titleRes = Res.string.dhikr_huzur_title,
             categoryRes = Res.string.cat_dua,
-            arabic = "لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ الْعَلِيِّ الْعَظِيمِ",
+            arabic = "لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ الْعَلِيِّ الْعَظِيمِ",
             transliterationRes = Res.string.dhikr_huzur_translit,
             meaningRes = Res.string.dhikr_huzur_meaning,
             descriptionRes = Res.string.dhikr_huzur_desc,
@@ -208,7 +208,7 @@ object PresetDhikrRepository {
             id = "dilek",
             titleRes = Res.string.dhikr_dilek_title,
             categoryRes = Res.string.cat_dua,
-            arabic = "حَسْبُنَا اللَّهُ وَنِعْمَ الْوَكِيلُ",
+            arabic = "حَسْبُنَا اللَّهُ وَنِعْمَ الْوَكِيلُ",
             transliterationRes = Res.string.dhikr_dilek_translit,
             meaningRes = Res.string.dhikr_dilek_meaning,
             descriptionRes = Res.string.dhikr_dilek_desc,
@@ -220,7 +220,7 @@ object PresetDhikrRepository {
             id = "galib",
             titleRes = Res.string.dhikr_galib_title,
             categoryRes = Res.string.cat_kuran,
-            arabic = "وَاللَّهُ غَالِبٌ عَلَىٰ أَمْرِهِ",
+            arabic = "وَاللَّهُ غَالِبٌ عَلَىٰ أَمْرِهِ",
             transliterationRes = Res.string.dhikr_galib_translit,
             meaningRes = Res.string.dhikr_galib_meaning,
             descriptionRes = Res.string.dhikr_galib_desc,
@@ -233,7 +233,7 @@ object PresetDhikrRepository {
             id = "sukur",
             titleRes = Res.string.dhikr_sukur_title,
             categoryRes = Res.string.cat_tesbih,
-            arabic = "الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ",
+            arabic = "الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ",
             transliterationRes = Res.string.dhikr_sukur_translit,
             meaningRes = Res.string.dhikr_sukur_meaning,
             descriptionRes = Res.string.dhikr_sukur_desc,
@@ -246,7 +246,7 @@ object PresetDhikrRepository {
             id = "tesbihat",
             titleRes = Res.string.dhikr_tesbihat_title,
             categoryRes = Res.string.cat_tesbih,
-            arabic = "سُبْحَانَ اللَّهِ",
+            arabic = "سُبْحَانَ اللَّهِ",
             transliterationRes = Res.string.dhikr_tesbihat_translit,
             meaningRes = Res.string.dhikr_tesbihat_meaning,
             descriptionRes = Res.string.dhikr_tesbihat_desc,
@@ -256,7 +256,7 @@ object PresetDhikrRepository {
             id = "subhanallah",
             titleRes = Res.string.dhikr_subhanallah_title,
             categoryRes = Res.string.cat_tesbih,
-            arabic = "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ",
+            arabic = "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ",
             transliterationRes = Res.string.dhikr_subhanallah_translit,
             meaningRes = Res.string.dhikr_subhanallah_meaning,
             descriptionRes = Res.string.dhikr_subhanallah_desc,
@@ -268,7 +268,7 @@ object PresetDhikrRepository {
             id = "tevhidtam",
             titleRes = Res.string.dhikr_tevhidtam_title,
             categoryRes = Res.string.cat_tesbih,
-            arabic = "لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ، وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ",
+            arabic = "لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ، وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ",
             transliterationRes = Res.string.dhikr_tevhidtam_translit,
             meaningRes = Res.string.dhikr_tevhidtam_meaning,
             descriptionRes = Res.string.dhikr_tevhidtam_desc,
@@ -280,7 +280,7 @@ object PresetDhikrRepository {
             id = "yunus",
             titleRes = Res.string.dhikr_yunus_title,
             categoryRes = Res.string.cat_kuran,
-            arabic = "لَا إِلَٰهَ إِلَّا أَنتَ سُبْحَانَكَ إِنِّي كُنتُ مِنَ الظَّالِمِينَ",
+            arabic = "لَا إِلَٰهَ إِلَّا أَنتَ سُبْحَانَكَ إِنِّي كُنتُ مِنَ الظَّالِمِينَ",
             transliterationRes = Res.string.dhikr_yunus_translit,
             meaningRes = Res.string.dhikr_yunus_meaning,
             descriptionRes = Res.string.dhikr_yunus_desc,
@@ -293,7 +293,7 @@ object PresetDhikrRepository {
             id = "rabbena",
             titleRes = Res.string.dhikr_rabbena_title,
             categoryRes = Res.string.cat_dua,
-            arabic = "رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ",
+            arabic = "رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ",
             transliterationRes = Res.string.dhikr_rabbena_translit,
             meaningRes = Res.string.dhikr_rabbena_meaning,
             descriptionRes = Res.string.dhikr_rabbena_desc,
@@ -304,7 +304,7 @@ object PresetDhikrRepository {
             id = "rabbenagfirli",
             titleRes = Res.string.dhikr_rabbenagfirli_title,
             categoryRes = Res.string.cat_dua,
-            arabic = "رَبَّنَا اغْفِرْ لِي وَلِوَالِدَيَّ وَلِلْمُؤْمِنِينَ يَوْمَ يَقُومُ الْحِسَابُ",
+            arabic = "رَبَّنَا اغْفِرْ لِي وَلِوَالِدَيَّ وَلِلْمُؤْمِنِينَ يَوْمَ يَقُومُ الْحِسَابُ",
             transliterationRes = Res.string.dhikr_rabbenagfirli_translit,
             meaningRes = Res.string.dhikr_rabbenagfirli_meaning,
             descriptionRes = Res.string.dhikr_rabbenagfirli_desc,
@@ -315,7 +315,7 @@ object PresetDhikrRepository {
             id = "kureys",
             titleRes = Res.string.dhikr_kureys_title,
             categoryRes = Res.string.cat_kuran,
-            arabic = "لِإِيلَافِ قُرَيْشٍ ۝١ إِيلَافِهِمْ رِحْلَةَ الشِّتَاءِ وَالصَّيْفِ ۝٢ فَلْيَعْبُدُوا رَبَّ هَٰذَا الْبَيْتِ ۝٣ الَّذِي أَطْعَمَهُم مِّن جُوعٍ وَآمَنَهُم مِّنْ خَوْفٍ ۝٤",
+            arabic = "لِإِيلَافِ قُرَيْشٍ ۝١ إِيلَافِهِمْ رِحْلَةَ الشِّتَاءِ وَالصَّيْفِ ۝٢ فَلْيَعْبُدُوا رَبَّ هَٰذَا الْبَيْتِ ۝٣ الَّذِي أَطْعَمَهُم مِّن جُوعٍ وَآمَنَهُم مِّنْ خَوْفٍ ۝٤",
             transliterationRes = Res.string.dhikr_kureys_translit,
             meaningRes = Res.string.dhikr_kureys_meaning,
             descriptionRes = Res.string.dhikr_kureys_desc,
@@ -327,7 +327,7 @@ object PresetDhikrRepository {
             id = "istigfarbuyuk",
             titleRes = Res.string.dhikr_istigfarbuyuk_title,
             categoryRes = Res.string.cat_dua,
-            arabic = "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ سُبْحَانَ اللَّهِ الْعَظِيمِ، أَسْتَغْفِرُ اللَّهَ الْعَظِيمَ وَأَتُوبُ إِلَيْكَ",
+            arabic = "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ سُبْحَانَ اللَّهِ الْعَظِيمِ، أَسْتَغْفِرُ اللَّهَ الْعَظِيمَ وَأَتُوبُ إِلَيْكَ",
             transliterationRes = Res.string.dhikr_istigfarbuyuk_translit,
             meaningRes = Res.string.dhikr_istigfarbuyuk_meaning,
             descriptionRes = Res.string.dhikr_istigfarbuyuk_desc,
@@ -337,7 +337,7 @@ object PresetDhikrRepository {
             id = "magfiret",
             titleRes = Res.string.dhikr_magfiret_title,
             categoryRes = Res.string.cat_dua,
-            arabic = "اللَّهُمَّ مَغْفِرَتُكَ أَوْسَعُ مِنْ ذُنُوبِي وَرَحْمَتُكَ أَرْجَى عِنْدِي مِنْ عَمَلِي",
+            arabic = "اللَّهُمَّ مَغْفِرَتُكَ أَوْسَعُ مِنْ ذُنُوبِي وَرَحْمَتُكَ أَرْجَى عِنْدِي مِنْ عَمَلِي",
             transliterationRes = Res.string.dhikr_magfiret_translit,
             meaningRes = Res.string.dhikr_magfiret_meaning,
             descriptionRes = Res.string.dhikr_magfiret_desc,
@@ -347,7 +347,7 @@ object PresetDhikrRepository {
             id = "sabahdua",
             titleRes = Res.string.dhikr_sabahdua_title,
             categoryRes = Res.string.cat_dua,
-            arabic = "يَا حَيُّ يَا قَيُّومُ يَا ذَا الْجَلَالِ وَالْإِكْرَامِ، أَسْأَلُكَ أَنْ تُحْيِيَ قَلْبِي بِنُورِ مَعْرِفَتِكَ أَبَدًا، يَا اللَّهُ يَا اللَّهُ يَا اللَّهُ يَا بَدِيعَ السَّمَاوَاتِ وَالْأَرْضِ",
+            arabic = "يَا حَيُّ يَا قَيُّومُ يَا ذَا الْجَلَالِ وَالْإِكْرَامِ، أَسْأَلُكَ أَنْ تُحْيِيَ قَلْبِي بِنُورِ مَعْرِفَتِكَ أَبَدًا، يَا اللَّهُ يَا اللَّهُ يَا اللَّهُ يَا بَدِيعَ السَّمَاوَاتِ وَالْأَرْضِ",
             transliterationRes = Res.string.dhikr_sabahdua_translit,
             meaningRes = Res.string.dhikr_sabahdua_meaning,
             descriptionRes = Res.string.dhikr_sabahdua_desc,
@@ -357,7 +357,7 @@ object PresetDhikrRepository {
             id = "tahlilsabah",
             titleRes = Res.string.dhikr_tahlilsabah_title,
             categoryRes = Res.string.cat_tesbih,
-            arabic = "لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ يُحْيِي وَيُمِيتُ، وَهُوَ حَيٌّ لَا يَمُوتُ، بِيَدِهِ الْخَيْرُ، وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ",
+            arabic = "لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ يُحْيِي وَيُمِيتُ، وَهُوَ حَيٌّ لَا يَمُوتُ، بِيَدِهِ الْخَيْرُ، وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ",
             transliterationRes = Res.string.dhikr_tahlilsabah_translit,
             meaningRes = Res.string.dhikr_tahlilsabah_meaning,
             descriptionRes = Res.string.dhikr_tahlilsabah_desc,
@@ -367,7 +367,7 @@ object PresetDhikrRepository {
             id = "mizan",
             titleRes = Res.string.dhikr_mizan_title,
             categoryRes = Res.string.cat_tesbih,
-            arabic = "سُبْحَانَ اللَّهِ مِلْءَ الْمِيزَانِ وَمُنْتَهَى الْعِلْمِ وَمَبْلَغَ الرِّضَا وَزِنَةَ الْعَرْشِ",
+            arabic = "سُبْحَانَ اللَّهِ مِلْءَ الْمِيزَانِ وَمُنْتَهَى الْعِلْمِ وَمَبْلَغَ الرِّضَا وَزِنَةَ الْعَرْشِ",
             transliterationRes = Res.string.dhikr_mizan_translit,
             meaningRes = Res.string.dhikr_mizan_meaning,
             descriptionRes = Res.string.dhikr_mizan_desc,

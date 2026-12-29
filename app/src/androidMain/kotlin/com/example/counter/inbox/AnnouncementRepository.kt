@@ -1,5 +1,6 @@
 package com.example.counter.inbox
 
+import kotlinx.coroutines.launch
 import com.example.counter.platform.AppContext
 
 import android.Manifest
@@ -40,7 +41,11 @@ import java.util.concurrent.TimeUnit
 data class Announcement(
     val id: String, val title: String, val body: String, val timeMillis: Long,
     /** İsteğe bağlı bağlantı: "yorum" = mağaza yorum sayfası, aksi halde adres. */
-    val link: String = "", val linkLabel: String = ""
+    val link: String = "", val linkLabel: String = "",
+    /** İsteğe bağlı görsel adresi (https). */
+    val imageUrl: String = "",
+    /** Sabit (baştaki) duyuru: Firebase'de sabit = true. */
+    val pinned: Boolean = false
 )
 
 /**
@@ -61,6 +66,7 @@ object AnnouncementRepository {
     private const val PREFS = "inbox"
     private const val KEY_READ = "read_ids"
     private const val KEY_NOTIFIED = "notified_ids"
+    private const val KEY_DISMISSED = "dismissed_ids"
     private const val KEY_BASELINE = "baseline_done"
     private const val CHANNEL_ID = "announcements"
     private const val NOTIFICATION_ID = 7101
@@ -91,7 +97,7 @@ object AnnouncementRepository {
             val arr = org.json.JSONArray(raw)
             items.value = (0 until arr.length()).map { i ->
                 val o = arr.getJSONObject(i)
-                Announcement(o.getString("id"), o.getString("t"), o.getString("b"), o.getLong("w"), o.optString("l", ""), o.optString("lb", ""))
+                Announcement(o.getString("id"), o.getString("t"), o.getString("b"), o.getLong("w"), o.optString("l", ""), o.optString("lb", ""), o.optString("g", ""), o.optBoolean("p", false))
             }
             recount()
         }
@@ -100,18 +106,33 @@ object AnnouncementRepository {
     private fun saveCache(list: List<Announcement>) {
         val arr = org.json.JSONArray()
         list.forEach { a ->
-            arr.put(org.json.JSONObject().put("id", a.id).put("t", a.title).put("b", a.body).put("w", a.timeMillis).put("l", a.link).put("lb", a.linkLabel))
+            arr.put(org.json.JSONObject().put("id", a.id).put("t", a.title).put("b", a.body).put("w", a.timeMillis).put("l", a.link).put("lb", a.linkLabel).put("g", a.imageUrl).put("p", a.pinned))
         }
         prefs().edit().putString("cache", arr.toString()).apply()
     }
 
+    private fun dismissedIds(): Set<String> = prefs().getStringSet(KEY_DISMISSED, emptySet()) ?: emptySet()
+
+    /** Kutudaki tüm duyuruları bu telefondan kaldırır (yenileri yine gelir). */
+    fun clearAll() {
+        val ids = dismissedIds() + items.value.map { it.id }
+        prefs().edit().putStringSet(KEY_DISMISSED, ids).apply()
+        markAllRead()
+        items.value = emptyList()
+        saveCache(emptyList())
+        unread.intValue = 0
+    }
+
     private fun recount() {
+        val dismissed = dismissedIds()
+        if (dismissed.isNotEmpty() && items.value.any { it.id in dismissed }) items.value = items.value.filter { it.id !in dismissed }
         val read = readIds()
         unread.intValue = items.value.count { it.id !in read }
     }
 
     /** Sunucudan son duyuruları çeker. Başarısızsa eldeki liste kalır. */
     suspend fun refresh(): List<Announcement>? {
+        if (FirebaseAuth.getInstance().currentUser == null) runCatching { com.example.counter.cloud.FbAuth.ensureSignedIn() }
         if (FirebaseAuth.getInstance().currentUser == null) return null
         loading.value = true
         return try {
@@ -134,9 +155,11 @@ object AnnouncementRepository {
                     body = body.replace("\\n", "\n"),
                     timeMillis = parseDate(d.get("tarih")),
                     link = d.getString("link")?.trim().orEmpty(),
-                    linkLabel = localized(d, "buton", lang)
+                    linkLabel = localized(d, "buton", lang),
+                    imageUrl = localized(d, "gorsel", lang),
+                    pinned = d.getBoolean("sabit") == true
                 )
-            }.sortedByDescending { it.timeMillis }.take(30)
+            }.sortedWith(compareByDescending<Announcement> { it.pinned }.thenByDescending { it.timeMillis }).take(30)
             items.value = list
             saveCache(list)
             // İlk kurulumda: önceden yazılmış duyurular için bildirim gösterme (kutuda yine görünür)
@@ -147,6 +170,8 @@ object AnnouncementRepository {
                     .apply()
             }
             recount()
+            @OptIn(kotlinx.coroutines.DelicateCoroutinesApi::class)
+            kotlinx.coroutines.GlobalScope.launch { list.forEach { if (it.imageUrl.isNotBlank()) com.example.counter.platform.loadRemoteImage(it.imageUrl) } }
             list
         } catch (e: Exception) {
             null

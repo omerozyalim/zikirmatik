@@ -437,6 +437,9 @@
     <string name="feedback_account_email">Your account email (%1$s) is included so we can get back to you.</string>
     <string name="feedback_email_optional">Email (optional)</string>
     <string name="feedback_email_why">If you add it, we can reply to you about your feedback.</string>
+    <string name="inbox_clear_title">Clear all announcements?</string>
+    <string name="inbox_clear_msg">Announcements will be removed from this device. New ones will still arrive.</string>
+    <string name="inbox_clear_yes">Clear all</string>
     <string name="inbox_title">Announcements</string>
     <string name="inbox_menu_desc">News and messages from Zikirmatik</string>
     <string name="inbox_empty">No announcements yet</string>
@@ -449,7 +452,7 @@
     <string name="calendar_total">Total</string>
     <string name="calendar_streak">Longest streak</string>
     <string name="review_title">Well done!</string>
-    <string name="review_text">You're keeping up with your goals. If Zikirmatik helps you, you can support us with a short review on the store. It helps more people find the app.</string>
+    <string name="review_text">If Zikirmatik helps you, you can support us with a short review on the store.</string>
     <string name="review_yes">Rate</string>
     <string name="review_later">Later</string>
     <string name="share_link_line">You can easily start too with Zikirmatik, the app I use: %1$s</string>
@@ -588,4 +591,8 @@
     <string name="dhikr_hamid_info">Listed in the source book under “supplications for wealth”.&#10;&#10;• Meaning: O You whose every deed is praiseworthy, and who bestows favour upon all His creation through His kindness.&#10;• Method: Recite three times after the Fajr and Maghrib prayers with the intention of provision and blessing.&#10;• Supplication goes together with striving for lawful earnings.</string>
     <string name="info_hint">Tap ⓘ to learn about this dhikr's virtue and how to recite it.</string>
     <string name="ok">OK</string>
+    <string name="free_goal_make_task">Create a task</string>
+    <string name="onboarding_pick">Pick a dhikr first</string>
+    <string name="onboarding_group">Set a shared goal with friends</string>
+    <string name="onboarding_tasks">Set a daily goal for yourself</string>
 </resources>

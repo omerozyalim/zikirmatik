@@ -436,6 +436,9 @@
     <string name="feedback_account_email">Size dönüş yapabilmemiz için hesabınızın e-postası (%1$s) da gönderilir.</string>
     <string name="feedback_email_optional">E-posta (isteğe bağlı)</string>
     <string name="feedback_email_why">Yazarsanız geri bildiriminizle ilgili size dönüş yapabiliriz.</string>
+    <string name="inbox_clear_title">Tüm duyurular silinsin mi?</string>
+    <string name="inbox_clear_msg">Duyurular bu telefondan kaldırılır. Yeni duyurular yine gelir.</string>
+    <string name="inbox_clear_yes">Tümünü sil</string>
     <string name="inbox_title">Duyurular</string>
     <string name="inbox_menu_desc">Zikirmatik'ten haberler ve mesajlar</string>
     <string name="inbox_empty">Henüz duyuru yok</string>
@@ -448,7 +451,7 @@
     <string name="calendar_total">Toplam</string>
     <string name="calendar_streak">En uzun seri</string>
     <string name="review_title">Tebrikler!</string>
-    <string name="review_text">Hedeflerini tamamlamaya devam ediyorsun. Zikirmatik işine yarıyorsa mağazada kısa bir yorumla bize destek olabilirsin. Yorumun, uygulamayı daha çok kişinin bulmasını sağlar.</string>
+    <string name="review_text">Zikirmatik işine yarıyorsa mağazada kısa bir yorumla destek olabilirsin.</string>
     <string name="review_yes">Değerlendir</string>
     <string name="review_later">Daha sonra</string>
     <string name="share_link_line">Benim kullandığım Zikirmatik ile sen de kolayca başlayabilirsin: %1$s</string>
@@ -586,4 +589,8 @@
     <string name="dhikr_hamid_info">Kaynak kitapta “Zengin olmak için okunacak dualar” başlığı altında geçer.&#10;&#10;• Anlamı: Ey bütün yaptıkları övülmeye layık olan ve lütfu ile bütün mahlûkatına ihsan sahibi olan Allah’ım!&#10;• Usulü: Rızık ve bereket niyetiyle sabah ve akşam namazından sonra üçer defa okunur.&#10;• Dua ile birlikte helal kazanç için gayret etmek esastır.</string>
     <string name="info_hint">Bu zikrin fazileti ve okunuş usulü hakkında bilgi almak için ⓘ'ye dokun.</string>
     <string name="ok">Tamam</string>
+    <string name="free_goal_make_task">Görev oluştur</string>
+    <string name="onboarding_pick">Önce bir tesbih seç</string>
+    <string name="onboarding_group">Arkadaşlarınla ortak hedef kur</string>
+    <string name="onboarding_tasks">Her gün için kendine hedef koy</string>
 </resources>

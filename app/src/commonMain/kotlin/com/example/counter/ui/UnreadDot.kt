@@ -16,8 +16,8 @@ import com.example.counter.ui.theme.PrimaryNeon
 @Composable
 fun UnreadDot(modifier: Modifier = Modifier) {
     Surface(
-        shape = CircleShape, color = PrimaryNeon,
+        shape = CircleShape, color = androidx.compose.ui.graphics.Color(0xFFE53935),
         border = BorderStroke(1.5.dp, DarkBackground),
-        modifier = modifier.size(10.dp)
+        modifier = modifier.size(12.dp)
     ) {}
 }

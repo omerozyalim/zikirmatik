@@ -151,6 +151,17 @@ fun TasksScreen(
     // Takvim: "" = tüm görevler, görev kimliği = sadece o görev, null = kapalı
     var calendarFor by remember { mutableStateOf<String?>(null) }
     var showFinished by remember { mutableStateOf(false) }
+    // Sayaçtan "Görev oluştur" ile gelen hazır bilgiler (varsa panel dolu açılır)
+    var draft by remember { mutableStateOf<com.example.counter.tasks.TaskDraft.Draft?>(null) }
+    val incomingDraft = com.example.counter.tasks.TaskDraft.pending.value
+    androidx.compose.runtime.LaunchedEffect(incomingDraft) {
+        if (incomingDraft != null) {
+            draft = incomingDraft
+            com.example.counter.tasks.TaskDraft.pending.value = null
+            editingTask = null
+            showEditor = true
+        }
+    }
 
     // Hatırlatma kurulunca bildirim izni (platforma göre)
     val askNotificationPermissionIfNeeded = rememberNotificationPermissionRequest()
@@ -251,7 +262,8 @@ fun TasksScreen(
     if (showEditor) {
         TaskEditorSheet(
             initial = editingTask,
-            onDismiss = { showEditor = false },
+            prefill = if (editingTask == null) draft else null,
+            onDismiss = { showEditor = false; draft = null },
             onSave = { presetId, customName, target, period, duration, reminder ->
                 val existing = editingTask
                 if (existing == null) {
@@ -788,21 +800,23 @@ internal fun TaskEditorSheet(
     extraValid: Boolean = true,
     headerContent: (@Composable () -> Unit)? = null,
     /** Doluysa hedeflerde "Hatim" seçeneği çıkar: tek seferlik, sıfırlanmayan toplam (süre = gün). */
-    onSaveHatim: ((presetId: String?, customName: String?, total: Int, days: Int?, reminder: Int?) -> Unit)? = null
+    onSaveHatim: ((presetId: String?, customName: String?, total: Int, days: Int?, reminder: Int?) -> Unit)? = null,
+    /** Sayaçtan gelen hazır bilgiler (yeni görevde ön doldurma). */
+    prefill: com.example.counter.tasks.TaskDraft.Draft? = null
 ) {
     val presets = PresetDhikrRepository.presets
     val isEditing = initial != null
 
     var useCustom by rememberSaveable { mutableStateOf(initial != null && initial.presetId == null) }
-    var presetId by rememberSaveable { mutableStateOf(initial?.presetId ?: presets.first().id) }
+    var presetId by rememberSaveable { mutableStateOf(initial?.presetId ?: prefill?.presetId ?: presets.first().id) }
     var customName by rememberSaveable { mutableStateOf(initial?.customName.orEmpty()) }
-    var period by rememberSaveable { mutableStateOf(initial?.period ?: TaskPeriod.DAILY) }
+    var period by rememberSaveable { mutableStateOf(initial?.period ?: prefill?.period ?: TaskPeriod.DAILY) }
     var targetText by rememberSaveable {
-        mutableStateOf((initial?.target ?: presets.first().targetCount).toString())
+        mutableStateOf((initial?.target ?: prefill?.target ?: presets.first().targetCount).toString())
     }
     var durationSel by rememberSaveable {
-        val d = initial?.durationPeriods
-        val options = initial?.let { durationOptions(it.period) }.orEmpty()
+        val d = if (initial == null && prefill != null) prefill.durationPeriods else initial?.durationPeriods
+        val options = (initial?.period ?: prefill?.period)?.let { durationOptions(it) }.orEmpty()
         mutableStateOf(
             when {
                 d == null -> DURATION_UNLIMITED
@@ -852,11 +866,13 @@ internal fun TaskEditorSheet(
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         containerColor = DarkBackground
     ) {
+        Column(modifier = Modifier.fillMaxWidth()) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .weight(1f, fill = false)
                 .verticalScroll(rememberScrollState())
-                .padding(start = 24.dp, end = 24.dp, bottom = 32.dp)
+                .padding(start = 24.dp, end = 24.dp, bottom = 8.dp)
         ) {
             Text(
                 text = title ?: stringResource(if (isEditing) Res.string.task_edit else Res.string.task_new),
@@ -1058,6 +1074,16 @@ internal fun TaskEditorSheet(
                     null, tint = PrimaryNeon
                 )
             }
+            if (!showMore) {
+                Text(
+                    text = (if (duration == null) stringResource(Res.string.duration_unlimited)
+                            else durationText(if (hatimMode) TaskPeriod.DAILY else period, duration)) +
+                        (if (reminderOn) " · " + formatTime(reminderMinutes) else ""),
+                    fontSize = 13.sp,
+                    color = TextSecondary,
+                    modifier = Modifier.padding(start = 12.dp)
+                )
+            }
             if (showMore) {
             // 4. Süre
             EditorLabel(stringResource(Res.string.task_section_duration))
@@ -1128,7 +1154,8 @@ internal fun TaskEditorSheet(
 
             }
 
-            Spacer(Modifier.height(20.dp))
+        }
+        Column(modifier = Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, top = 8.dp, bottom = 28.dp)) {
             Button(
                 onClick = {
                     target?.let { t ->
@@ -1162,6 +1189,7 @@ internal fun TaskEditorSheet(
                     color = OnAccent
                 )
             }
+        }
         }
     }
 

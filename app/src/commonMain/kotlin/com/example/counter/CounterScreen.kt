@@ -142,7 +142,8 @@ fun CounterScreen(
     modifier: Modifier = Modifier,
     activeTaskId: String? = null,
     onActiveTaskChange: (String?) -> Unit = {},
-    onOpenMenu: () -> Unit = {}
+    onOpenMenu: () -> Unit = {},
+    onCreateTask: () -> Unit = {}
 ) {
 
     // Sayaç değeri, hedef sayısı ve seçili tavsiye edilen tesbih.
@@ -224,6 +225,17 @@ fun CounterScreen(
                 selectedDhikrId = null
                 count = 0
             }
+        }
+    }
+
+    // Serbest zikirde (görevsiz) kendi koyduğu hedef dolunca da, kutlama bitince yorum daveti sorulabilir
+    var freeGoalHits by remember { mutableIntStateOf(0) }
+    var offerTick by remember { mutableIntStateOf(0) }
+    LaunchedEffect(selectedDhikrId) { if (selectedDhikrId != null) Onboarding.pickDone() }
+    LaunchedEffect(freeGoalHits) {
+        if (freeGoalHits > 0) {
+            delay(2800)
+            ReviewPrompt.onTaskCompleted()
         }
     }
 
@@ -466,6 +478,39 @@ fun CounterScreen(
                     }
                 }
 
+                // Görevsiz (serbest) zikirde hedef dolunca: aynı zikri görev yapmayı öner
+                // Aynı zikir için aktif görev varsa ya da teklif daha önce kullanıldıysa gösterilmez
+                val offerKey = "task_offer_" + (selectedDhikr?.id ?: "free")
+                val offerTickRead = offerTick
+                val hasActiveTaskForDhikr = selectedDhikr?.id?.let { id ->
+                    TaskRepository.all().any { it.presetId == id && it.isActive() }
+                } ?: false
+                if (offerTickRead >= 0 && activeTask == null && completedTaskId == null &&
+                    targetGoal >= 10 && count >= targetGoal &&
+                    !hasActiveTaskForDhikr && !Prefs.getBoolean(PREFS_NAME, offerKey, false)
+                ) {
+                    Surface(
+                        onClick = {
+                            Prefs.putBoolean(PREFS_NAME, offerKey, true)
+                            offerTick++
+                            com.example.counter.tasks.TaskDraft.pending.value =
+                                com.example.counter.tasks.TaskDraft.Draft(selectedDhikr?.id, targetGoal)
+                            onCreateTask()
+                        },
+                        color = PrimaryNeon,
+                        shape = RoundedCornerShape(50),
+                        modifier = Modifier.padding(bottom = 8.dp)
+                    ) {
+                        Text(
+                            text = stringResource(Res.string.free_goal_make_task),
+                            color = OnAccent,
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.Bold,
+                            modifier = Modifier.padding(horizontal = 20.dp, vertical = 9.dp)
+                        )
+                    }
+                }
+
                 // Sayı Ekranı
                 Text(
                     text = formatNumber(count),
@@ -521,6 +566,7 @@ fun CounterScreen(
                                     com.example.counter.tasks.FreeLog.add(today().toEpochDays().toLong(), it, 1)
                                 }
                                 if (task != null && nextCount >= task.target) completedTaskId = task.id
+                                if (task == null && targetGoal >= 10 && nextCount == targetGoal) freeGoalHits++
                                 if (task != null) TaskRepository.setCurrentCount(task.id, nextCount)
 
                                 // Hedefte uzun titreşim; diğer basışlarda (ayar açıksa) kısa tık
@@ -699,9 +745,9 @@ internal fun freeCountKey(dhikrId: String) = "free_count_$dhikrId"
 /** +1 butonunun sabit boyutu (her zikirde aynı). */
 internal val COUNT_BUTTON_SIZE = 150.dp
 
-/** Kur'an ayetleri için mushaf yazısı (Amiri Quran, OFL lisanslı). */
+/** Tüm Arapça yazılar için Scheherazade New (OFL). cv62 özelliği esreyi harfin altına koyar. */
 internal val QuranFont: FontFamily
-    @Composable get() = FontFamily(org.jetbrains.compose.resources.Font(Res.font.amiri_quran))
+    @Composable get() = FontFamily(org.jetbrains.compose.resources.Font(Res.font.scheherazade_new))
 
 private const val PREFS_NAME = "counter_prefs"
 private const val KEY_LONG_DHIKR_TAB = "long_dhikr_tab"
@@ -762,10 +808,10 @@ private fun LongDhikrText(
             )
             DhikrTextTab.ARABIC -> Text(
                 text = arabic,
-                style = TextStyle(textDirection = TextDirection.Rtl),
+                style = TextStyle(textDirection = TextDirection.Rtl, fontFeatureSettings = "cv62"),
                 fontFamily = arabicFont,
-                fontSize = 25.sp,
-                lineHeight = 54.sp,
+                fontSize = 29.sp,
+                lineHeight = 66.sp,
                 fontWeight = FontWeight.Medium,
                 color = TextPrimary,
                 textAlign = TextAlign.Center,
@@ -1005,7 +1051,7 @@ fun SelectedDhikrCard(
                 // Uzun dualar: Okunuş / Arapça / Anlam sekmelerinden yalnızca biri gösterilir
                 LongDhikrText(
                     arabic = displayArabic,
-                    arabicFont = if (dhikr.isQuran || isIosPlatform) QuranFont else null,
+                    arabicFont = QuranFont,
                     transliteration = transliteration,
                     meaning = meaning,
                     tabs = tabs,
@@ -1034,8 +1080,8 @@ fun SelectedDhikrCard(
                     }
                     Text(
                         text = displayArabic,
-                        style = TextStyle(textDirection = TextDirection.Rtl),
-                        fontFamily = if (dhikr.isQuran || isIosPlatform) QuranFont else null,
+                        style = TextStyle(textDirection = TextDirection.Rtl, fontFeatureSettings = "cv62"),
+                        fontFamily = QuranFont,
                         fontSize = 38.sp,
                         lineHeight = 76.sp,
                         fontWeight = FontWeight.Medium,

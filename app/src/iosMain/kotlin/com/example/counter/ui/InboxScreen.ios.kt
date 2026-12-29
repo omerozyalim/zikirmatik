@@ -6,6 +6,7 @@ import com.example.counter.res.*
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -26,11 +27,20 @@ import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.outlined.Campaign
+import androidx.compose.material.icons.outlined.DeleteSweep
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.layout.ContentScale
+import com.example.counter.platform.loadRemoteImage
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -78,6 +88,20 @@ fun InboxScreen(onClose: () -> Unit) {
         AnnouncementRepository.markAllRead()
     }
 
+    var confirmClear by remember { mutableStateOf(false) }
+    if (confirmClear) androidx.compose.material3.AlertDialog(
+        onDismissRequest = { confirmClear = false },
+        title = { Text(stringResource(Res.string.inbox_clear_title)) },
+        text = { Text(stringResource(Res.string.inbox_clear_msg)) },
+        confirmButton = {
+            androidx.compose.material3.TextButton(onClick = { confirmClear = false; AnnouncementRepository.clearAll() }) {
+                Text(stringResource(Res.string.inbox_clear_yes), color = PrimaryNeon)
+            }
+        },
+        dismissButton = {
+            androidx.compose.material3.TextButton(onClick = { confirmClear = false }) { Text(stringResource(Res.string.cancel), color = TextSecondary) }
+        }
+    )
     Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Surface(color = DarkBackground, modifier = Modifier.fillMaxSize()) {
             Column(Modifier.fillMaxSize().safeDrawingPadding()) {
@@ -93,6 +117,9 @@ fun InboxScreen(onClose: () -> Unit) {
                         fontSize = 22.sp, fontWeight = FontWeight.Bold, color = TextPrimary,
                         modifier = Modifier.weight(1f)
                     )
+                    if (list.isNotEmpty()) IconButton(onClick = { confirmClear = true }) {
+                        Icon(Icons.Outlined.DeleteSweep, contentDescription = stringResource(Res.string.inbox_clear_yes), tint = TextPrimary)
+                    }
                     if (loading) CircularProgressIndicator(color = PrimaryNeon, strokeWidth = 2.dp, modifier = Modifier.padding(end = 16.dp).size(18.dp))
                 }
 
@@ -119,6 +146,8 @@ private fun AnnouncementCard(a: Announcement, isNew: Boolean) {
         border = BorderStroke(1.dp, if (isNew) PrimaryNeon.copy(alpha = 0.6f) else LineColor),
         modifier = Modifier.fillMaxWidth()
     ) {
+        Column {
+        if (a.imageUrl.isNotBlank()) AnnouncementImage(a.imageUrl)
         Column(Modifier.padding(16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 if (a.timeMillis > 0) Text(
@@ -145,8 +174,8 @@ private fun AnnouncementCard(a: Announcement, isNew: Boolean) {
             }
             if (a.link.isNotBlank()) {
                 Spacer(Modifier.height(14.dp))
-                // 5 yıldız sadece yorum isteyen duyurularda (link = "yorum")
-                if (a.link.equals("yorum", ignoreCase = true)) {
+                // 5 yıldız sadece mağaza linkli duyurularda
+                if (isStoreLink(a.link)) {
                     Text(
                         "★★★★★",
                         fontSize = 30.sp, letterSpacing = 4.sp,
@@ -172,6 +201,7 @@ private fun AnnouncementCard(a: Announcement, isNew: Boolean) {
                     )
                 }
             }
+        }
         }
     }
 }
@@ -200,3 +230,27 @@ private fun longDate(ms: Long): String {
     f.timeStyle = NSDateFormatterNoStyle
     return f.stringFromDate(NSDate.dateWithTimeIntervalSince1970(ms / 1000.0))
 }
+
+
+@Composable
+private fun AnnouncementImage(url: String) {
+    var bmp by remember(url) { mutableStateOf<ImageBitmap?>(null) }
+    LaunchedEffect(url) { bmp = loadRemoteImage(url) }
+    if (bmp == null) {
+        Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f).background(SoftFill))
+    }
+    bmp?.let {
+        Image(
+            bitmap = it, contentDescription = null, contentScale = ContentScale.Crop,
+            modifier = Modifier.fillMaxWidth().aspectRatio(16f / 9f)
+        )
+    }
+}
+
+
+/** Mağaza/indirme bağlantısı mı? Öyleyse duyuruda 5 yıldız gösterilir (grup linkinde gösterilmez). */
+private fun isStoreLink(link: String): Boolean =
+    link.equals("yorum", ignoreCase = true) ||
+        link.contains("play.google.com") ||
+        link.contains("apps.apple.com") ||
+        link.contains("zikirmatik-f05b2.web.app/indir")

@@ -123,6 +123,18 @@ fun AppRoot(
         }
     }
 
+    // Yönlendirme ipuçları (ilk açılış oku + 3. gün grup ipucu)
+    LaunchedEffect(Unit) {
+        val used = Prefs.getString(PREFS_NAME, KEY_ACTIVE_TASK) != null ||
+            Prefs.getString(PREFS_NAME, "dhikr_id") != null ||
+            com.example.counter.tasks.TaskRepository.all().isNotEmpty()
+        com.example.counter.Onboarding.start(used)
+    }
+    LaunchedEffect(tab) {
+        if (tab == AppTab.GROUPS) com.example.counter.Onboarding.groupDone()
+        if (tab == AppTab.TASKS) com.example.counter.Onboarding.tasksDone()
+    }
+
     // Bildirim izni: giriş ekranı geçilince bir kere sorulur (Android 13+)
     val choiceDone = Cloud.choiceDone.value
 
@@ -150,6 +162,46 @@ fun AppRoot(
                     .background(CardBackground)
                     .navigationBarsPadding()
             ) {
+                if (com.example.counter.Onboarding.tasksHint.value && tab != AppTab.TASKS) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp),
+                        horizontalArrangement = Arrangement.Center
+                    ) {
+                        Surface(
+                            onClick = { com.example.counter.Onboarding.tasksDone(); goTo(AppTab.TASKS) },
+                            shape = androidx.compose.foundation.shape.RoundedCornerShape(14.dp),
+                            color = TextPrimary
+                        ) {
+                            Text(
+                                text = stringResource(Res.string.onboarding_tasks) + " ›",
+                                color = CardBackground,
+                                fontSize = 13.sp,
+                                modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp)
+                            )
+                        }
+                    }
+                } else
+                if (com.example.counter.Onboarding.groupHint.value && AppTab.GROUPS in AppTab.visible &&
+                    tab != AppTab.GROUPS && com.example.counter.group.GroupRepository.joinedIds.isEmpty()
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(end = 14.dp, bottom = 6.dp),
+                        horizontalArrangement = Arrangement.End
+                    ) {
+                        Surface(
+                            onClick = { com.example.counter.Onboarding.groupDone(); goTo(AppTab.GROUPS) },
+                            shape = androidx.compose.foundation.shape.RoundedCornerShape(14.dp),
+                            color = TextPrimary
+                        ) {
+                            Text(
+                                text = stringResource(Res.string.onboarding_group) + " ›",
+                                color = CardBackground,
+                                fontSize = 13.sp,
+                                modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp)
+                            )
+                        }
+                    }
+                }
                 HorizontalDivider(color = LineColor, thickness = 1.dp)
                 Row(modifier = Modifier.fillMaxWidth().height(52.dp)) {
                     AppTab.visible.forEach { item ->
@@ -191,7 +243,8 @@ fun AppRoot(
                 modifier = Modifier.padding(innerPadding),
                 onOpenMenu = openMenu,
                 activeTaskId = activeTaskId,
-                onActiveTaskChange = { setActiveTask(it) }
+                onActiveTaskChange = { setActiveTask(it) },
+                onCreateTask = { goTo(AppTab.TASKS) }
             )
             AppTab.TASKS -> TasksScreen(
                 modifier = Modifier.padding(innerPadding),
@@ -240,33 +293,38 @@ fun AppRoot(
 
 @Composable
 private fun ReviewDialog() {
-    androidx.compose.material3.AlertDialog(
-        onDismissRequest = { com.example.counter.ReviewPrompt.later() },
-        icon = {
-            Surface(shape = androidx.compose.foundation.shape.CircleShape, color = com.example.counter.ui.theme.SoftFill, modifier = Modifier.size(56.dp)) {
-                androidx.compose.foundation.layout.Box(contentAlignment = Alignment.Center) {
-                    Icon(Icons.Default.Star, contentDescription = null, tint = com.example.counter.ui.theme.GoldYellow, modifier = Modifier.size(30.dp))
+    androidx.compose.ui.window.Dialog(onDismissRequest = { com.example.counter.ReviewPrompt.later() }) {
+        Surface(shape = androidx.compose.foundation.shape.RoundedCornerShape(28.dp), color = CardBackground) {
+            Column(
+                modifier = Modifier.fillMaxWidth().padding(start = 22.dp, end = 22.dp, top = 26.dp, bottom = 14.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    repeat(5) {
+                        Icon(Icons.Default.Star, contentDescription = null, tint = com.example.counter.ui.theme.GoldYellow, modifier = Modifier.size(34.dp))
+                    }
+                }
+                androidx.compose.foundation.layout.Spacer(Modifier.height(14.dp))
+                Text(stringResource(Res.string.review_title), color = TextPrimary, fontWeight = FontWeight.Bold, fontSize = 22.sp,
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Center, modifier = Modifier.fillMaxWidth())
+                androidx.compose.foundation.layout.Spacer(Modifier.height(10.dp))
+                Text(stringResource(Res.string.review_text), color = TextSecondary, fontSize = 15.sp,
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Center, modifier = Modifier.fillMaxWidth())
+                androidx.compose.foundation.layout.Spacer(Modifier.height(20.dp))
+                androidx.compose.material3.Button(
+                    onClick = { com.example.counter.ReviewPrompt.rate() },
+                    modifier = Modifier.fillMaxWidth().height(50.dp),
+                    shape = androidx.compose.foundation.shape.RoundedCornerShape(50),
+                    colors = androidx.compose.material3.ButtonDefaults.buttonColors(
+                        containerColor = PrimaryNeon, contentColor = com.example.counter.ui.theme.OnAccent
+                    )
+                ) {
+                    Text(stringResource(Res.string.review_yes), fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                }
+                androidx.compose.material3.TextButton(onClick = { com.example.counter.ReviewPrompt.later() }) {
+                    Text(stringResource(Res.string.review_later), color = TextSecondary)
                 }
             }
-        },
-        title = {
-            Text(stringResource(Res.string.review_title), color = TextPrimary, fontWeight = FontWeight.Bold,
-                textAlign = androidx.compose.ui.text.style.TextAlign.Center, modifier = Modifier.fillMaxWidth())
-        },
-        text = {
-            Text(stringResource(Res.string.review_text), color = TextSecondary, fontSize = 15.sp,
-                textAlign = androidx.compose.ui.text.style.TextAlign.Center, modifier = Modifier.fillMaxWidth())
-        },
-        confirmButton = {
-            androidx.compose.material3.TextButton(onClick = { com.example.counter.ReviewPrompt.rate() }) {
-                Text(stringResource(Res.string.review_yes), color = PrimaryNeon, fontWeight = FontWeight.Bold)
-            }
-        },
-        dismissButton = {
-            androidx.compose.material3.TextButton(onClick = { com.example.counter.ReviewPrompt.later() }) {
-                Text(stringResource(Res.string.review_later), color = TextSecondary)
-            }
-        },
-        containerColor = CardBackground
-    )
+        }
+    }
 }

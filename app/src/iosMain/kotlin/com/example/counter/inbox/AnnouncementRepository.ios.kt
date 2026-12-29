@@ -20,7 +20,11 @@ import platform.Foundation.countryCode
 data class Announcement(
     val id: String, val title: String, val body: String, val timeMillis: Long,
     /** İsteğe bağlı bağlantı: "yorum" = mağaza yorum sayfası, aksi halde adres. */
-    val link: String = "", val linkLabel: String = ""
+    val link: String = "", val linkLabel: String = "",
+    /** İsteğe bağlı görsel adresi (https). */
+    val imageUrl: String = "",
+    /** Sabit (baştaki) duyuru: Firebase'de sabit = true. */
+    val pinned: Boolean = false
 )
 
 /**
@@ -32,6 +36,7 @@ object AnnouncementRepository {
     private const val COLLECTION = "duyurular"
     private const val PREFS = "inbox"
     private const val KEY_READ = "read_ids"
+    private const val KEY_DISMISSED = "dismissed_ids"
 
     val items = mutableStateOf<List<Announcement>>(emptyList())
     val unread = mutableIntStateOf(0)
@@ -43,7 +48,21 @@ object AnnouncementRepository {
 
     fun isRead(id: String) = id in readIds()
 
+    private fun dismissedIds(): Set<String> =
+        (Prefs.getString(PREFS, KEY_DISMISSED) ?: "").split(",").filter { it.isNotBlank() }.toSet()
+
+    /** Kutudaki tüm duyuruları bu telefondan kaldırır (yenileri yine gelir). */
+    fun clearAll() {
+        val ids = dismissedIds() + items.value.map { it.id }
+        Prefs.putString(PREFS, KEY_DISMISSED, ids.joinToString(","))
+        markAllRead()
+        items.value = emptyList()
+        unread.intValue = 0
+    }
+
     private fun recount() {
+        val dismissed = dismissedIds()
+        if (dismissed.isNotEmpty() && items.value.any { it.id in dismissed }) items.value = items.value.filter { it.id !in dismissed }
         val read = readIds()
         unread.intValue = items.value.count { it.id !in read }
     }
@@ -64,8 +83,8 @@ object AnnouncementRepository {
                 val title = localized(d, "baslik", lang)
                 val body = localized(d, "metin", lang)
                 if (title.isBlank() && body.isBlank()) return@mapNotNull null
-                Announcement(d.id, title, body.replace("\\n", "\n"), parseDate(d.data["tarih"]), d.string("link")?.trim().orEmpty(), localized(d, "buton", lang))
-            }.sortedByDescending { it.timeMillis }.take(30)
+                Announcement(d.id, title, body.replace("\\n", "\n"), parseDate(d.data["tarih"]), d.string("link")?.trim().orEmpty(), localized(d, "buton", lang), localized(d, "gorsel", lang), d.bool("sabit") == true)
+            }.sortedWith(compareByDescending<Announcement> { it.pinned }.thenByDescending { it.timeMillis }).take(30)
             items.value = list
             recount()
             list
