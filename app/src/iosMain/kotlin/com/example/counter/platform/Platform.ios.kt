@@ -67,7 +67,10 @@ actual fun shareText(text: String) {
 }
 
 actual fun openUrl(url: String) {
-    NSURL.URLWithString(url)?.let { UIApplication.sharedApplication.openURL(it) }
+    // Eski openURL(_:) iOS 18+ ta sessizce hicbir sey yapmiyor; yeni surumu kullaniyoruz.
+    NSURL.URLWithString(url)?.let {
+        UIApplication.sharedApplication.openURL(it, options = emptyMap<Any?, Any>(), completionHandler = null)
+    }
 }
 
 actual fun currentLanguage(): String {
